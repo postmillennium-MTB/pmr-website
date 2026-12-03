@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <title>JBike6 — Bicycle Dynamics Workbench</title>
+  <meta name="description" content="An interactive bicycle stability workbench based on the Whipple–Carvallo model.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://www.postmillenniumrenaissance.com/JBike6/">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; background: #f4f5f7; }
+    iframe { display: block; width: 100%; height: 100vh; border: none; }
+  </style>
+</head>
+<body>
+  <iframe src="https://postmillennium-mtb.github.io/JBike6/" title="JBike6 bicycle dynamics workbench" allowfullscreen></iframe>
+  <script>
+    document.querySelectorAll('iframe[src*="postmillennium-mtb.github.io"]').forEach(f => {
+      if (window.location.hash) f.src += window.location.hash;
+    });
+  </script>
+</body>
+</html>
