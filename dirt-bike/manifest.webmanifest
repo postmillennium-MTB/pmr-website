@@ -1,0 +1,12 @@
+{
+  "name": "Red Dirt MX",
+  "short_name": "Red Dirt MX",
+  "description": "2D dirt bike trick racer",
+  "start_url": "/dirt-bike/",
+  "scope": "/dirt-bike/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1d130c",
+  "theme_color": "#1d130c",
+  "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
