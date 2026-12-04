@@ -85,9 +85,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #touch .cluster{display:flex;gap:12px;pointer-events:auto;align-items:flex-end}
 #touch .right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 #touch .left{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-#touch .trk.spin{align-self:stretch}
+#touch .ex{display:flex;gap:6px;align-self:stretch;pointer-events:auto}
+#touch .ex .trk{flex:1}
 #touch .right #tricks,#touch .left #tricks{width:auto}
-.trk.spin{pointer-events:auto;font-size:.9rem;letter-spacing:.04em}
+.trk.spin,.trk.wheelie{pointer-events:auto;font-size:.9rem;letter-spacing:.04em}
+#touch .right>.trk.spin{align-self:stretch}
+.trk.wheelie{font-size:.78rem}
 .tbtn,.trk{position:relative;touch-action:none;-webkit-user-select:none;user-select:none}
 .tbtn::after{content:"";position:absolute;inset:-7px;border-radius:50%}   /* bigger hit area than the drawn circle */
 .trk::after{content:"";position:absolute;inset:-3px}
@@ -208,7 +211,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 <!-- TOUCH -->
 <div id="touch">
   <div class="left">
-    <button class="trk spin" data-act="spin" aria-label="Trick: 360 spin">360</button>
+    <div class="ex">
+      <button class="trk spin" data-act="spin" aria-label="Trick: 360 spin">360</button>
+      <button class="trk wheelie" data-act="wheelie" aria-label="Wheelie, hold">WHEELIE</button>
+    </div>
     <div class="cluster">
     <button class="tbtn" data-act="leanBack" aria-label="Lean back">
       <svg class="lucide lucide-rotate-ccw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
@@ -259,13 +265,15 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Ride to the finish flag. Gas builds speed for the jumps; in the air, lean back or forward to rotate the bike and hold a trick button to throw a trick. Let go of the trick before you land, and land with both wheels on the dirt, or you crash and go back to the last checkpoint.</p>
     <p id="iosTip" style="display:none;margin-top:8px"><b>iPhone / iPad:</b> tap Share, then <b>Add to Home Screen</b>, and open the game from there to play full screen. If there's no sound, check the ring/silent switch.</p>
     <h3>Touch screen</h3>
-    <p>Left thumb: the two round arrows lean the bike back and forward. Right thumb: GAS and BRAKE, with the six trick buttons just above. You can slide your thumb from GAS up to a trick and back without lifting it.</p>
+    <p>Left thumb: the two round arrows lean the bike back and forward; hold WHEELIE (next to 360) to pull a wheelie. Right thumb: GAS and BRAKE, with the six trick buttons just above. You can slide your thumb from GAS up to a trick and back without lifting it.</p>
+    <h3>Wheelies and stoppies</h3>
+    <p>Hold the <b>wheelie</b> button (<kbd>Q</kbd>, Left Shift, clicking the left stick, or pulling the left stick back) and the bike lifts the front wheel and holds it there. It can't flip over backwards, and it adds gas for you. Lean back or forward to hold it a little higher or lower. Brake when you're going slowly and the bike does a <b>stoppie</b> by itself, back wheel up, and it can never go over the bars. Both score points.</p>
     <h3>Keyboard (default)</h3>
     <div class="howgrid" id="howKeys"></div>
     <h3>Controller (default)</h3>
     <div class="howgrid" id="howPad"></div>
     <h3>Scoring</h3>
-    <p>Each trick scores while you hold it. Flips are worth 1,000 (backflip) or 1,200 (frontflip). A 360 (tap <kbd>Space</kbd>, the 360 button, or flick the right stick) is worth 800 per turn; keep holding to chain a 720. The bike has to be facing forward again when you land. Every extra trick or flip in one jump adds to the combo multiplier, but you only bank the points if you ride away clean. Big air and flat-out clean landings add bonuses.</p>
+    <p>Each trick scores while you hold it. Flips are worth 1,000 (backflip) or 1,200 (frontflip). A 360 (tap <kbd>Space</kbd>, the 360 button, or flick the right stick) is worth 800 per turn; keep holding to chain a 720. The bike has to be facing forward again when you land. Every extra trick or flip in one jump adds to the combo multiplier, but you only bank the points if you ride away clean. Big air and flat-out clean landings add bonuses. Wheelies score for every second the front wheel is up (half a second minimum); a stoppie is a quick 150 plus a bit for how long you hold it.</p>
     <div class="row"><button class="btn primary" data-back>Got it</button></div>
   </div>
 </div>
@@ -425,6 +433,11 @@ const ASSIST = {
 };
 const AS = () => ASSIST[S.assist] || ASSIST.normal;
 const SPIN = { time: 0.6, pts: 800, names: ['360', '720', '1080', '1440'] };
+/* Ground tricks, the same on every difficulty. Wheelie: hold the button and the bike holds the nose up at
+   `angle` (rad above the ground) and can never loop out; gas is added if you are not on it. Stoppie: brake at
+   low speed (under `vMax` px/s) and the back wheel lifts by itself, held at `angle`, never past `max`. */
+const WHEELIE = { maxSlope: 0.3, angle: 0.5, leanAdj: 0.12, max: 0.62, K: 260, gas: 0.6, minT: 0.5, rate: 80, show: 0.25 };
+const STOPPIE = { brake: 0.3, angle: -0.42, max: -0.52, K: 260, vMin: 70, vMax: 380, vEnd: 15, minT: 0.25, base: 150, rate: 100, show: -0.15 };
 
 /* Tracks: feature lists, built left to right.
    flat L | slope L dh | rollers n amp wl | whoops n amp wl | hill h L
@@ -451,6 +464,22 @@ const TRACKS = [
     ['double',90,240,230,88,320],['cp'],['gap',100,260,220,120,92,340],['flat',300],['whoops',8,13,96],['flat',500],
     ['stepup',80,280],['flat',700],['gap',110,280,190,140,100,360],['cp'],['slope',400,-80],['flat',300],
     ['double',110,280,230,104,360],['flat',600],['gap',120,300,240,150,110,380],['flat',400],['finish'] ]},
+  { id:'cottonwood', name:'Cottonwood Wash', blurb:'Rhythm doubles and rollers down a dry creek bed.', par:30, seed:31, f:[
+    ['flat',500],['rollers',4,28,230],['flat',300],['double',60,190,170,60,260],['flat',280],['double',65,200,180,64,270],['flat',300],
+    ['whoops',8,12,96],['cp'],['rollers',5,32,220],['flat',300],['double',70,210,190,70,280],['flat',240],['double',70,210,190,70,280],['flat',300],
+    ['table',80,220,220,280],['cp'],['whoops',10,12,96],['flat',480],['double',85,230,190,82,300],['flat',300],['rollers',3,30,260],['flat',300],['finish'] ]},
+  { id:'thunder', name:'Thunder Ridge', blurb:'Long climbs, step-ups and big hills. Keep it pinned.', par:22, seed:44, f:[
+    ['flat',500],['slope',500,80],['flat',200],['stepup',70,260],['flat',300],['hill',140,900],['flat',300],['stepup',80,280],['flat',320],
+    ['cp'],['slope',400,100],['flat',260],['double',80,220,210,80,300],['flat',300],['hill',160,1000],['flat',300],['stepup',90,300],['flat',300],
+    ['cp'],['stepdown',60,220,560],['flat',300],['slope',600,-200],['flat',400],['table',100,240,240,320],['flat',300],['finish'] ]},
+  { id:'park', name:'Trick Park', blurb:'Huge tabletops and drops. Long hang time for flips and 720s.', par:21, seed:57, f:[
+    ['flat',600],['table',110,250,260,330],['flat',420],['table',130,270,300,360],['cp'],['flat',300],['stepdown',70,280,640],['flat',400],
+    ['table',140,280,320,380],['flat',400],['cp'],['stepup',100,300],['flat',300],['stepdown',80,320,700],['flat',400],
+    ['table',150,290,340,400],['flat',400],['finish'] ]},
+  { id:'grand', name:'Grand Send', blurb:'The big one: deep gaps, whoops and a monster double. Experts only.', par:26, seed:68, f:[
+    ['flat',650],['gap',100,250,200,120,90,340],['flat',420],['whoops',10,14,96],['flat',560],['double',110,270,200,104,350],
+    ['cp'],['gap',120,290,240,150,110,370],['flat',350],['stepup',100,300],['flat',500],['stepdown',60,240,560],['flat',300],['whoops',12,14,92],['flat',500],
+    ['cp'],['gap',130,300,260,160,120,390],['flat',600],['double',120,290,260,112,370],['flat',300],['finish'] ]},
 ];
 const ENDLESS = { id:'endless', name:'Endless Freeride', blurb:'Random jumps forever. Three lives. How far can you go?', seed:0, endless:true };
 
@@ -458,16 +487,16 @@ const ACTIONS = [
   ['throttle','Gas'],['brake','Brake'],['leanBack','Lean back'],['leanFwd','Lean forward'],
   ['trick0','Trick: Superman'],['trick1','Trick: Can-Can'],['trick2','Trick: Heel Clicker'],
   ['trick3','Trick: No-Hander'],['trick4','Trick: Nac-Nac'],['trick5','Trick: Cliffhanger'],
-  ['spin','Trick: 360 spin'],['respawn','Back to checkpoint'],['pause','Pause'],
+  ['spin','Trick: 360 spin'],['wheelie','Wheelie (hold)'],['respawn','Back to checkpoint'],['pause','Pause'],
 ];
 const DEFAULT_KEYS = {
   throttle:['ArrowUp','KeyW'], brake:['ArrowDown','KeyS'], leanBack:['ArrowLeft','KeyA'], leanFwd:['ArrowRight','KeyD'],
   trick0:['KeyJ','Digit1'], trick1:['KeyK','Digit2'], trick2:['KeyL','Digit3'], trick3:['KeyU','Digit4'],
-  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], spin:['Space','KeyH'], respawn:['KeyR',null], pause:['Escape','KeyP'],
+  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], spin:['Space','KeyH'], wheelie:['KeyQ','ShiftLeft'], respawn:['KeyR',null], pause:['Escape','KeyP'],
 };
 /* Standard Gamepad mapping: 0 A,1 B,2 X,3 Y,4 LB,5 RB,6 LT,7 RT,8 Back,9 Start,12-15 D-pad U D L R */
 const DEFAULT_PAD = { throttle:7, brake:6, leanBack:14, leanFwd:15, trick0:0, trick1:1, trick2:2, trick3:3,
-  trick4:4, trick5:5, spin:11, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
+  trick4:4, trick5:5, spin:11, wheelie:10, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
 const BIKE_COLORS = { orange:'#e8761c', red:'#d6312b', blue:'#2c64d8', green:'#3da33a', yellow:'#f2c218', purple:'#8a44c9' };
 const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, assist:'normal', touch:'auto',
   bikeColor:'orange', labels:'xbox', quality:'auto', autoFull:true, trickSide:'right', stickLean:true, invertLean:false, deadzone:0.2, vibration:true,
@@ -635,7 +664,7 @@ const SND = {
    INPUT
    ===================================================================== */
 const keysDown = new Set(), touchDown = new Set();
-const IN = { throttle:0, brake:0, lean:0, tricks:[false,false,false,false,false,false], spin:false, spinDir:1 };
+const IN = { throttle:0, brake:0, lean:0, wheelie:false, tricks:[false,false,false,false,false,false], spin:false, spinDir:1 };
 let padPrev = [], padConnected = null, capture = null, rumbleOK = true;
 
 function actionKeyDown(a) { const k = S.keys[a]; return !!k && k.some(c => c && keysDown.has(c)); }
@@ -664,6 +693,7 @@ function pollInput() { if (window.__bot) return;   // test hook: headless bots d
   IN.lean = Math.max(-1, Math.min(1, lean));
   for (let i = 0; i < 6; i++) IN.tricks[i] = pressed('trick' + i);
   const rx = p && p.axes.length > 2 ? p.axes[2] : 0, flick = Math.abs(rx) > 0.7;
+  IN.wheelie = pressed('wheelie') || !!(p && S.stickLean && p.axes.length > 1 && p.axes[1] > 0.6);   // or pull the left stick back
   IN.spin = pressed('spin') || flick; IN.spinDir = flick ? Math.sign(rx) : 1;
   // edge-triggered pad buttons
   const now = p ? p.buttons.map(b => (typeof b === 'object' ? b.pressed || b.value > 0.5 : b > 0.5)) : [];
@@ -845,7 +875,7 @@ function physStep(b, dt, inp) {
     const tx = ny, ty = -nx, vt = vx * tx + vy * ty, maxF = PHYS.mu * Fn;
     let Ft = 0;
     if (wi === 0 && inp.throttle > 0) Ft += Math.min(inp.throttle * PHYS.drive * Math.max(0, 1 - Math.max(0, vt) / PHYS.vmax), maxF);
-    const resist = inp.brake * PHYS.brake * (wi === 1 ? 0.6 : 0.4) * 2 + PHYS.roll * Fn;
+    const resist = inp.brake * PHYS.brake * (wi === 1 ? 0.6 : 0.4) * 2 * (b.mode === 2 ? STOPPIE.brake : 1) + PHYS.roll * Fn;
     Ft -= Math.max(-resist, Math.min(resist, vt * 60));
     Ft = Math.max(-maxF, Math.min(maxF, Ft));
     const Fx = nx * Fn + tx * Ft, Fy = ny * Fn + ty * Ft;
@@ -854,6 +884,13 @@ function physStep(b, dt, inp) {
   }
   if (grounded) tq += inp.lean * PHYS.groundLean * PHYS.I;
   b.vx += fx * dt; b.vy += fy * dt; b.w += tq / PHYS.I * dt;
+  if (grounded && b.mode) {   // held wheelie / auto stoppie: steer the pitch to a set angle and never past it
+    const rel = Math.atan2(Math.sin(b.a - track.slope(b.x)), Math.cos(b.a - track.slope(b.x)));
+    const M = b.mode === 1 ? WHEELIE : STOPPIE, tgt = M.angle + (b.mode === 1 ? M.leanAdj * (inp.wlean || 0) : 0);
+    b.w += (M.K * (tgt - rel) - 2 * Math.sqrt(M.K) * b.w) * dt;
+    if (b.mode === 1 && rel > M.max && b.w > 0) b.w = 0;
+    if (b.mode === 2 && rel < M.max && b.w < 0) b.w = 0;
+  }
   if (!grounded) {
     const easy = S.assist === 'easy';
     if (b.wasGrounded && !b.crashed && !inp.lean) b.w *= easy ? 0.3 : S.assist === 'pro' ? 0.85 : 0.5;
@@ -883,13 +920,18 @@ function physStep(b, dt, inp) {
       const active = Math.abs(inp.lean) < 0.3 || (A.override && (hA < 35 || hopeless));
       if (active && Math.abs(ls) < 0.9 && (finish || Math.abs(err) < A.maxErr)) b.w += (A.K * err - 1.6 * Math.sqrt(A.K) * b.w) * dt;
     }
+    if (inp.wheelie && !b.crashed) {   // still holding wheelie off a jump: nose follows the flight path, no loop-out
+      const tgt = Math.max(-0.6, Math.min(0.6, Math.atan2(b.vy, Math.max(200, b.vx))));
+      b.w += (40 * Math.atan2(Math.sin(tgt - b.a), Math.cos(tgt - b.a)) - 12 * b.w) * dt;
+    }
     b.air.rot += b.w * dt;
   } else {
     b.w *= Math.exp(-1.5 * dt);
-    if (b.settle > 0 && !b.crashed) { const A = AS(), err = Math.atan2(Math.sin(track.slope(b.x) - b.a), Math.cos(track.slope(b.x) - b.a));
+    if (b.settle > 0 && !b.crashed && !b.mode) { const A = AS(), err = Math.atan2(Math.sin(track.slope(b.x) - b.a), Math.cos(track.slope(b.x) - b.a));
       b.w += (A.K * 0.6 * err - 1.6 * Math.sqrt(A.K) * b.w) * dt; }
   }
   b.wasGrounded = grounded;
+  if (b.drop > 0) { b.drop = b.wheels[0].touch ? 0 : b.drop - dt; if (grounded && inp.brake > 0.5 && b.vx < 0) b.vx = 0; }
   b.vx *= Math.exp(-0.05 * dt);
   b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
   return grounded;
@@ -898,7 +940,10 @@ function physStep(b, dt, inp) {
 function update(dt) {
   if (state === 'paused' || state === 'menu') return;
   const b = bike, playing = state === 'play' && !b.crashed && !b.done;
-  const inp = playing ? IN : { throttle: 0, brake: b.done ? 0.6 : 0, lean: 0, tricks: [] };
+  groundTricks(b, playing, dt);
+  const inp = !playing ? { throttle: 0, brake: b.done ? 0.6 : 0, lean: 0, tricks: [] }
+    : IN.wheelie ? Object.assign({}, IN, { lean: 0, wlean: IN.lean },   // while WHEELIE is held, lean only trims the wheelie angle
+        b.mode === 1 ? { throttle: Math.max(IN.throttle, WHEELIE.gas), brake: 0 } : {}) : IN;
   if (playing && !run.started && (IN.throttle > 0 || Math.abs(b.vx) > 30)) run.started = true;
   if (run.started && !b.done && state !== 'done') run.time += dt;
   track.ensure(b.x);
@@ -976,6 +1021,27 @@ function update(dt) {
   shake *= Math.exp(-dt * 8);
 }
 
+/* Wheelie / stoppie state, decided once per frame from what the wheels touched last frame. */
+function groundTricks(b, playing, dt) {
+  const rT = b.wheels[0].touch, fT = b.wheels[1].touch, sl = track.slope(b.x);
+  const v = b.vx * Math.cos(sl) + b.vy * Math.sin(sl), rel = Math.atan2(Math.sin(b.a - sl), Math.cos(b.a - sl));
+  const was = b.mode || 0; let m = 0;
+  if (playing && (rT || fT)) {
+    if (IN.wheelie && rT && Math.abs(sl) < WHEELIE.maxSlope) m = 1;   // jump faces: ride them normally, pick it back up after
+    else if (!IN.wheelie && IN.brake > 0.5 && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
+  }
+  b.mode = m;
+  const g = b.gt || (b.gt = { m: 0, t: 0 });
+  if (m && m === g.m) { if (m === 1 ? rel > WHEELIE.show && !fT : rel < STOPPIE.show && !rT) g.t += dt; }
+  if (m !== g.m) {   // trick ended (or switched): bank it
+    if (g.m === 1 && g.t >= WHEELIE.minT && !b.crashed) { const pts = Math.round(g.t * WHEELIE.rate); run.score += pts; pop('Wheelie ' + g.t.toFixed(1) + 's', '+' + pts); SND.ding(1); }
+    if (g.m === 2 && g.t >= STOPPIE.minT && !b.crashed) { const pts = Math.round(STOPPIE.base + g.t * STOPPIE.rate); run.score += pts; pop('Stoppie', '+' + pts); SND.ding(1); }
+    if (g.m === 2 && !b.crashed) { b.settle = 0.35; b.drop = 2; }   // set the back wheel down gently, without rolling back
+    b.gt = { m, t: 0 };
+  }
+  if (b.gt.t > 0.2 && !b.air.t) $('combo').textContent = (m === 1 ? 'Wheelie ' : 'Stoppie ') + b.gt.t.toFixed(1) + 's';
+  else if (was && !m && !b.air.t) updateCombo();
+}
 function land(b, airT, vy) {
   const tr = b.trick, A = AS();
   if (tr.cur >= 0 && tr.blend > A.trickBail) { crash('Bailed the ' + TRICKS[tr.cur].name + '!'); return; }
@@ -1354,9 +1420,10 @@ function updateHud() {
 function placeTricks() {
   const pad = $('touch'), tr = $('tricks'), spin = pad.querySelector('[data-act=spin]'),
     L = pad.querySelector('.left'), Rt = pad.querySelector('.right');
-  if (H > W) { pad.prepend(tr); L.prepend(spin); }
+  const ex = L.querySelector('.ex');
+  if (H > W) { pad.prepend(tr); ex.prepend(spin); }
   else if (S.trickSide === 'left') { L.prepend(tr); Rt.prepend(spin); }
-  else { Rt.prepend(tr); L.prepend(spin); }
+  else { Rt.prepend(tr); ex.prepend(spin); }
 }
 function updateTouchVisibility() {
   placeTricks();
