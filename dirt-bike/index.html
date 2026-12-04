@@ -1337,7 +1337,13 @@ bindSet('sAutoFull', 'change', t => S.autoFull = t.checked);
 bindSet('sFps', 'change', t => { S.fps = t.checked; $('fps').style.display = S.fps ? 'block' : 'none'; });
 $('btnResetBinds').addEventListener('click', () => { S.keys = clone(DEFAULT_KEYS); S.pad = clone(DEFAULT_PAD); save(); renderBinds(); toast('Mapping reset'); });
 $('btnResetAll').addEventListener('click', () => { S = clone(DEFAULTS); save(); renderSettings(); SND.setVol(S.volume); updateTouchVisibility(); $('fps').style.display = 'none'; toast('Settings reset'); });
-$('btnResetBest').addEventListener('click', () => { if (confirm('Clear all best times and scores?')) { BEST = {}; save(); toast('Best times cleared'); } });
+// two-tap confirm (window.confirm is blocked in sandboxed frames)
+let clearArm = 0;
+$('btnResetBest').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (Date.now() < clearArm) { BEST = {}; save(); clearArm = 0; b.textContent = 'Clear best times'; toast('Best times cleared'); return; }
+  clearArm = Date.now() + 3000; b.textContent = 'Tap again to clear'; setTimeout(() => { if (Date.now() >= clearArm) b.textContent = 'Clear best times'; }, 3100);
+});
 
 /* =====================================================================
    LOOP
