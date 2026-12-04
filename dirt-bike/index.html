@@ -30,6 +30,13 @@
 <title>Red Dirt MX — Dirt Bike Trick Racer</title>
 <meta name="description" content="A 2D dirt bike trick racer: dirt jumps, flips, Superman seat grabs and controller support.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d130c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Red Dirt MX">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://www.postmillenniumrenaissance.com/dirt-bike/">
 <style>
 /* ---------- LAYOUT ---------- */
@@ -39,14 +46,16 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:#1d130c;color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
-canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#touch,#hud{touch-action:none}
 .lucide,.icon{width:22px;height:22px;flex:none}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 
 /* ---------- HUD ---------- */
-#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:none;
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);display:none;
   justify-content:space-between;align-items:flex-start;pointer-events:none;gap:8px}
 #hud.on{display:flex}
 .pill{background:rgba(20,12,6,.72);border-radius:10px;padding:6px 10px;line-height:1.25;font-variant-numeric:tabular-nums}
@@ -70,27 +79,38 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fps{position:fixed;right:8px;bottom:6px;font-size:.7rem;color:var(--ink-dim);display:none}
 
 /* ---------- TOUCH ---------- */
-#touch{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 12px);display:none;
-  justify-content:space-between;align-items:flex-end;pointer-events:none;gap:10px}
+#touch{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:flex-end;pointer-events:none;gap:10px;
+  padding:0 calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px)}
 #touch.on{display:flex}
-#touch .cluster{display:flex;gap:10px;pointer-events:auto}
-.tbtn{width:72px;height:72px;border-radius:50%;border:3px solid rgba(255,246,234,.45);background:rgba(20,12,6,.5);
-  display:grid;place-items:center;font-weight:800;font-size:.8rem;letter-spacing:.04em;touch-action:none}
-.tbtn .lucide{width:30px;height:30px}
-.tbtn.gas{width:88px;height:88px;background:rgba(232,137,44,.55)}
-.tbtn.down,.trk.down{background:rgba(255,246,234,.55);color:#1a0f07}
-#tricks{display:grid;grid-template-columns:repeat(3,auto);gap:6px;pointer-events:auto}
-.trk{min-width:76px;height:40px;border-radius:10px;border:2px solid rgba(255,246,234,.45);background:rgba(20,12,6,.55);
-  font-size:.72rem;font-weight:800;padding:0 6px;touch-action:none}
-@media (max-width:640px){ #touch{flex-wrap:wrap} #tricks{order:-1;width:100%;grid-template-columns:repeat(3,1fr)}
-  .trk{min-width:0;font-size:.72rem;height:36px} .tbtn{width:62px;height:62px} .tbtn.gas{width:76px;height:76px} }
+#touch .cluster{display:flex;gap:12px;pointer-events:auto;align-items:flex-end}
+#touch .right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.tbtn,.trk{position:relative;touch-action:none;-webkit-user-select:none;user-select:none}
+.tbtn::after{content:"";position:absolute;inset:-7px;border-radius:50%}   /* bigger hit area than the drawn circle */
+.trk::after{content:"";position:absolute;inset:-3px}
+.tbtn{width:78px;height:78px;border-radius:50%;border:3px solid rgba(255,246,234,.45);background:rgba(20,12,6,.5);
+  display:grid;place-items:center;font-weight:800;font-size:.8rem;letter-spacing:.04em}
+.tbtn .lucide{width:32px;height:32px}
+.tbtn.gas{width:98px;height:98px;background:rgba(232,137,44,.55)}
+.tbtn.down,.trk.down{background:rgba(255,246,234,.6);color:#1a0f07;transform:scale(.96)}
+#tricks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;pointer-events:auto}
+.trk{min-width:76px;height:42px;border-radius:10px;border:2px solid rgba(255,246,234,.4);background:rgba(20,12,6,.32);
+  font-size:.72rem;font-weight:800;padding:0 6px;line-height:1.05;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)}   /* see-through: the track ahead shows behind them */
+/* portrait: tricks get a full-width row above the pedals */
+@media (orientation:portrait){ #touch{flex-wrap:wrap} #touch .right{display:contents} #tricks{order:-1;width:100%} .trk{min-width:0;height:44px} }
+/* landscape phones */
+@media (orientation:landscape) and (max-height:460px){ .tbtn{width:68px;height:68px} .tbtn.gas{width:86px;height:86px}
+  .trk{height:38px;min-width:68px;font-size:.66rem} #touch .right{gap:8px} }
+#rotHint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 128px);transform:translateX(-50%);display:none;align-items:center;gap:8px;
+  background:rgba(20,12,6,.8);border-radius:12px;padding:8px 12px;font-size:.85rem;font-weight:700;pointer-events:none;white-space:nowrap}
+#rotHint.on{display:flex}
 
 /* ---------- SCREENS ---------- */
-.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;
+.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
   background:radial-gradient(ellipse at center,rgba(29,19,12,.55),rgba(29,19,12,.85))}
 .screen.on{display:flex}
 .card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:22px;width:min(760px,100%);
-  max-height:100%;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  max-height:100%;overflow:auto;box-shadow:0 18px 50px rgba(0,0,0,.5);touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .card.narrow{width:min(420px,100%)}
 h1{font-size:clamp(2rem,7vw,3.4rem);line-height:1;letter-spacing:.01em;font-weight:900;text-transform:uppercase}
 h1 span{color:var(--accent)}
@@ -137,6 +157,24 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 .swatches{display:flex;gap:6px}
 .sw{width:32px;height:32px;border-radius:50%;border:3px solid transparent}
 .sw[aria-pressed=true]{border-color:var(--ink)}
+/* ---------- SMALL SCREENS ---------- */
+@media (max-height:520px){
+  .card{padding:14px 16px;border-radius:14px}
+  h1{font-size:1.8rem} .tag{margin:4px 0 10px;font-size:.85rem}
+  .levels{grid-template-columns:repeat(5,1fr);gap:8px}
+  .lvl{min-height:0;padding:8px 10px} .lvl b{font-size:.88rem} .lvl small{display:none} .lvl em{margin-top:2px}
+  .row{margin-top:10px;gap:8px} .btn{min-height:40px;padding:6px 12px}
+  .license{margin-top:10px;font-size:.66rem}
+  .pill{padding:4px 8px;font-size:.85rem} .iconbtn{width:40px;height:40px}
+}
+@media (max-width:560px){
+  .screen{padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px)}
+  .card{padding:16px}
+  .levels{grid-template-columns:1fr 1fr}
+  .bind{grid-template-columns:1fr repeat(3,minmax(64px,auto));font-size:.8rem} .kb{font-size:.72rem;padding:5px}
+  .set:has(select),.set:has(input[type=range]){grid-template-columns:1fr} .set select,input[type=range]{width:100%}
+  .pill{padding:4px 8px;font-size:.85rem}
+}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--line);
   padding:8px 14px;border-radius:10px;font-size:.9rem;display:none}
 .toast.on{display:block}
@@ -173,11 +211,17 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
       <svg class="lucide lucide-rotate-cw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>
     </button>
   </div>
-  <div id="tricks"></div>
-  <div class="cluster">
-    <button class="tbtn" data-act="brake" aria-label="Brake">BRAKE</button>
-    <button class="tbtn gas" data-act="throttle" aria-label="Gas">GAS</button>
+  <div class="right">
+    <div id="tricks"></div>
+    <div class="cluster">
+      <button class="tbtn" data-act="brake" aria-label="Brake">BRAKE</button>
+      <button class="tbtn gas" data-act="throttle" aria-label="Gas">GAS</button>
+    </div>
   </div>
+</div>
+<div id="rotHint" role="status">
+  <svg class="lucide lucide-rotate-ccw-square" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 9V7a2 2 0 0 0-2-2h-6" /><path d="m15 2-3 3 3 3" /><path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" /></svg>
+  Turn your phone sideways for a wider view
 </div>
 
 <!-- MENU -->
@@ -206,6 +250,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   <div class="card">
     <h2>How to play</h2>
     <p>Ride to the finish flag. Gas builds speed for the jumps; in the air, lean back or forward to rotate the bike and hold a trick button to throw a trick. Let go of the trick before you land, and land with both wheels on the dirt, or you crash and go back to the last checkpoint.</p>
+    <p id="iosTip" style="display:none;margin-top:8px"><b>iPhone / iPad:</b> tap Share, then <b>Add to Home Screen</b>, and open the game from there to play full screen. If there's no sound, check the ring/silent switch.</p>
+    <h3>Touch screen</h3>
+    <p>Left thumb: the two round arrows lean the bike back and forward. Right thumb: GAS and BRAKE, with the six trick buttons just above. You can slide your thumb from GAS up to a trick and back without lifting it.</p>
     <h3>Keyboard (default)</h3>
     <div class="howgrid" id="howKeys"></div>
     <h3>Controller (default)</h3>
@@ -298,6 +345,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <div class="set"><label for="sEngine">Engine sound</label><input type="checkbox" id="sEngine"></div>
     <div class="set"><label for="sUnits">Speed units</label><select id="sUnits"><option value="mph">mph</option><option value="kmh">km/h</option></select></div>
     <div class="set"><label for="sShake">Screen shake</label><input type="checkbox" id="sShake"></div>
+    <div class="set"><label for="sQuality">Graphics<small>Auto lowers sharpness if the game starts to stutter</small></label>
+      <select id="sQuality"><option value="auto">Auto</option><option value="high">Sharp</option><option value="low">Battery saver</option></select></div>
+    <div class="set" id="rowAutoFull"><label for="sAutoFull">Full screen while riding<small>Phones and tablets that allow it (not iPhone)</small></label><input type="checkbox" id="sAutoFull"></div>
     <div class="set"><label for="sFps">Show frame rate</label><input type="checkbox" id="sFps"></div>
     <div class="row">
       <button class="btn primary" data-back>Done</button>
@@ -329,7 +379,7 @@ const PHYS = {
   wr: 16,             // wheel radius
   rear: [-34, -22], front: [36, -22],   // axle offsets from centre of mass
   airLean: 24, airMaxW: 10.5, airDamp: 1.6, groundLean: 9,
-  subSteps: 10
+  subSteps: 5            // at the 120 Hz game step: physics runs at 600 Hz
 };
 
 /* Rider joints in bike frame (x forward, y up), origin = centre of mass.
@@ -397,7 +447,7 @@ const DEFAULT_PAD = { throttle:7, brake:6, leanBack:14, leanFwd:15, trick0:0, tr
   trick4:4, trick5:5, respawn:8, pause:9 };
 const BIKE_COLORS = { orange:'#e8761c', red:'#d6312b', blue:'#2c64d8', green:'#3da33a', yellow:'#f2c218', purple:'#8a44c9' };
 const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, assist:'normal', touch:'auto',
-  bikeColor:'orange', labels:'xbox', stickLean:true, invertLean:false, deadzone:0.2, vibration:true,
+  bikeColor:'orange', labels:'xbox', quality:'auto', autoFull:true, stickLean:true, invertLean:false, deadzone:0.2, vibration:true,
   keys:DEFAULT_KEYS, pad:DEFAULT_PAD };
 
 /* =====================================================================
@@ -571,7 +621,7 @@ function padBtn(p, i) { const b = p && i != null && p.buttons[i]; return b ? (ty
 function rumble(strong, weak, ms) {
   if (!S.vibration) return; const p = getPad(); const va = p && p.vibrationActuator;
   if (va && va.playEffect) va.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }).catch(() => {});
-  else if (navigator.vibrate && touchDown.size) navigator.vibrate(Math.min(ms, 60));
+  else if (navigator.vibrate && usingTouch) { try { navigator.vibrate(Math.round(Math.min(ms, 80) * Math.max(strong, weak))); } catch (e) {} }
 }
 
 function pollInput() { if (window.__bot) return;   // test hook: headless bots drive IN directly
@@ -651,26 +701,43 @@ window.addEventListener('keydown', e => {
   }
 });
 window.addEventListener('keyup', e => keysDown.delete(e.code));
-window.addEventListener('blur', () => { keysDown.clear(); touchDown.clear(); document.querySelectorAll('.down').forEach(b => b.classList.remove('down')); if (state === 'play') pauseGame(); });
+window.addEventListener('blur', () => { keysDown.clear(); clearTouch(); if (state === 'play') pauseGame(); });
 window.addEventListener('gamepadconnected', () => { padConnected = getPad(); updatePadStatus(); toast('Controller connected: ' + shortPadName(padConnected)); });
 window.addEventListener('gamepaddisconnected', () => { padConnected = getPad(); updatePadStatus(); toast('Controller disconnected'); if (state === 'play') pauseGame(); });
 
-function bindTouch(el, act) {
-  const down = e => { e.preventDefault(); SND.init(); el.setPointerCapture && el.setPointerCapture(e.pointerId); touchDown.add(act); el.classList.add('down'); };
-  const up = e => { touchDown.delete(act); el.classList.remove('down'); };
-  el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
-  el.addEventListener('contextmenu', e => e.preventDefault());
+/* Touch pad: every finger is tracked on its own and can slide between buttons
+   (e.g. from GAS up to a trick and back) without lifting. */
+const touchPtrs = new Map();
+let usingTouch = false;
+function touchActAt(x, y) { const el = document.elementFromPoint(x, y), b = el && el.closest && el.closest('#touch [data-act]'); return b ? b.dataset.act : null; }
+function syncTouch() {
+  touchDown.clear(); for (const a of touchPtrs.values()) if (a) touchDown.add(a);
+  document.querySelectorAll('#touch [data-act]').forEach(b => b.classList.toggle('down', touchDown.has(b.dataset.act)));
 }
+function clearTouch() { touchPtrs.clear(); syncTouch(); }
+const touchPad = document.getElementById('touch');
+touchPad.addEventListener('pointerdown', e => {
+  if (!e.target.closest('[data-act]')) return;
+  e.preventDefault(); SND.init(); usingTouch = e.pointerType !== 'mouse';
+  touchPtrs.set(e.pointerId, touchActAt(e.clientX, e.clientY)); syncTouch();
+});
+window.addEventListener('pointermove', e => {
+  if (!touchPtrs.has(e.pointerId)) return;
+  const a = touchActAt(e.clientX, e.clientY);
+  if (a !== touchPtrs.get(e.pointerId)) { touchPtrs.set(e.pointerId, a); syncTouch(); if (a && usingTouch && navigator.vibrate && S.vibration) try { navigator.vibrate(8); } catch (_) {} }
+}, { passive: true });
+['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, e => { if (touchPtrs.delete(e.pointerId)) syncTouch(); }));
+touchPad.addEventListener('contextmenu', e => e.preventDefault());
 
 /* =====================================================================
    GAME
    ===================================================================== */
-const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const cv = document.getElementById('game'), ctx = cv.getContext('2d', { alpha: false });
 let W = 0, H = 0, DPR = 1;
 let state = 'menu', track = null, trackDef = null, bike = null, rider = null;
 let cam = { x: 0, y: 0, z: 1 }, shake = 0, parts = [];
 let run = null;                    // per-attempt stats
-let lastT = 0, acc = 0, fpsS = { n: 0, t: 0, v: 0 };
+let lastT = 0, acc = 0, fpsS = { n: 0, t: 0, v: 0 }, touchLift = 0;
 
 function newBike(x) {
   const y = track.h(x) + 22 + PHYS.wr + 4, a = track.slope(x);
@@ -679,16 +746,35 @@ function newBike(x) {
     lean: 0, crashed: false, crashT: 0, done: false,
     air: { t: 0, rot: 0, tricks: [], pts: 0, flipsShown: 0 }, trick: { cur: -1, blend: 0, held: 0 }, poseCache: null };
 }
+const canFull = !!(document.documentElement.requestFullscreen);
+const isIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function goFullLandscape() {
+  if (!canFull || document.fullscreenElement) return;
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    .then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+}
+let rotTimer = 0;
+function rotateHint() {
+  const show = H > W && matchMedia('(pointer: coarse)').matches && (state === 'play' || state === 'crash');
+  $('rotHint').classList.toggle('on', show); clearTimeout(rotTimer);
+  if (show) rotTimer = setTimeout(() => $('rotHint').classList.remove('on'), 5000);
+}
+let wakeLock = null;
+function keepAwake(on) {
+  if (on && !wakeLock && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {});
+  if (!on && wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+}
 function startTrack(def) {
+  if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   trackDef = def; track = new Track(def); bike = newBike(120); rider = null; parts = [];
   run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : Infinity, best: 0 };
   cam.x = bike.x + 200; cam.y = bike.y + 60;
   document.getElementById('hudTrack').textContent = def.name;
   buildProgress();
-  showScreen(null); setState('play'); hidePop();
+  showScreen(null); setState('play'); hidePop(); rotateHint();
 }
 function setState(s) {
-  state = s; const playing = s === 'play' || s === 'crash' || s === 'done';
+  state = s; keepAwake(s === 'play' || s === 'crash'); const playing = s === 'play' || s === 'crash' || s === 'done';
   document.getElementById('hud').classList.toggle('on', playing || s === 'paused');
   document.getElementById('progress').classList.toggle('on', (playing || s === 'paused') && !trackDef.endless);
   updateTouchVisibility();
@@ -811,7 +897,7 @@ function update(dt) {
     if (trackDef.endless) run.best = Math.max(run.best, b.x);
   }
   const rw = b.wheels[0];
-  if (rw.touch && (inp.throttle > 0.3 || Math.abs(b.vx) > 500) && Math.random() < 0.6) {
+  if (rw.touch && (inp.throttle > 0.3 || Math.abs(b.vx) > 500) && Math.random() < 36 * dt && parts.length < 140) {
     const p = toWorld(b, [PHYS.rear[0] - 10, PHYS.rear[1] - PHYS.wr + 2]);
     parts.push({ x: p[0], y: p[1], vx: -b.vx * 0.15 - 40 * Math.random(), vy: 40 + 80 * Math.random(), r: 3 + 4 * Math.random(), t: 0, life: 0.7, col: 'dust' });
   }
@@ -887,28 +973,43 @@ function finish() {
 /* =====================================================================
    RENDER
    ===================================================================== */
+/* Resolution: 'auto' starts at up to 2x and steps down if frames run long (phones), 'low' is 1x. */
+const perf = { scale: 1, slow: 0, fast: 0, n: 0 };
 function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  const cap = S.quality === 'low' ? 1 : 2;
+  DPR = Math.max(1, Math.min(cap, window.devicePixelRatio || 1) * (S.quality === 'auto' ? perf.scale : 1));
+  W = innerWidth; H = innerHeight;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  skyGrad = null;
 }
+function perfWatch(dt) {
+  if (S.quality !== 'auto' || state !== 'play') return;
+  perf.n++; if (dt > 1 / 45) perf.slow++;
+  if (perf.n >= 120) {
+    if (perf.slow > 30 && perf.scale > 0.55) { perf.scale = Math.max(0.5, perf.scale - 0.2); resize(); }
+    perf.n = 0; perf.slow = 0;
+  }
+}
+let skyGrad = null;
 const SKY = ['#5aa6d6', '#9ccbe3', '#f2d9a8'];
-function render() {
-  const b = bike;
+function viewZoom() { return H > W ? W / 620 : Math.min(H / 560, W / 760); }   // portrait: fit width
+function render(dt) {
+  const b = bike, kx = 1 - Math.exp(-7.7 * dt), ky = 1 - Math.exp(-5 * dt), kz = 1 - Math.exp(-3.7 * dt);
   // camera
   if (b) {
     const sp = Math.hypot(b.vx, b.vy);
-    const zt = Math.min(H / 560, W / 760) * (1 - Math.min(0.2, sp / PHYS.vmax * 0.2));
-    cam.z += (zt - cam.z) * 0.06;
+    const zt = viewZoom() * (1 - Math.min(0.2, sp / PHYS.vmax * 0.2));
+    cam.z += (zt - cam.z) * kz;
     const tx = (rider && b.crashed ? (rider.x + b.x) / 2 : b.x) + Math.max(-120, Math.min(260, b.vx * 0.32));
-    const tEl = document.getElementById('touch'), lift = tEl.classList.contains('on') ? tEl.offsetHeight * 0.45 / cam.z : 0;  // keep the bike clear of the on-screen buttons
+    const lift = touchLift / cam.z;   // keep the bike clear of the on-screen buttons
     const ty = Math.max(b.y + 40, track.h(b.x + 200) + 120) - lift;
-    cam.x += (tx - cam.x) * 0.12; cam.y += (ty - cam.y) * 0.08;
-  } else { cam.z = Math.min(H / 560, W / 760); cam.x += 1.2; if (cam.x > track.len - 1500) cam.x = 300; cam.y = track.h(cam.x) + 90; }
+    cam.x += (tx - cam.x) * kx; cam.y += (ty - cam.y) * ky;
+  } else { cam.z = viewZoom(); cam.x += 72 * dt; if (cam.x > track.len - 1500) cam.x = 300; cam.y = track.h(cam.x) + 90; }
   const z = cam.z, sx = S.shake ? (Math.random() - 0.5) * shake : 0, sy = S.shake ? (Math.random() - 0.5) * shake : 0;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // sky
-  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, SKY[0]); g.addColorStop(0.55, SKY[1]); g.addColorStop(1, SKY[2]);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (!skyGrad) { skyGrad = ctx.createLinearGradient(0, 0, 0, H); skyGrad.addColorStop(0, SKY[0]); skyGrad.addColorStop(0.55, SKY[1]); skyGrad.addColorStop(1, SKY[2]); }
+  ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = 'rgba(255,240,200,.9)'; ctx.beginPath(); ctx.arc(W * 0.8, H * 0.2, Math.min(W, H) * 0.06, 0, 7); ctx.fill();
   // mesas (parallax, screen space)
   const horizon = H * 0.62 + (cam.y * z * 0.05);
@@ -1090,9 +1191,11 @@ $('btnQuit').addEventListener('click', toMenu);
 $('btnMenu2').addEventListener('click', toMenu);
 $('btnRetry').addEventListener('click', () => startTrack(trackDef));
 $('btnPause').addEventListener('click', pauseGame);
+if (!canFull) $('btnFull').style.display = 'none';   // iPhone Safari has no element full screen
+if (isIOS && !navigator.standalone) $('iosTip').style.display = 'block';
 $('btnFull').addEventListener('click', () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {}); else if (document.exitFullscreen) document.exitFullscreen(); });
 $('btnNext').addEventListener('click', () => { const i = TRACKS.indexOf(trackDef); startTrack(i >= 0 && i < TRACKS.length - 1 ? TRACKS[i + 1] : ENDLESS); });
-function toMenu() { state = 'menu'; bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
+function toMenu() { state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
 
 function showResults() {
@@ -1134,20 +1237,27 @@ function buildProgress() {
   if (!track.finish) return;
   track.cps.forEach(x => { const s = document.createElement('s'); s.style.left = (x / track.finish * 100) + '%'; el.appendChild(s); });
 }
+const hudCache = {};
+function setText(id, v) { v = String(v); if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
 function updateHud() {
   if (!bike) return;
-  $('hudTime').textContent = fmtTime(run.time);
-  $('hudScore').textContent = run.score.toLocaleString();
+  setText('hudTime', fmtTime(run.time));
+  setText('hudScore', run.score.toLocaleString());
   const ms = Math.hypot(bike.vx, bike.vy) / PX_PER_M;
-  $('hudSpeed').textContent = Math.round(S.units === 'mph' ? ms * 2.237 : ms * 3.6);
-  $('hudUnit').textContent = S.units === 'mph' ? 'mph' : 'km/h';
-  $('hudExtra').textContent = trackDef.endless ? Math.round(Math.max(run.best, bike.x) / PX_PER_M) + ' m · lives ' + Math.max(0, run.lives) : '';
+  setText('hudSpeed', Math.round(S.units === 'mph' ? ms * 2.237 : ms * 3.6));
+  setText('hudUnit', S.units === 'mph' ? 'mph' : 'km/h');
+  setText('hudExtra', trackDef.endless ? Math.round(Math.max(run.best, bike.x) / PX_PER_M) + ' m · lives ' + Math.max(0, run.lives) : '');
   if (track.finish) $('progress').firstChild.style.width = Math.min(100, bike.x / track.finish * 100) + '%';
 }
 function updateTouchVisibility() {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const want = S.touch === 'on' || (S.touch === 'auto' && coarse);
-  $('touch').classList.toggle('on', want && (state === 'play' || state === 'crash') && !stack.length);
+  const on = want && (state === 'play' || state === 'crash' || state === 'done') && !stack.length;
+  $('touch').classList.toggle('on', on);
+  touchLift = 0;
+  if (on) { const left = $('touch').querySelector('.cluster'), portrait = H > W;
+    touchLift = (portrait ? $('touch').offsetHeight * 0.5 : left.offsetHeight * 0.3); }
+  if (!on) clearTouch();
 }
 let toastT = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
@@ -1160,8 +1270,7 @@ function updatePadStatus() {
 }
 
 /* trick buttons for touch */
-TRICKS.forEach((t, i) => { const b = document.createElement('button'); b.className = 'trk'; b.textContent = t.name; b.setAttribute('aria-label', 'Trick: ' + t.name); bindTouch(b, 'trick' + i); $('tricks').appendChild(b); });
-document.querySelectorAll('#touch .tbtn').forEach(b => bindTouch(b, b.dataset.act));
+TRICKS.forEach((t, i) => { const b = document.createElement('button'); b.className = 'trk'; b.textContent = t.name; b.dataset.act = 'trick' + i; b.setAttribute('aria-label', 'Trick: ' + t.name); $('tricks').appendChild(b); });
 
 /* ---------- settings panel ---------- */
 function renderSettings() {
@@ -1170,6 +1279,7 @@ function renderSettings() {
   $('sVib').checked = S.vibration; $('sAssist').value = S.assist; $('sTouch').value = S.touch;
   $('sVol').value = S.volume; $('sVolVal').textContent = Math.round(S.volume * 100) + '%';
   $('sEngine').checked = S.engine; $('sUnits').value = S.units; $('sShake').checked = S.shake; $('sFps').checked = S.fps;
+  $('sQuality').value = S.quality; $('sAutoFull').checked = S.autoFull; $('rowAutoFull').style.display = canFull ? '' : 'none';
   const sw = $('swatches'); sw.innerHTML = '';
   Object.entries(BIKE_COLORS).forEach(([k, c]) => { const b = document.createElement('button'); b.className = 'sw'; b.style.background = c;
     b.setAttribute('aria-label', k + ' bike'); b.setAttribute('aria-pressed', S.bikeColor === k);
@@ -1222,6 +1332,8 @@ bindSet('sVol', 'input', t => { S.volume = +t.value; $('sVolVal').textContent = 
 bindSet('sEngine', 'change', t => S.engine = t.checked);
 bindSet('sUnits', 'change', t => S.units = t.value);
 bindSet('sShake', 'change', t => S.shake = t.checked);
+bindSet('sQuality', 'change', t => { S.quality = t.value; perf.scale = 1; resize(); });
+bindSet('sAutoFull', 'change', t => S.autoFull = t.checked);
 bindSet('sFps', 'change', t => { S.fps = t.checked; $('fps').style.display = S.fps ? 'block' : 'none'; });
 $('btnResetBinds').addEventListener('click', () => { S.keys = clone(DEFAULT_KEYS); S.pad = clone(DEFAULT_PAD); save(); renderBinds(); toast('Mapping reset'); });
 $('btnResetAll').addEventListener('click', () => { S = clone(DEFAULTS); save(); renderSettings(); SND.setVol(S.volume); updateTouchVisibility(); $('fps').style.display = 'none'; toast('Settings reset'); });
@@ -1230,24 +1342,25 @@ $('btnResetBest').addEventListener('click', () => { if (confirm('Clear all best 
 /* =====================================================================
    LOOP
    ===================================================================== */
+const STEP = 1 / 120;
 function frame(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   pollInput();
   if (state !== 'menu' && state !== 'paused' && bike) {
     acc += dt; let n = 0;
-    while (acc >= 1 / 60 && n < 4) { update(1 / 60); acc -= 1 / 60; n++; }
-    if (n === 4) acc = 0;
-    updateHud();
+    while (acc >= STEP && n < 8) { update(STEP); acc -= STEP; n++; }
+    if (n === 8) acc = 0;
+    updateHud(); perfWatch(dt);
   }
   if (!bike && !track) { track = menuTrack; }   // menu backdrop
-  render();
+  render(dt);
   if (track === menuTrack && state === 'menu') track = null;
   if (S.fps) { fpsS.n++; fpsS.t += dt; if (fpsS.t > 0.5) { $('fps').textContent = Math.round(fpsS.n / fpsS.t) + ' fps'; fpsS.n = 0; fpsS.t = 0; } }
   requestAnimationFrame(frame);
 }
 const menuTrack = new Track(TRACKS[1]);
-window.addEventListener('resize', () => { resize(); updateTouchVisibility(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pauseGame(); });
+window.addEventListener('resize', () => { resize(); updateTouchVisibility(); rotateHint(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pauseGame(); if (document.hidden && SND.ctx) SND.ctx.suspend(); else if (SND.ctx && state !== 'menu') SND.ctx.resume(); });
 resize(); if (S.fps) $('fps').style.display = 'block';
 renderLevels(); padConnected = getPad(); updatePadStatus(); stack.push('scrMenu');
 requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
