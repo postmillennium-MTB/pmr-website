@@ -273,7 +273,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Controller (default)</h3>
     <div class="howgrid" id="howPad"></div>
     <h3>Scoring</h3>
-    <p>Each trick scores while you hold it. Flips are worth 1,000 (backflip) or 1,200 (frontflip). A 360 (tap <kbd>Space</kbd>, the 360 button, or flick the right stick) is worth 800 per turn; keep holding to chain a 720. The bike has to be facing forward again when you land. Every extra trick or flip in one jump adds to the combo multiplier, but you only bank the points if you ride away clean. Big air and flat-out clean landings add bonuses. Wheelies score for every second the front wheel is up (half a second minimum); a stoppie is a quick 150 plus a bit for how long you hold it.</p>
+    <p>Each trick scores while you hold it. Flips are worth 1,000 (backflip) or 1,200 (frontflip). A 360 (tap <kbd>Space</kbd>, the 360 button, or flick the right stick) is worth 800 per turn; keep holding to chain a 720. You can tap it on the ramp and it spins as you take off. On Easy and Normal the spin speeds up to fit the jump, and it won't start if the jump is too small. On Pro it spins at full speed and only starts on jumps big enough for it. The bike has to be facing forward again when you land. Every extra trick or flip in one jump adds to the combo multiplier, but you only bank the points if you ride away clean. Big air and flat-out clean landings add bonuses. Wheelies score for every second the front wheel is up (half a second minimum); a stoppie is a quick 150 plus a bit for how long you hold it.</p>
     <div class="row"><button class="btn primary" data-back>Got it</button></div>
   </div>
 </div>
@@ -427,12 +427,14 @@ const FLIP_PTS = { back: 1000, front: 1200 };
    tuckH = px above the ground where a held trick is let go and a 360 speeds up (spinBoost x) by itself;
    override = landing help works even while leaning; spinRate = air rotation speed multiplier. */
 const ASSIST = {
-  easy:   { trickBail: 9,    spinNeed: -9,   reach: 120, K: 70, maxErr: 2.4, settle: 0.45, trickOut: 9,   tuckH: 85, spinBoost: 3, override: true,  spinRate: 1.25 },
-  normal: { trickBail: 0.85, spinNeed: 0,    reach: 90,  K: 45, maxErr: 1.6, settle: 0.25, trickOut: 8,   tuckH: 40, spinBoost: 2, override: false, spinRate: 1.1 },
-  pro:    { trickBail: 0.2,  spinNeed: 0.92, reach: 0,   K: 0,  maxErr: 0,   settle: 0,    trickOut: 6.5, tuckH: 0,  spinBoost: 1, override: false, spinRate: 1 },
+  easy:   { trickBail: 9,    spinNeed: -9,   reach: 120, K: 70, maxErr: 2.4, settle: 0.45, trickOut: 9,   tuckH: 85, spinBoost: 3, override: true,  spinRate: 1.25, spinFit: true },
+  normal: { trickBail: 0.85, spinNeed: 0,    reach: 90,  K: 45, maxErr: 1.6, settle: 0.25, trickOut: 8,   tuckH: 40, spinBoost: 2, override: false, spinRate: 1.1,  spinFit: true },
+  pro:    { trickBail: 0.2,  spinNeed: 0.92, reach: 0,   K: 0,  maxErr: 0,   settle: 0,    trickOut: 6.5, tuckH: 0,  spinBoost: 1, override: false, spinRate: 1,    spinFit: false },
 };
 const AS = () => ASSIST[S.assist] || ASSIST.normal;
-const SPIN = { time: 0.6, pts: 800, names: ['360', '720', '1080', '1440'] };
+/* time = s per turn; on Easy/Normal (spinFit) a turn speeds up to finish before touchdown, down to minTime,
+   and does not start if even that won't fit. buffer = s a tap is remembered (tap on the ramp, it spins at takeoff). */
+const SPIN = { time: 0.6, minTime: 0.22, buffer: 0.45, pts: 800, names: ['360', '720', '1080', '1440'] };
 /* Ground tricks, the same on every difficulty. Wheelie: hold the button and the bike holds the nose up at
    `angle` (rad above the ground) and can never loop out; gas is added if you are not on it. Stoppie: brake at
    low speed (under `vMax` px/s) and the back wheel lifts by itself, held at `angle`, never past `max`. */
@@ -799,7 +801,7 @@ function newBike(x) {
   return { x, y, vx: 0, vy: 0, a, w: 0,
     wheels: [ { o: PHYS.rear, touch: false, spin: 0, spinV: 0, load: 0, comp: 0 }, { o: PHYS.front, touch: false, spin: 0, spinV: 0, load: 0, comp: 0 } ],
     lean: 0, crashed: false, crashT: 0, done: false,
-    air: { t: 0, rot: 0, tricks: [], pts: 0, flipsShown: 0, spins: 0 }, trick: { cur: -1, blend: 0, held: 0 }, spin: { ph: -1, dir: 1, prev: false }, poseCache: null };
+    air: { t: 0, rot: 0, tricks: [], pts: 0, flipsShown: 0, spins: 0 }, trick: { cur: -1, blend: 0, held: 0 }, spin: { ph: -1, dir: 1, prev: false, req: 0, rate: 1 / SPIN.time }, poseCache: null };
 }
 const canFull = !!(document.documentElement.requestFullscreen);
 const isIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -960,11 +962,17 @@ function update(dt) {
     b.air.pts += T.rate * dt;
   }
   // 360 spin: starts on a fresh press in the air; holding keeps chaining full turns
+  // A press is remembered for SPIN.buffer s (so a tap on the ramp spins at takeoff); holding works too and chains turns.
   const spn = b.spin, spinIn = playing && IN.spin;
-  if (spn.ph < 0 && spinIn && (!spn.prev || b.air.spins > 0) && b.air.t > 0.1) { spn.ph = 0; spn.dir = IN.spinDir || 1; }
+  if (spinIn && !spn.prev) { spn.req = SPIN.buffer; spn.dir = IN.spinDir || 1; } else if (spn.req > 0) spn.req -= dt;
+  if (spn.ph < 0 && playing && !b.crashed && (spinIn || spn.req > 0) && b.air.t > 0.03) {
+    const r = spinRateFor(b, A); if (r) { spn.ph = 0; spn.rate = r; spn.req = 0; }
+  }
   if (spn.ph >= 0 && !b.crashed) {
-    spn.ph += dt / SPIN.time * (tuck ? A.spinBoost : 1);
-    if (spn.ph >= 1) { b.air.spins++; b.air.pts += SPIN.pts; SND.ding(1); rumble(0.1, 0.4, 60); spn.ph = spinIn && b.air.t > 0 && !tuck ? spn.ph - 1 : -1; }
+    spn.ph += dt * spn.rate * (tuck ? A.spinBoost : 1);
+    if (spn.ph >= 1) { b.air.spins++; b.air.pts += SPIN.pts; SND.ding(1); rumble(0.1, 0.4, 60);
+      const r = spinIn && b.air.t > 0 && !tuck ? spinRateFor(b, A) : 0;
+      if (r) { spn.ph -= 1; spn.rate = r; } else spn.ph = -1; }
   }
   spn.prev = spinIn;
   b.lean += ((playing ? IN.lean : 0) - b.lean) * Math.min(1, dt * 10);
@@ -1041,6 +1049,21 @@ function groundTricks(b, playing, dt) {
   }
   if (b.gt.t > 0.2 && !b.air.t) $('combo').textContent = (m === 1 ? 'Wheelie ' : 'Stoppie ') + b.gt.t.toFixed(1) + 's';
   else if (was && !m && !b.air.t) updateCombo();
+}
+/* Turns per second for a 360 starting now, or 0 if it can't finish before touchdown (Easy/Normal only). */
+function spinRateFor(b, A) {
+  if (!A.spinFit) return airTimeLeft(b) >= SPIN.time * 1.1 ? 1 / SPIN.time : 0;   // Pro: full speed, only when there is air for it
+  const left = airTimeLeft(b) * 0.9;
+  return left >= SPIN.minTime ? 1 / Math.min(SPIN.time, left) : 0;
+}
+/* Seconds until the bike comes down on the ground, following its flight path (works over gaps and step-downs). */
+function airTimeLeft(b) {
+  for (let t = 0.02; t < 3; t += 1 / 60) {
+    const y = b.y + b.vy * t - 0.5 * PHYS.g * t * t;
+    const x = b.x + b.vx * t, g = Math.max(track.h(x - 36), track.h(x), track.h(x + 36));   // under either wheel
+    if (b.vy - PHYS.g * t < 0 && y - 34 <= g) return t;
+  }
+  return 3;
 }
 function land(b, airT, vy) {
   const tr = b.trick, A = AS();
