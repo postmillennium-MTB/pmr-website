@@ -84,7 +84,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #touch.on{display:flex}
 #touch .cluster{display:flex;gap:12px;pointer-events:auto;align-items:flex-end}
 #touch .right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-#touch .left{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+#touch .left{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+#touch .trk.spin{align-self:stretch}
+#touch .right #tricks,#touch .left #tricks{width:auto}
 .trk.spin{pointer-events:auto;font-size:.9rem;letter-spacing:.04em}
 .tbtn,.trk{position:relative;touch-action:none;-webkit-user-select:none;user-select:none}
 .tbtn::after{content:"";position:absolute;inset:-7px;border-radius:50%}   /* bigger hit area than the drawn circle */
@@ -339,10 +341,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <div class="row"><button class="btn" id="btnResetBinds">Reset mapping to defaults</button></div>
 
     <h3>Gameplay</h3>
-    <div class="set"><label for="sAssist">Difficulty<small>Easy auto-levels the bike in the air and forgives late trick releases</small></label>
+    <div class="set"><label for="sAssist">Difficulty<small>Easy: the bike levels itself for landing, tricks let go and 360s finish on their own. Normal: some help. Pro: none.</small></label>
       <select id="sAssist"><option value="easy">Easy</option><option value="normal">Normal</option><option value="pro">Pro</option></select></div>
     <div class="set"><label for="sTouch">On-screen buttons</label>
       <select id="sTouch"><option value="auto">Auto (touch screens)</option><option value="on">Always show</option><option value="off">Hide</option></select></div>
+    <div class="set"><label for="sTrickSide">Trick buttons side<small>Which thumb throws tricks. The 360 button goes on the other side. Sideways phones and tablets</small></label>
+      <select id="sTrickSide"><option value="right">Right, above GAS</option><option value="left">Left, above the lean buttons</option></select></div>
     <div class="set"><label>Bike colour</label><div class="swatches" id="swatches"></div></div>
 
     <h3>Sound and display</h3>
@@ -409,6 +413,17 @@ const TRICKS = [
 const FLIP_PTS = { back: 1000, front: 1200 };
 /* 360: the bike turns flat, around the vertical axis (drawn as the side view squashing to edge-on and back).
    Tap to start one; hold (or tap again) to chain 720 / 1080. It must be facing forward again at landing. */
+/* Difficulty help. reach = px above the ground where landing help kicks in; K = how hard it levels the bike
+   to the slope there; maxErr = how far off (rad) it will still rescue (2.4 rad finishes ~60% of a flip);
+   trickBail / spinNeed = when a held trick or unfinished 360 is a crash; settle = s of steadying after touchdown;
+   tuckH = px above the ground where a held trick is let go and a 360 speeds up (spinBoost x) by itself;
+   override = landing help works even while leaning; spinRate = air rotation speed multiplier. */
+const ASSIST = {
+  easy:   { trickBail: 9,    spinNeed: -9,   reach: 120, K: 70, maxErr: 2.4, settle: 0.45, trickOut: 9,   tuckH: 85, spinBoost: 3, override: true,  spinRate: 1.25 },
+  normal: { trickBail: 0.85, spinNeed: 0,    reach: 90,  K: 45, maxErr: 1.6, settle: 0.25, trickOut: 8,   tuckH: 40, spinBoost: 2, override: false, spinRate: 1.1 },
+  pro:    { trickBail: 0.2,  spinNeed: 0.92, reach: 0,   K: 0,  maxErr: 0,   settle: 0,    trickOut: 6.5, tuckH: 0,  spinBoost: 1, override: false, spinRate: 1 },
+};
+const AS = () => ASSIST[S.assist] || ASSIST.normal;
 const SPIN = { time: 0.6, pts: 800, names: ['360', '720', '1080', '1440'] };
 
 /* Tracks: feature lists, built left to right.
@@ -455,7 +470,7 @@ const DEFAULT_PAD = { throttle:7, brake:6, leanBack:14, leanFwd:15, trick0:0, tr
   trick4:4, trick5:5, spin:11, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
 const BIKE_COLORS = { orange:'#e8761c', red:'#d6312b', blue:'#2c64d8', green:'#3da33a', yellow:'#f2c218', purple:'#8a44c9' };
 const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, assist:'normal', touch:'auto',
-  bikeColor:'orange', labels:'xbox', quality:'auto', autoFull:true, stickLean:true, invertLean:false, deadzone:0.2, vibration:true,
+  bikeColor:'orange', labels:'xbox', quality:'auto', autoFull:true, trickSide:'right', stickLean:true, invertLean:false, deadzone:0.2, vibration:true,
   keys:DEFAULT_KEYS, pad:DEFAULT_PAD };
 
 /* =====================================================================
@@ -842,16 +857,38 @@ function physStep(b, dt, inp) {
   if (!grounded) {
     const easy = S.assist === 'easy';
     if (b.wasGrounded && !b.crashed && !inp.lean) b.w *= easy ? 0.3 : S.assist === 'pro' ? 0.85 : 0.5;
-    if (inp.lean) { b.w += inp.lean * PHYS.airLean * dt; b.w = Math.max(-PHYS.airMaxW, Math.min(PHYS.airMaxW, b.w)); }
+    if (inp.lean) { const k = AS().spinRate; b.w += inp.lean * PHYS.airLean * k * dt; b.w = Math.max(-PHYS.airMaxW * k, Math.min(PHYS.airMaxW * k, b.w)); }
     else {
-      b.w *= Math.exp(-(easy ? 2.5 : S.assist === 'pro' ? 0.25 : PHYS.airDamp) * dt);
+      b.w *= Math.exp(-(easy ? 4 : S.assist === 'pro' ? 0.25 : PHYS.airDamp) * dt);   // easy: a flip stops turning soon after you let go
       if (easy && !b.crashed) { // nose follows the flight path, but never interrupts a flip already underway
         const tgt = Math.max(-0.6, Math.min(0.6, Math.atan2(b.vy, Math.max(200, b.vx))));
         let da = Math.atan2(Math.sin(tgt - b.a), Math.cos(tgt - b.a)); if (Math.abs(b.w) < 3) b.w += da * 9 * dt;
       }
     }
+    const A = AS(), hA = b.y - track.h(b.x) - 38;          // 38 = centre of mass height when parked
+    // Landing help. Predicts time to touchdown; if a flip in progress can be finished in that time it helps
+    // finish it, otherwise it turns the bike back the short way. Waits while the rider is leaning, except
+    // on Easy in the last moments (or when the flip clearly can't be finished).
+    if (A.K && !b.crashed && b.vy < 0 && hA < A.reach) {
+      const tl = (b.vy + Math.sqrt(b.vy * b.vy + 2 * PHYS.g * Math.max(0, hA))) / PHYS.g;
+      const ls = track.slope(b.x + b.vx * tl), tgt = Math.max(-0.6, Math.min(0.6, ls));   // never line up with a pit wall
+      let err = Math.atan2(Math.sin(tgt - b.a), Math.cos(tgt - b.a));
+      const fd = Math.sign(b.air.rot), flipping = Math.abs(b.air.rot) > Math.PI / 2;
+      let finish = false;
+      if (flipping && Math.sign(err) !== fd) {
+        const errF = err + 2 * Math.PI * fd;
+        if (Math.abs(errF) <= (Math.abs(b.w) + 3) * tl) { err = errF; finish = true; }
+      }
+      const hopeless = flipping && !finish && tl < 0.4;
+      const active = Math.abs(inp.lean) < 0.3 || (A.override && (hA < 35 || hopeless));
+      if (active && Math.abs(ls) < 0.9 && (finish || Math.abs(err) < A.maxErr)) b.w += (A.K * err - 1.6 * Math.sqrt(A.K) * b.w) * dt;
+    }
     b.air.rot += b.w * dt;
-  } else if (Math.abs(b.w) > 0) b.w *= Math.exp(-1.5 * dt);
+  } else {
+    b.w *= Math.exp(-1.5 * dt);
+    if (b.settle > 0 && !b.crashed) { const A = AS(), err = Math.atan2(Math.sin(track.slope(b.x) - b.a), Math.cos(track.slope(b.x) - b.a));
+      b.w += (A.K * 0.6 * err - 1.6 * Math.sqrt(A.K) * b.w) * dt; }
+  }
   b.wasGrounded = grounded;
   b.vx *= Math.exp(-0.05 * dt);
   b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt;
@@ -868,9 +905,10 @@ function update(dt) {
 
   // tricks: only start in the air, blend in/out
   const wasAir = b.air.t;
-  const tr = b.trick, want = playing && b.air.t > 0.12 ? IN.tricks.findIndex(Boolean) : -1;
+  const A = AS(), tuck = A.tuckH > 0 && b.air.t > 0 && b.vy < 0 && b.y - track.h(b.x) - 38 < A.tuckH;
+  const tr = b.trick, want = playing && b.air.t > 0.12 && !tuck ? IN.tricks.findIndex(Boolean) : -1;
   if (want >= 0 && (tr.cur === want || tr.blend < 0.05)) { tr.cur = want; tr.blend = Math.min(1, tr.blend + dt * 5.5); }
-  else { tr.blend = Math.max(0, tr.blend - dt * 6.5); if (tr.blend === 0) tr.cur = -1; }
+  else { tr.blend = Math.max(0, tr.blend - dt * A.trickOut); if (tr.blend === 0) tr.cur = -1; }
   if (tr.cur >= 0 && tr.blend > 0.85 && !b.crashed) {
     const T = TRICKS[tr.cur];
     if (!b.air.tricks.includes(T.name)) { b.air.tricks.push(T.name); b.air.pts += T.pts; SND.ding(1); }
@@ -880,8 +918,8 @@ function update(dt) {
   const spn = b.spin, spinIn = playing && IN.spin;
   if (spn.ph < 0 && spinIn && (!spn.prev || b.air.spins > 0) && b.air.t > 0.1) { spn.ph = 0; spn.dir = IN.spinDir || 1; }
   if (spn.ph >= 0 && !b.crashed) {
-    spn.ph += dt / SPIN.time;
-    if (spn.ph >= 1) { b.air.spins++; b.air.pts += SPIN.pts; SND.ding(1); rumble(0.1, 0.4, 60); spn.ph = spinIn && b.air.t > 0 ? spn.ph - 1 : -1; }
+    spn.ph += dt / SPIN.time * (tuck ? A.spinBoost : 1);
+    if (spn.ph >= 1) { b.air.spins++; b.air.pts += SPIN.pts; SND.ding(1); rumble(0.1, 0.4, 60); spn.ph = spinIn && b.air.t > 0 && !tuck ? spn.ph - 1 : -1; }
   }
   spn.prev = spinIn;
   b.lean += ((playing ? IN.lean : 0) - b.lean) * Math.min(1, dt * 10);
@@ -903,7 +941,7 @@ function update(dt) {
   // air / landing
   if (!grounded) { b.air.t += dt; showAirCombo(); }
   else if (wasAir > 0) {
-    if (!b.crashed) land(b, wasAir, prevVy);
+    if (!b.crashed) { b.settle = AS().settle; land(b, wasAir, prevVy); }
     b.air = { t: 0, rot: 0, tricks: [], pts: 0, flipsShown: 0, spins: 0 };
     updateCombo();
   }
@@ -923,6 +961,7 @@ function update(dt) {
   if (playing && grounded && IN.throttle > 0.3 && Math.hypot(b.vx, b.vy) < 40) b.stuck = (b.stuck || 0) + dt; else b.stuck = 0;
   if (b.stuck > 2.5 && !b.hinted) { b.hinted = true; pop('Stuck?', 'Press ' + keyName(S.keys.respawn[0]) + (padConnected ? ' or ' + padName(S.pad.respawn) : '') + ' to go back to the checkpoint'); }
   if (b.stuck > 6) { respawn(); return; }
+  if (b.settle > 0) b.settle -= dt;
   if (rider) stepRider(dt);
   if (b.crashed) { b.crashT += dt; if (b.crashT > 1.7 && state === 'crash') afterCrash(); }
   if (b.done) { b.crashT += dt; if (b.crashT > 1.4 && state === 'done' && !run.shown) { run.shown = true; showResults(); } }
@@ -938,10 +977,11 @@ function update(dt) {
 }
 
 function land(b, airT, vy) {
-  const tr = b.trick, bailThr = S.assist === 'easy' ? 0.7 : S.assist === 'pro' ? 0.2 : 0.4;
-  if (tr.cur >= 0 && tr.blend > bailThr) { crash('Bailed the ' + TRICKS[tr.cur].name + '!'); return; }
+  const tr = b.trick, A = AS();
+  if (tr.cur >= 0 && tr.blend > A.trickBail) { crash('Bailed the ' + TRICKS[tr.cur].name + '!'); return; }
+  if (tr.cur >= 0) { tr.blend = 0; tr.cur = -1; }                 // close enough: rider snaps back onto the bike
   if (b.spin.ph >= 0) {   // landed mid-spin: fine if the bike is (nearly) facing forward again
-    const facing = Math.cos(2 * Math.PI * b.spin.ph), need = S.assist === 'easy' ? 0.3 : S.assist === 'pro' ? 0.92 : 0.75;
+    const facing = Math.cos(2 * Math.PI * b.spin.ph), need = A.spinNeed;
     if (facing < need) { b.spin.ph = -1; crash('Landed sideways on the ' + (SPIN.names[b.air.spins] || '360') + '!'); return; }
     if (b.spin.ph > 0.5) { b.air.spins++; b.air.pts += SPIN.pts; }
     b.spin.ph = -1;
@@ -1275,14 +1315,24 @@ function updateHud() {
   setText('hudExtra', trackDef.endless ? Math.round(Math.max(run.best, bike.x) / PX_PER_M) + ' m · lives ' + Math.max(0, run.lives) : '');
   if (track.finish) $('progress').firstChild.style.width = Math.min(100, bike.x / track.finish * 100) + '%';
 }
+/* Trick grid placement: portrait = its own full-width row; landscape = the side chosen in Settings,
+   with the 360 button on the opposite side so each thumb has one trick control. */
+function placeTricks() {
+  const pad = $('touch'), tr = $('tricks'), spin = pad.querySelector('[data-act=spin]'),
+    L = pad.querySelector('.left'), Rt = pad.querySelector('.right');
+  if (H > W) { pad.prepend(tr); L.prepend(spin); }
+  else if (S.trickSide === 'left') { L.prepend(tr); Rt.prepend(spin); }
+  else { Rt.prepend(tr); L.prepend(spin); }
+}
 function updateTouchVisibility() {
+  placeTricks();
   const coarse = matchMedia('(pointer: coarse)').matches;
   const want = S.touch === 'on' || (S.touch === 'auto' && coarse);
   const on = want && (state === 'play' || state === 'crash' || state === 'done') && !stack.length;
   $('touch').classList.toggle('on', on);
   touchLift = 0;
-  if (on) { const left = $('touch').querySelector('.left'), portrait = H > W;
-    touchLift = (portrait ? $('touch').offsetHeight * 0.5 : left.offsetHeight * 0.3); }
+  if (on) { const lean = $('touch').querySelector('.left .cluster'), portrait = H > W;
+    touchLift = (portrait ? $('touch').offsetHeight * 0.5 : lean.offsetHeight * 0.3 + 14); }
   if (!on) clearTouch();
 }
 let toastT = 0;
@@ -1302,7 +1352,7 @@ TRICKS.forEach((t, i) => { const b = document.createElement('button'); b.classNa
 function renderSettings() {
   $('sLabels').value = S.labels; $('sStick').checked = S.stickLean; $('sInvert').checked = S.invertLean;
   $('sDead').value = S.deadzone; $('sDeadVal').textContent = Math.round(S.deadzone * 100) + '%';
-  $('sVib').checked = S.vibration; $('sAssist').value = S.assist; $('sTouch').value = S.touch;
+  $('sVib').checked = S.vibration; $('sAssist').value = S.assist; $('sTouch').value = S.touch; $('sTrickSide').value = S.trickSide;
   $('sVol').value = S.volume; $('sVolVal').textContent = Math.round(S.volume * 100) + '%';
   $('sEngine').checked = S.engine; $('sUnits').value = S.units; $('sShake').checked = S.shake; $('sFps').checked = S.fps;
   $('sQuality').value = S.quality; $('sAutoFull').checked = S.autoFull; $('rowAutoFull').style.display = canFull ? '' : 'none';
@@ -1354,6 +1404,7 @@ bindSet('sDead', 'input', t => { S.deadzone = +t.value; $('sDeadVal').textConten
 bindSet('sVib', 'change', t => { S.vibration = t.checked; if (t.checked) rumble(0.5, 0.5, 150); });
 bindSet('sAssist', 'change', t => S.assist = t.value);
 bindSet('sTouch', 'change', t => { S.touch = t.value; updateTouchVisibility(); });
+bindSet('sTrickSide', 'change', t => { S.trickSide = t.value; placeTricks(); });
 bindSet('sVol', 'input', t => { S.volume = +t.value; $('sVolVal').textContent = Math.round(S.volume * 100) + '%'; SND.init(); SND.setVol(S.volume); });
 bindSet('sEngine', 'change', t => S.engine = t.checked);
 bindSet('sUnits', 'change', t => S.units = t.value);
