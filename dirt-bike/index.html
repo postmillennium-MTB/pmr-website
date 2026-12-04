@@ -84,6 +84,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #touch.on{display:flex}
 #touch .cluster{display:flex;gap:12px;pointer-events:auto;align-items:flex-end}
 #touch .right{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#touch .left{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.trk.spin{pointer-events:auto;font-size:.9rem;letter-spacing:.04em}
 .tbtn,.trk{position:relative;touch-action:none;-webkit-user-select:none;user-select:none}
 .tbtn::after{content:"";position:absolute;inset:-7px;border-radius:50%}   /* bigger hit area than the drawn circle */
 .trk::after{content:"";position:absolute;inset:-3px}
@@ -99,7 +101,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (orientation:portrait){ #touch{flex-wrap:wrap} #touch .right{display:contents} #tricks{order:-1;width:100%} .trk{min-width:0;height:44px} }
 /* landscape phones */
 @media (orientation:landscape) and (max-height:460px){ .tbtn{width:68px;height:68px} .tbtn.gas{width:86px;height:86px}
-  .trk{height:38px;min-width:68px;font-size:.66rem} #touch .right{gap:8px} }
+  .trk{height:38px;min-width:68px;font-size:.66rem} #touch .right,#touch .left{gap:8px} }
 #rotHint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 128px);transform:translateX(-50%);display:none;align-items:center;gap:8px;
   background:rgba(20,12,6,.8);border-radius:12px;padding:8px 12px;font-size:.85rem;font-weight:700;pointer-events:none;white-space:nowrap}
 #rotHint.on{display:flex}
@@ -203,13 +205,16 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 
 <!-- TOUCH -->
 <div id="touch">
-  <div class="cluster">
+  <div class="left">
+    <button class="trk spin" data-act="spin" aria-label="Trick: 360 spin">360</button>
+    <div class="cluster">
     <button class="tbtn" data-act="leanBack" aria-label="Lean back">
       <svg class="lucide lucide-rotate-ccw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
     </button>
     <button class="tbtn" data-act="leanFwd" aria-label="Lean forward">
       <svg class="lucide lucide-rotate-cw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /></svg>
     </button>
+    </div>
   </div>
   <div class="right">
     <div id="tricks"></div>
@@ -258,7 +263,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Controller (default)</h3>
     <div class="howgrid" id="howPad"></div>
     <h3>Scoring</h3>
-    <p>Each trick scores while you hold it. Flips are worth 1,000 (backflip) or 1,200 (frontflip). Every extra trick or flip in one jump adds to the combo multiplier, but you only bank the points if you ride away clean. Big air and flat-out clean landings add bonuses.</p>
+    <p>Each trick scores while you hold it. Flips are worth 1,000 (backflip) or 1,200 (frontflip). A 360 (tap <kbd>Space</kbd>, the 360 button, or flick the right stick) is worth 800 per turn; keep holding to chain a 720. The bike has to be facing forward again when you land. Every extra trick or flip in one jump adds to the combo multiplier, but you only bank the points if you ride away clean. Big air and flat-out clean landings add bonuses.</p>
     <div class="row"><button class="btn primary" data-back>Got it</button></div>
   </div>
 </div>
@@ -402,6 +407,9 @@ const TRICKS = [
     pose: pose({ hip:[2,36], sh:[0,58], head:[4,68], nk:[16,34], nf:[18,24], fk:[14,32], ff:[16,24], ne:[-4,68], nh:[-8,80], fe:[6,68], fh:[8,80] }) },
 ];
 const FLIP_PTS = { back: 1000, front: 1200 };
+/* 360: the bike turns flat, around the vertical axis (drawn as the side view squashing to edge-on and back).
+   Tap to start one; hold (or tap again) to chain 720 / 1080. It must be facing forward again at landing. */
+const SPIN = { time: 0.6, pts: 800, names: ['360', '720', '1080', '1440'] };
 
 /* Tracks: feature lists, built left to right.
    flat L | slope L dh | rollers n amp wl | whoops n amp wl | hill h L
@@ -435,16 +443,16 @@ const ACTIONS = [
   ['throttle','Gas'],['brake','Brake'],['leanBack','Lean back'],['leanFwd','Lean forward'],
   ['trick0','Trick: Superman'],['trick1','Trick: Can-Can'],['trick2','Trick: Heel Clicker'],
   ['trick3','Trick: No-Hander'],['trick4','Trick: Nac-Nac'],['trick5','Trick: Cliffhanger'],
-  ['respawn','Back to checkpoint'],['pause','Pause'],
+  ['spin','Trick: 360 spin'],['respawn','Back to checkpoint'],['pause','Pause'],
 ];
 const DEFAULT_KEYS = {
   throttle:['ArrowUp','KeyW'], brake:['ArrowDown','KeyS'], leanBack:['ArrowLeft','KeyA'], leanFwd:['ArrowRight','KeyD'],
   trick0:['KeyJ','Digit1'], trick1:['KeyK','Digit2'], trick2:['KeyL','Digit3'], trick3:['KeyU','Digit4'],
-  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], respawn:['KeyR',null], pause:['Escape','KeyP'],
+  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], spin:['Space','KeyH'], respawn:['KeyR',null], pause:['Escape','KeyP'],
 };
 /* Standard Gamepad mapping: 0 A,1 B,2 X,3 Y,4 LB,5 RB,6 LT,7 RT,8 Back,9 Start,12-15 D-pad U D L R */
 const DEFAULT_PAD = { throttle:7, brake:6, leanBack:14, leanFwd:15, trick0:0, trick1:1, trick2:2, trick3:3,
-  trick4:4, trick5:5, respawn:8, pause:9 };
+  trick4:4, trick5:5, spin:11, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
 const BIKE_COLORS = { orange:'#e8761c', red:'#d6312b', blue:'#2c64d8', green:'#3da33a', yellow:'#f2c218', purple:'#8a44c9' };
 const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, assist:'normal', touch:'auto',
   bikeColor:'orange', labels:'xbox', quality:'auto', autoFull:true, stickLean:true, invertLean:false, deadzone:0.2, vibration:true,
@@ -612,7 +620,7 @@ const SND = {
    INPUT
    ===================================================================== */
 const keysDown = new Set(), touchDown = new Set();
-const IN = { throttle:0, brake:0, lean:0, tricks:[false,false,false,false,false,false] };
+const IN = { throttle:0, brake:0, lean:0, tricks:[false,false,false,false,false,false], spin:false, spinDir:1 };
 let padPrev = [], padConnected = null, capture = null, rumbleOK = true;
 
 function actionKeyDown(a) { const k = S.keys[a]; return !!k && k.some(c => c && keysDown.has(c)); }
@@ -640,6 +648,8 @@ function pollInput() { if (window.__bot) return;   // test hook: headless bots d
   if (S.invertLean) lean = -lean;
   IN.lean = Math.max(-1, Math.min(1, lean));
   for (let i = 0; i < 6; i++) IN.tricks[i] = pressed('trick' + i);
+  const rx = p && p.axes.length > 2 ? p.axes[2] : 0, flick = Math.abs(rx) > 0.7;
+  IN.spin = pressed('spin') || flick; IN.spinDir = flick ? Math.sign(rx) : 1;
   // edge-triggered pad buttons
   const now = p ? p.buttons.map(b => (typeof b === 'object' ? b.pressed || b.value > 0.5 : b > 0.5)) : [];
   const edge = i => now[i] && !padPrev[i];
@@ -744,7 +754,7 @@ function newBike(x) {
   return { x, y, vx: 0, vy: 0, a, w: 0,
     wheels: [ { o: PHYS.rear, touch: false, spin: 0, spinV: 0, load: 0, comp: 0 }, { o: PHYS.front, touch: false, spin: 0, spinV: 0, load: 0, comp: 0 } ],
     lean: 0, crashed: false, crashT: 0, done: false,
-    air: { t: 0, rot: 0, tricks: [], pts: 0, flipsShown: 0 }, trick: { cur: -1, blend: 0, held: 0 }, poseCache: null };
+    air: { t: 0, rot: 0, tricks: [], pts: 0, flipsShown: 0, spins: 0 }, trick: { cur: -1, blend: 0, held: 0 }, spin: { ph: -1, dir: 1, prev: false }, poseCache: null };
 }
 const canFull = !!(document.documentElement.requestFullscreen);
 const isIOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -866,6 +876,14 @@ function update(dt) {
     if (!b.air.tricks.includes(T.name)) { b.air.tricks.push(T.name); b.air.pts += T.pts; SND.ding(1); }
     b.air.pts += T.rate * dt;
   }
+  // 360 spin: starts on a fresh press in the air; holding keeps chaining full turns
+  const spn = b.spin, spinIn = playing && IN.spin;
+  if (spn.ph < 0 && spinIn && (!spn.prev || b.air.spins > 0) && b.air.t > 0.1) { spn.ph = 0; spn.dir = IN.spinDir || 1; }
+  if (spn.ph >= 0 && !b.crashed) {
+    spn.ph += dt / SPIN.time;
+    if (spn.ph >= 1) { b.air.spins++; b.air.pts += SPIN.pts; SND.ding(1); rumble(0.1, 0.4, 60); spn.ph = spinIn && b.air.t > 0 ? spn.ph - 1 : -1; }
+  }
+  spn.prev = spinIn;
   b.lean += ((playing ? IN.lean : 0) - b.lean) * Math.min(1, dt * 10);
 
   // physics substeps
@@ -886,7 +904,7 @@ function update(dt) {
   if (!grounded) { b.air.t += dt; showAirCombo(); }
   else if (wasAir > 0) {
     if (!b.crashed) land(b, wasAir, prevVy);
-    b.air = { t: 0, rot: 0, tricks: [], pts: 0, flipsShown: 0 };
+    b.air = { t: 0, rot: 0, tricks: [], pts: 0, flipsShown: 0, spins: 0 };
     updateCombo();
   }
 
@@ -922,6 +940,12 @@ function update(dt) {
 function land(b, airT, vy) {
   const tr = b.trick, bailThr = S.assist === 'easy' ? 0.7 : S.assist === 'pro' ? 0.2 : 0.4;
   if (tr.cur >= 0 && tr.blend > bailThr) { crash('Bailed the ' + TRICKS[tr.cur].name + '!'); return; }
+  if (b.spin.ph >= 0) {   // landed mid-spin: fine if the bike is (nearly) facing forward again
+    const facing = Math.cos(2 * Math.PI * b.spin.ph), need = S.assist === 'easy' ? 0.3 : S.assist === 'pro' ? 0.92 : 0.75;
+    if (facing < need) { b.spin.ph = -1; crash('Landed sideways on the ' + (SPIN.names[b.air.spins] || '360') + '!'); return; }
+    if (b.spin.ph > 0.5) { b.air.spins++; b.air.pts += SPIN.pts; }
+    b.spin.ph = -1;
+  }
   const impact = Math.min(1, Math.abs(vy) / 1400);
   SND.thud(impact * 0.8); if (impact > 0.35) rumble(impact, impact * 0.5, 120 + impact * 120);
   if (impact > 0.4) { shake = Math.max(shake, impact * 6); landDust(b, impact); }
@@ -929,11 +953,12 @@ function land(b, airT, vy) {
   const turns = b.air.rot / (2 * Math.PI), flips = Math.round(Math.abs(turns));
   const flipName = turns > 0 ? 'Backflip' : 'Frontflip';
   let pts = b.air.pts, parts_ = [...b.air.tricks];
+  const spins = b.air.spins; if (spins) parts_.unshift(SPIN.names[spins - 1] || (spins * 360) + '');
   if (flips > 0) { pts += flips * (turns > 0 ? FLIP_PTS.back : FLIP_PTS.front); parts_.push((flips > 1 ? (flips === 2 ? 'Double ' : flips === 3 ? 'Triple ' : flips + 'x ') : '') + flipName); }
   const airPts = airT > 0.9 ? Math.round(airT * 150) : 0;
   const diff = Math.abs(Math.atan2(Math.sin(b.a - track.slope(b.x)), Math.cos(b.a - track.slope(b.x))));
   const clean = diff < 0.16;
-  const combo = Math.max(1, b.air.tricks.length + flips);
+  const combo = Math.max(1, b.air.tricks.length + flips + spins);
   let total = Math.round((pts + airPts) * combo + (clean && pts > 0 ? 150 : 0));
   if (total <= 0) { if (airT > 0.9) { total = airPts; pop('Big Air', '+' + total); run.score += total; } return; }
   run.score += total;
@@ -952,7 +977,7 @@ function crash(msg) {
   b.crashed = true; b.crashT = 0; run.crashes++;
   const P = b.poseCache || poseNow(b), hip = toWorld(b, P.hip);
   rider = { x: hip[0], y: hip[1] + 10, vx: b.vx * 0.85, vy: b.vy + 220, a: b.a, w: (Math.random() < 0.5 ? -1 : 1) * 9, rest: 0 };
-  b.trick.cur = -1; b.trick.blend = 0; b.air.pts = 0; b.air.tricks = [];
+  b.trick.cur = -1; b.trick.blend = 0; b.air.pts = 0; b.air.tricks = []; b.air.spins = 0; b.spin.ph = -1;
   SND.crash(); rumble(1, 1, 400); shake = 10; landDust(b, 1);
   for (let i = 0; i < 18; i++) parts.push({ x: hip[0], y: hip[1], vx: (Math.random() - 0.5) * 400, vy: Math.random() * 300, r: 3 + Math.random() * 5, t: 0, life: 1, col: 'dust' });
   setState('crash');
@@ -1091,6 +1116,7 @@ function drawBike(b) {
   const col = BIKE_COLORS[S.bikeColor] || BIKE_COLORS.orange, dark = shade(col, 0.65), P = b.crashed ? null : (b.poseCache || poseNow(b));
   const [rx, ry] = PHYS.rear, [fx, fy] = PHYS.front, rc = b.wheels[0].comp, fc = b.wheels[1].comp;
   ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
+  if (b.spin.ph >= 0) { const c = Math.cos(2 * Math.PI * b.spin.ph); ctx.scale(Math.sign(c || 1) * Math.max(0.16, Math.abs(c)), 1); }
   const pant = '#2b2f3a', boot = '#e6e6e6', jersey = col;
   if (P) { // far limbs behind the bike
     limb(P.hip, P.fk, P.ff, shade('#2b2f3a', 0.7), 6.5); line(P.ff, [P.ff[0] + 5, P.ff[1] - 1], '#9a9a9a', 5);
@@ -1181,7 +1207,7 @@ function renderLevels() {
 function renderHow() {
   const kRows = ACTIONS.map(([a, label]) => `<span>${label}</span><span>${S.keys[a].filter(Boolean).map(k => '<kbd>' + keyName(k) + '</kbd>').join(' or ')}</span>`).join('');
   $('howKeys').innerHTML = kRows;
-  $('howPad').innerHTML = `<span>Lean</span><span>Left stick or D-pad</span>` + ACTIONS.map(([a, label]) => `<span>${label}</span><span><kbd>${padName(S.pad[a])}</kbd></span>`).join('');
+  $('howPad').innerHTML = `<span>Lean</span><span>Left stick or D-pad</span><span>360 spin</span><span>Flick the right stick</span>` + ACTIONS.map(([a, label]) => `<span>${label}</span><span><kbd>${padName(S.pad[a])}</kbd></span>`).join('');
 }
 $('btnHow').addEventListener('click', () => openScreen('scrHow'));
 $('btnResume').addEventListener('click', resumeGame);
@@ -1228,7 +1254,7 @@ function hidePop() { $('pop').innerHTML = ''; }
 function showAirCombo() {
   const a = bike.air; if (bike.crashed) return;
   const turns = Math.abs(a.rot) / (2 * Math.PI), f = Math.floor(turns + 0.15);
-  const parts_ = [...a.tricks]; if (f > 0) parts_.push((f > 1 ? f + 'x ' : '') + (a.rot > 0 ? 'Backflip' : 'Frontflip'));
+  const parts_ = [...a.tricks]; if (a.spins) parts_.unshift(SPIN.names[a.spins - 1] || (a.spins * 360) + ''); if (f > 0) parts_.push((f > 1 ? f + 'x ' : '') + (a.rot > 0 ? 'Backflip' : 'Frontflip'));
   $('combo').textContent = parts_.length ? parts_.join(' + ') + (a.pts > 0 ? '  ·  ' + Math.round(a.pts) : '') : '';
 }
 function updateCombo() { $('combo').textContent = ''; }
@@ -1255,7 +1281,7 @@ function updateTouchVisibility() {
   const on = want && (state === 'play' || state === 'crash' || state === 'done') && !stack.length;
   $('touch').classList.toggle('on', on);
   touchLift = 0;
-  if (on) { const left = $('touch').querySelector('.cluster'), portrait = H > W;
+  if (on) { const left = $('touch').querySelector('.left'), portrait = H > W;
     touchLift = (portrait ? $('touch').offsetHeight * 0.5 : left.offsetHeight * 0.3); }
   if (!on) clearTouch();
 }
