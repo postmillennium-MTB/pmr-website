@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PMR Texture Studio</title>
-<meta name="description" content="Pick a patent-derived carpet pattern, recolor it for any color scheme, and copy the CSS.">
+<meta name="description" content="Pick patterns, recolor them for any color scheme, then copy the CSS or download a wallpaper, social image or banner at a standard size.">
 <style>
 :root{
   --bg:#ECEAE4; --card:#F4F1EC; --rule:#CECCCA; --text:#1A1814; --muted:#5C574E; --accent:#7A3828; --accent-text:#fff;
@@ -60,12 +60,16 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
 .badge.proc{background:#4A5A6A;color:#fff}
 .badge.art{background:#7B3F73;color:#fff}
 .check{display:flex;align-items:center;gap:8px;margin:0;font-size:.88rem;color:var(--muted)}
+.dl{font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);border-radius:8px;padding:9px 18px}
+.dl[disabled]{opacity:.45;cursor:not-allowed}
+#imgPrev{display:block;max-width:100%;max-height:420px;width:auto;height:auto;margin:12px 0;border:1px solid var(--rule);border-radius:10px;background:#fff}
+#imgInfo{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>PMR Texture Studio</h1>
-  <p class="lede">Pick one or more patterns, set ink and paper colors to match any color scheme, fade them across the page, and copy the CSS. The patterns are alpha masks, so one file serves every color scheme.</p>
+  <p class="lede">Pick one or more patterns, set ink and paper colors to match any color scheme, fade them across the page, and copy the CSS, or download the result as a wallpaper, social image or banner. The patterns are alpha masks, so one file serves every color scheme.</p>
 
   <section aria-labelledby="h-color">
     <h2 id="h-color">Colors</h2>
@@ -102,6 +106,25 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
       <div class="sample"><b>Sample card</b><span>Body text should stay easy to read over the texture. Raise or lower the ink strength until it does.</span></div>
     </div>
     <p class="hint">A fade runs across the whole element the texture sits on: the full page height for a page background, or just a hero band if you put the texture inside one.</p>
+  </section>
+
+  <section aria-labelledby="h-img">
+    <h2 id="h-img">Download as an image</h2>
+    <p class="meta" style="margin-top:0">A wallpaper, social post or banner: your layers, colors and fades drawn into a picture at the size you pick. It is made in your browser and nothing is uploaded.</p>
+    <div class="grid two">
+      <div><label for="imgSize">Size</label><select id="imgSize"></select></div>
+      <div><label for="imgFmt">File type</label><select id="imgFmt"><option value="png">PNG (sharpest)</option><option value="jpeg">JPEG (smaller file)</option></select></div>
+      <div class="imgcustom" hidden><label for="imgW">Width in pixels</label><input type="number" id="imgW" min="64" max="8192" step="1" value="1920" inputmode="numeric" style="width:110px;font:var(--mono);font-size:.9rem;padding:7px 9px;border:1px solid var(--rule);border-radius:8px;background:#fff"></div>
+      <div class="imgcustom" hidden><label for="imgH">Height in pixels</label><input type="number" id="imgH" min="64" max="8192" step="1" value="1080" inputmode="numeric" style="width:110px;font:var(--mono);font-size:.9rem;padding:7px 9px;border:1px solid var(--rule);border-radius:8px;background:#fff"></div>
+      <div><label for="imgScale">Pattern scale <span class="val" id="imgScaleV"></span></label><input type="range" id="imgScale" min="0.5" max="4" step="0.25" value="1"></div>
+    </div>
+    <p class="hint" id="imgInfo"></p>
+    <canvas id="imgPrev" role="img" aria-label="Preview of the image that will be downloaded" width="320" height="180"></canvas>
+    <div class="row" style="align-items:center;gap:12px">
+      <button class="dl" id="imgGo" type="button">Download image</button>
+      <span class="meta" id="imgStatus" role="status" aria-live="polite"></span>
+    </div>
+    <p class="hint">Pattern scale 1 draws each pattern at the pixel size you set on its layer, so a 520 px pattern is 520 px in the image. The studio's strengths are tuned to sit behind text; a wallpaper can take much more, so raise the ink strength on each layer until it looks right. A phone or desktop wallpaper is cropped to fit the screen, so the exact size matters less than the shape. Sizes are the published pixel sizes of each device or service as of mid-2026; they change, so check one that matters.</p>
   </section>
 
   <section aria-labelledby="h-out">
@@ -168,6 +191,25 @@ const FADES = [
   {id:"left",  label:"Right to left (full at right, clear at left)"}
 ];                                      /* id = the CSS gradient direction ("to bottom" etc.) */
 const HOSTED_BASE = "https://www.postmillenniumrenaissance.com/textures/";   /* where masks/<id>.webp are served (GitHub Pages) */
+/* Standard image sizes for "Download as an image": [name, width px, height px]. These are the published pixel sizes of each
+   device or service as written down in mid-2026 and not re-checked online; devices and platforms change them, so check one
+   that matters. Phone wallpapers are cropped to fit, so the exact size matters less than the shape. */
+const IMAGE_SIZES = [
+  {group:"Phone", items:[
+    ["iPhone 15 / 16",1179,2556], ["iPhone 16 Pro / 17 / 17 Pro",1206,2622], ["iPhone 15 Pro Max / 15 and 16 Plus",1290,2796],
+    ["iPhone 16 Pro Max / 17 Pro Max",1320,2868], ["Android, Full HD+",1080,2400], ["Android, QHD+",1440,3200]]},
+  {group:"Tablet", items:[["iPad Pro 13-inch",2064,2752], ["iPad 10.9-inch",1640,2360]]},
+  {group:"Desktop", items:[
+    ["Full HD",1920,1080], ["QHD",2560,1440], ["4K UHD",3840,2160], ["Ultrawide",3440,1440], ["5K display",5120,2880],
+    ["MacBook Air 13-inch",2560,1664], ["MacBook Pro 14-inch",3024,1964], ["MacBook Pro 16-inch",3456,2234]]},
+  {group:"Social and web", items:[
+    ["Instagram post, square",1080,1080], ["Instagram post, portrait 4:5",1080,1350], ["Instagram story or Reel",1080,1920],
+    ["YouTube channel banner",2560,1440], ["YouTube thumbnail",1280,720], ["Facebook cover (2x)",1640,624],
+    ["X (Twitter) header",1500,500], ["LinkedIn banner",1584,396], ["Link preview (Open Graph)",1200,630]]}
+];
+const IMAGE_DEFAULT = "1920,1080";
+const MAX_IMG_PIXELS = 16777216;        /* 4096 x 4096: the largest canvas iPhone Safari will draw */
+const MIN_IMG_SIDE = 64, MAX_IMG_SIDE = 8192;
 /* ===== END DATA BLOCK ===== */
 
 const $ = id => document.getElementById(id);
@@ -429,6 +471,100 @@ function sync(){
   $("claudeSize").textContent=`About ${kb($("claudeBox").value.length)}${short?"":", because the patterns are embedded. For a web page, the Short tab is much smaller"}.`;
   $("tab-self").setAttribute("aria-pressed",state.tab==="self"); $("tab-url").setAttribute("aria-pressed",state.tab==="url");
   $("out-self").hidden=state.tab!=="self"; $("out-url").hidden=state.tab!=="url";
+  scheduleImg();                                           /* the image preview follows every change */
+}
+
+/* ---------- download as an image ----------
+   Draws the same layers the preview shows onto a canvas, mirroring how the CSS paints one layer: the ink color, kept only
+   where the mask has ink (destination-in), kept only where the fade gradient has not faded it (a second destination-in),
+   then laid over what is below at the layer's strength. The masks are embedded as data: URIs, so the canvas is never
+   tainted and the download also works from a double-clicked file. "Show at full strength" is for inspection only and is
+   not applied to the image. */
+const maskCache = new Map();
+function loadMask(data){
+  if(!maskCache.has(data)) maskCache.set(data, new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>bad(new Error("A pattern image could not be read.")); im.src=data; }));
+  return maskCache.get(data);
+}
+function buildImgSizes(){
+  const sel=$("imgSize");
+  IMAGE_SIZES.forEach(g=>{ const og=document.createElement("optgroup"); og.label=g.group;
+    g.items.forEach(([name,w,h])=>{ const o=document.createElement("option"); o.value=w+","+h; o.textContent=`${name} (${w} × ${h})`; og.appendChild(o); });
+    sel.appendChild(og); });
+  const c=document.createElement("option"); c.value="custom"; c.textContent="Custom size…"; sel.appendChild(c);
+  sel.value=IMAGE_DEFAULT;
+}
+function imgSpec(){
+  const v=$("imgSize").value, custom=v==="custom";
+  const W=custom?Math.round(+$("imgW").value):+v.split(",")[0], H=custom?Math.round(+$("imgH").value):+v.split(",")[1];
+  const k=+$("imgScale").value, jpeg=$("imgFmt").value==="jpeg";
+  let problem="";
+  if(!(W>=MIN_IMG_SIDE&&H>=MIN_IMG_SIDE)) problem=`Each side must be at least ${MIN_IMG_SIDE} px.`;
+  else if(W>MAX_IMG_SIDE||H>MAX_IMG_SIDE) problem=`Each side can be at most ${MAX_IMG_SIDE} px.`;
+  else if(W*H>MAX_IMG_PIXELS) problem=`${W} × ${H} is ${(W*H/1e6).toFixed(1)} megapixels. The limit is ${(MAX_IMG_PIXELS/1e6).toFixed(1)} (4096 × 4096), the most every browser, iPhones included, can draw.`;
+  return {W,H,k,jpeg,problem,custom};
+}
+async function renderImage(cv, W, H, k){                   /* k = pattern scale: each tile is layer size x k px wide */
+  const ctx=cv.getContext("2d",{alpha:false}); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;   /* opaque: the paper fills it, so the PNG needs no alpha channel */
+  ctx.fillStyle=state.paper; ctx.fillRect(0,0,W,H);
+  const T=document.createElement("canvas"); T.width=W; T.height=H; const t=T.getContext("2d"), notes=[];
+  for(const l of renderLayers()){
+    const img=await loadMask(l.pat.data), tw=l.size*k, th=tw*img.naturalHeight/img.naturalWidth;
+    /* Draw one tile at whole pixels (a vector mask is rasterized at this size, so it stays sharp), then stretch the repeat by
+       the leftover fraction: the period stays exactly tw and the tiles meet without a seam. */
+    const iw=Math.max(1,Math.round(tw)), ih=Math.max(1,Math.round(th)), tile=document.createElement("canvas");
+    tile.width=iw; tile.height=ih; const tc=tile.getContext("2d"); tc.imageSmoothingQuality="high"; tc.drawImage(img,0,0,iw,ih);
+    const pat=t.createPattern(tile,"repeat"); pat.setTransform(new DOMMatrix().scale(tw/iw, th/ih));
+    t.globalCompositeOperation="source-over"; t.clearRect(0,0,W,H);
+    t.fillStyle=l.ownInk?l.ink:state.ink; t.fillRect(0,0,W,H);
+    t.globalCompositeOperation="destination-in"; t.fillStyle=pat; t.fillRect(0,0,W,H);
+    if(l.fade!=="none"){
+      const g=l.fade==="bottom"?t.createLinearGradient(0,0,0,H):l.fade==="top"?t.createLinearGradient(0,H,0,0):l.fade==="right"?t.createLinearGradient(0,0,W,0):t.createLinearGradient(W,0,0,0);
+      g.addColorStop(0,"#000"); g.addColorStop(l.hold/100,"#000"); g.addColorStop(1,`rgba(0,0,0,${l.floor/100})`);
+      t.fillStyle=g; t.fillRect(0,0,W,H);                  /* destination-in again: keeps the ink only as far as the fade allows */
+    }
+    ctx.globalAlpha=l.opacity/100; ctx.drawImage(T,0,0); ctx.globalAlpha=1;
+    const vector=l.pat.data.startsWith("data:image/svg"), nat=img.naturalWidth;
+    if(!vector && tw>nat*1.25) notes.push(`${l.pat.title}: its picture is ${nat} px wide and it is drawn ${Math.round(tw)} px wide, so it will look a little soft. Lower the pattern scale for a sharper image.`);
+    if(l.pat.id==="graph-paper" && !Number.isInteger(k)) notes.push("Graph paper's 1 px lines stay sharp only at a whole-number pattern scale (1 or 2).");
+  }
+  return notes;
+}
+function imgName(s){
+  const ids=[...new Set(state.layers.map(l=>l.pat.id))].join("+");
+  return `pmr-texture-${ids}-${s.W}x${s.H}.${s.jpeg?"jpg":"png"}`;
+}
+function setImgStatus(msg){ $("imgStatus").textContent=msg; }
+async function refreshImg(){
+  const s=imgSpec(), my=++imgState.token, prev=$("imgPrev");
+  $("imgScaleV").textContent=s.k+"×";
+  document.querySelectorAll(".imgcustom").forEach(e=>e.hidden=!s.custom);
+  if(s.problem){ $("imgInfo").textContent=s.problem; prev.hidden=true; $("imgGo").disabled=true; return; }
+  prev.hidden=false; $("imgGo").disabled=false;
+  const f=Math.min(1, 640/Math.max(s.W,s.H)), pw=Math.max(1,Math.round(s.W*f)), ph=Math.max(1,Math.round(s.H*f));
+  const off=document.createElement("canvas"); off.width=pw; off.height=ph;
+  try{
+    const notes=await renderImage(off,pw,ph,s.k*f);
+    if(my!==imgState.token) return;                        /* a newer change replaced this one */
+    prev.width=pw; prev.height=ph; prev.getContext("2d").drawImage(off,0,0);
+    const first=state.layers[0], tile=Math.round(first.size*s.k);
+    $("imgInfo").textContent=`${s.W} × ${s.H} px, ${(s.W*s.H/1e6).toFixed(1)} megapixels. Layer 1 is drawn ${tile} px wide. `+notes.join(" ");
+  }catch(e){ if(my===imgState.token) $("imgInfo").textContent="The preview could not be drawn: "+e.message; }
+}
+function scheduleImg(){ clearTimeout(imgState.timer); imgState.timer=setTimeout(refreshImg,140); }
+const imgState = {token:0, timer:0, busy:false};
+async function downloadImage(){
+  const s=imgSpec(); if(s.problem||imgState.busy) return;
+  imgState.busy=true; $("imgGo").disabled=true; setImgStatus("Drawing the image…");
+  try{
+    const cv=document.createElement("canvas"); cv.width=s.W; cv.height=s.H;
+    await renderImage(cv,s.W,s.H,s.k);
+    const blob=await new Promise(res=>cv.toBlob(res, s.jpeg?"image/jpeg":"image/png", .92));
+    if(!blob) throw new Error("This browser could not encode an image this large. Try a smaller size.");
+    const url=URL.createObjectURL(blob), a=document.createElement("a"), name=imgName(s);
+    a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),10000);
+    setImgStatus(`Downloaded ${name} (${blob.size>1048576?(blob.size/1048576).toFixed(1)+" MB":Math.round(blob.size/1024)+" KB"}).`);
+  }catch(e){ setImgStatus("Could not make the image: "+e.message); }
+  finally{ imgState.busy=false; $("imgGo").disabled=!!imgSpec().problem; }
 }
 
 function bind(){
@@ -437,6 +573,8 @@ function bind(){
   $("boost").onchange=e=>{ state.boost=e.target.checked; sync(); };
   $("random").onclick=randomColors;
   $("addLayer").onclick=addLayer;
+  $("imgSize").onchange=scheduleImg; $("imgFmt").onchange=scheduleImg; $("imgScale").oninput=scheduleImg;
+  $("imgW").oninput=scheduleImg; $("imgH").oninput=scheduleImg; $("imgGo").onclick=downloadImage;
   $("tab-self").onclick=()=>{ state.tab="self"; sync(); }; $("tab-url").onclick=()=>{ state.tab="url"; sync(); };
   document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{
     const el=$(b.dataset.copy), text=el.value!==undefined?el.value:el.textContent;
@@ -454,7 +592,7 @@ function buildCredits(){
     return `<li>${ref}${who?": "+who:""}${p.kind==="patent-drawing"?"":" (adapted)"}</li>`;
   }).join("");
 }
-buildPresets(); buildCredits(); bind(); buildLayer(state.layers[0]); sync();
+buildPresets(); buildCredits(); buildImgSizes(); bind(); buildLayer(state.layers[0]); sync();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

@@ -84,11 +84,54 @@ text in each entry's `credit` field.
    page" box has the exact text.
 7. Put the credit line the studio generates in the page footer (procedural patterns
    need none).
+8. **Or download a picture instead of CSS:** a wallpaper, social post or banner at a
+   standard size. See "Download an image" below.
 
 To recolor for another color scheme later, change only the CSS variables,
 `--tex-ink` and `--tex-opacity` (plus `--tex-2-opacity` etc. for extra layers, and
 `--tex-2-ink` if a layer has its own ink), per theme. The "Per-theme colors" box gives the
 block to paste for each theme.
+
+## Download an image (wallpapers, social posts, banners)
+
+The **Download as an image** section draws your layers, colors and fades into a picture and
+saves it as a PNG or JPEG. It is made in the browser: nothing is uploaded, and it works from
+a double-clicked file too.
+
+- **Size:** pick a standard one or type your own (64 to 8192 px a side). The list has phones
+  (iPhone 15 to 17 and Pro Max, Android), tablets (iPad), desktops (Full HD, QHD, 4K, 5K,
+  ultrawide, MacBooks) and social and web (Instagram post, portrait and story, YouTube banner
+  and thumbnail, Facebook cover, X header, LinkedIn banner, link preview). It lives in
+  `IMAGE_SIZES` in the data block of `tools/studio_template.html`. These are the published
+  pixel sizes as of mid-2026, typed in from memory and **not re-checked online**; devices and
+  platforms change them, so check one that matters, edit the list and rebuild. A wallpaper is
+  cropped to fit the screen, so the shape matters more than the last pixel.
+- **Pattern scale:** 1 draws each pattern at the pixel size set on its layer (a 520 px pattern
+  is 520 px in the image), so the same pattern is relatively smaller on a 4K desktop than on a
+  phone. Raise the scale to make it bigger. The studio warns when a picture is stretched past
+  about 1.25 times its own width (the masks are 800 px, so a tile much bigger than 1000 px looks
+  soft); the vector tiles (carbon twill, graph paper, pile and grain) stay sharp at any scale.
+  Graph paper's 1 px lines stay sharp only at a whole-number scale (1 or 2).
+- **Strength:** the studio's defaults (4-7% for the carpets) are tuned to sit behind text. A
+  wallpaper can take much more: 15-40% reads well (the slider stops at 40%). Raise the strength
+  on each layer until it looks right.
+- **What it does not do:** it adds no text, logo or safe-area guides (a YouTube banner shows
+  only its middle on phones), "Show at full strength" is not applied to the image, and a fade
+  runs across the whole image.
+- **Limits:** 16.8 megapixels (4096 x 4096), the largest canvas iPhone Safari will draw. A 4K
+  or 5K PNG with several layers can be 10-20 MB; JPEG is much smaller and fine for social posts.
+- **Rights:** the patent patterns are public-domain source material, but the credit line the
+  studio generates is still recommended if you publish a picture made from one. The site's own
+  artwork (`moose-skulls`, `moose-train-glove-tree`) is not licensed by `LICENSE` (see the root
+  README), so what you do with a picture made from it is the owner's call.
+- **How it was checked:** in Chromium only. The picture was compared with the studio's own CSS
+  on a bare page at a whole-pixel position: the mean difference is 0.07-0.35 levels out of 255
+  for every case tried (one layer and three, fades in all four directions, an accent layer, a
+  second ink color, a fractional scale), 2.3 for the very fine hatching of `crowe-1884-14685`
+  (a different downscale filter, about 1% of tone). There is no seam at the tile edges at a
+  fractional scale. Files open at exactly the size asked, from 1080 x 1350 to 5120 x 2880.
+  **Not tested:** Safari (iPhone, iPad, Mac) and Firefox; on an iPhone the Download button may
+  open the picture instead of saving it, so check it before relying on it there.
 
 ## Which CSS form to use
 
@@ -151,7 +194,7 @@ patent's drawing.** See `PROVENANCE.md`.
 | `masks/moose-pattern-tile.jpg` | Source tile for `moose-skulls`: a copy of the US guide's `moose-pattern-tile.jpg` (not served by the studio; kept to regenerate the mask) |
 | `masks/USD268339S.png` | Source scan for `us-d268339` (not served by the studio; kept to regenerate the mask) |
 | `patterns.json` | The registry: id, patent, status, ink coverage, default strength |
-| `studio/index.html` | The recolor-and-copy-CSS page (built; masks embedded) with layers, fades and a random-color button |
+| `studio/index.html` | The recolor-and-copy-CSS page (built; masks embedded) with layers, fades, a random-color button and a download-as-an-image section |
 | `ADD-A-PATTERN.md` | The step-by-step workflow for adding a pattern: what to provide, what to check, what to update |
 | `prompts/redraw-patent-as-tile.md` | The Gemini prompt used to redraw a single-swatch patent as a seamless tile, with notes and a revision log |
 | `tools/make_mask.py` | Black-on-white image to alpha mask (downscale, then Otsu with soft ramp). `--tone=GROUND,INK` makes a continuous-tone mask from artwork instead, and `--accent=FROM,TO` cuts a picture's one accent color from a colour image (both used for `moose-skulls`) |
