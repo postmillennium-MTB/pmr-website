@@ -312,7 +312,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Coins, the Store and the Mod Bench</h3>
     <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade the engine, exhaust, tyres, suspension and turbo tank, up to level 5 each, or buy new paint. Your coins and mods are saved on this device.</p>
     <h3>Canyons</h3>
-    <p>Canyon Send, Chasm Run, Grand Send and Endless Freeride have huge canyon jumps with a river at the bottom. Hold full gas down the run-in and don't let off; if you fall in, you go back to the checkpoint.</p>
+    <p>Canyon Send, Chasm Run, Grand Send and Endless Freeride have huge canyon jumps (Sun River has a smaller river jump) with a river at the bottom. Hold full gas down the run-in and don't let off; if you fall in, you go back to the checkpoint.</p>
     <h3>Keyboard (default)</h3>
     <div class="howgrid" id="howKeys"></div>
     <h3>Controller (default)</h3>
@@ -534,6 +534,11 @@ const TRACKS = [
     ['flat',500],['rollers',4,28,230],['flat',300],['double',60,190,170,60,260],['flat',280],['double',65,200,180,64,270],['flat',300],
     ['whoops',8,12,96],['cp'],['rollers',5,32,220],['flat',300],['double',70,210,190,70,280],['flat',240],['double',70,210,190,70,280],['flat',300],
     ['table',80,220,220,280],['cp'],['stairs',2,50,220,260],['whoops',10,12,96],['flat',480],['double',85,230,190,82,300],['flat',300],['rollers',3,30,260],['flat',300],['finish'] ]},
+  { id:'sunriver', theme:'oregon', name:'Sun River', blurb:'Oregon pine forest, rolling singletrack and a jump over the river.', par:27, seed:97, f:[
+    ['flat',500],['rollers',4,26,230],['flat',300],['table',60,190,180,250],['flat',320],['stepup',55,230],['flat',520],
+    ['double',65,200,150,64,270],['cp'],['whoops',8,12,96],['flat',360],['hill',110,800],['flat',260],['table',80,220,220,280],['flat',300],
+    ['cp'],['slope',700,-160],['flat',250],['canyon',90,260,300,260,50,520],['flat',380],['rollers',3,30,250],['flat',300],
+    ['stairs',2,50,220,260],['table',90,230,230,300],['flat',300],['finish'] ]},
   { id:'thunder', theme:'storm', name:'Thunder Ridge', blurb:'Long climbs, step-ups and big hills. Keep it pinned.', par:22, seed:44, f:[
     ['flat',500],['slope',500,80],['flat',200],['stepup',70,260],['flat',300],['hill',140,900],['flat',300],['stepup',80,280],['flat',320],
     ['cp'],['slope',400,100],['flat',260],['double',80,220,210,80,300],['flat',300],['hill',160,1000],['flat',300],['stepup',90,300],['flat',300],
@@ -1301,6 +1306,9 @@ const THEMES = {
              dirt:['#b5703f','#5a2e18'], top:'#73391b', lip:'#dc9a66', props:['rock','sage','cactus'] },
   alpine:  { sky:['#5f9fd9','#bcdaf0','#eef3f2'], sun:'#ffffff', clouds:6, far:['peaks','#aab8cc'], near:['pines','#3d6b4f'],
              dirt:['#6e5038','#3a2a1c'], top:'#4c3524', lip:'#7aa85a', props:['pine','rock','grass'] },
+  oregon:  { sky:['#7fb3d8','#c4dcea','#e6eee8'], sun:'#fffbe8', clouds:5, volcano:1, haze:1,
+             far:['firs','#5f8a86'], mid:['firs','#3f6b5a'], near:['firs','#24493a'],
+             dirt:['#6a4a32','#33241a'], top:'#4a3020', lip:'#6f9a4a', props:['fir','fir','ponderosa','fir','fern','log','rock'], dense:1 },
   dusk:    { sky:['#2a1f4c','#c4506a','#f6a45c'], sun:'#ffcf80', sunLow:1, clouds:3, far:['buttes','#6a3550'], near:['buttes','#8a4238'],
              dirt:['#a9572f','#55251a'], top:'#6a2f1a', lip:'#e48a55', props:['rock','cactus'] },
 };
@@ -1352,7 +1360,17 @@ function drawSky(z, dt) {
     ctx.beginPath(); ctx.ellipse(x, y, s * 2.2, s * 0.7, 0, 0, 7); ctx.ellipse(x - s, y + s * 0.15, s * 1.1, s * 0.6, 0, 0, 7);
     ctx.ellipse(x + s * 0.5, y - s * 0.35, s * 1.2, s * 0.75, 0, 0, 7); ctx.fill(); }
   const horizon = H * 0.62 + (cam.y * z * 0.05);
+  if (T.volcano) {   // a snow-capped Cascade volcano far off, barely moving
+    const vx = W * 0.62 - ((cam.x * z * 0.02) % (W * 2)), vb = horizon - 0.05 * H, vh = 0.42 * H, vw = 0.55 * W;
+    ctx.fillStyle = '#8fa7b8'; ctx.beginPath(); ctx.moveTo(vx - vw, vb); ctx.lineTo(vx - vw * 0.05, vb - vh); ctx.lineTo(vx + vw * 0.04, vb - vh * 0.98);
+    ctx.lineTo(vx + vw, vb); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f4f7fa'; ctx.beginPath(); ctx.moveTo(vx - vw * 0.05, vb - vh); ctx.lineTo(vx + vw * 0.04, vb - vh * 0.98);
+    ctx.lineTo(vx + vw * 0.3, vb - vh * 0.62); ctx.lineTo(vx + vw * 0.16, vb - vh * 0.68); ctx.lineTo(vx + vw * 0.04, vb - vh * 0.58);
+    ctx.lineTo(vx - vw * 0.08, vb - vh * 0.7); ctx.lineTo(vx - vw * 0.22, vb - vh * 0.6); ctx.lineTo(vx - vw * 0.36, vb - vh * 0.62); ctx.closePath(); ctx.fill();
+  }
   bgLayer(T.far, cam.x * z * 0.12, horizon, 0.34 * H, 520, 7, 0.7);
+  if (T.mid) bgLayer(T.mid, cam.x * z * 0.18, horizon + H * 0.05, 0.3 * H, 440, 19, 0.85);
+  if (T.haze) { ctx.fillStyle = 'rgba(220,232,236,.18)'; ctx.fillRect(0, horizon - 0.4 * H, W, H); }   // morning mist between the ridges
   bgLayer(T.near, cam.x * z * 0.25, horizon + H * 0.1, 0.26 * H, 380, 31, 1);
   if (T.lightning && state === 'play') {   // the odd lightning flash
     if (flash <= 0 && Math.random() < dt / 7) flash = 0.35; }
@@ -1370,13 +1388,14 @@ function bgLayer([type, col], off, base, maxH, scale, seed, k) {
     return 0.12 + 0.35 * vnoise(u) + 0.1 * vnoise(u * 2.7); };
   for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, base - hAt(x) * maxH);
   ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-  if (type === 'pines' || type === 'trees') {   // a tree line along the ridge
-    const step = type === 'pines' ? 16 : 26;
+  if (type === 'pines' || type === 'trees' || type === 'firs') {   // a tree line along the ridge
+    const step = type === 'firs' ? 10 : type === 'pines' ? 16 : 26;
     for (let i = Math.floor(off / step) - 1; (i * step - off) < W + step; i++) {
-      if (hash1(i * 3 + seed) < 0.25) continue;
+      if (hash1(i * 3 + seed) < (type === 'firs' ? 0.08 : 0.25)) continue;
       const x = i * step - off, y = base - hAt(x) * maxH + 4, s = (0.6 + 0.6 * hash1(i * 7 + seed)) * (type === 'pines' ? 30 : 22) * k;
       ctx.beginPath();
-      if (type === 'pines') { ctx.moveTo(x - s * 0.35, y); ctx.lineTo(x, y - s * 1.4); ctx.lineTo(x + s * 0.35, y); }
+      if (type === 'firs') { const t = s * 1.5; ctx.moveTo(x - t * 0.2, y); ctx.lineTo(x, y - t * 1.9); ctx.lineTo(x + t * 0.2, y); }
+      else if (type === 'pines') { ctx.moveTo(x - s * 0.35, y); ctx.lineTo(x, y - s * 1.4); ctx.lineTo(x + s * 0.35, y); }
       else { ctx.ellipse(x, y - s * 0.6, s * 0.65, s * 0.7, 0, 0, 7); }
       ctx.fill(); }
   }
@@ -1422,9 +1441,9 @@ function drawGround(x0, x1, yBot) {
 }
 /* Trackside props on flat ground, behind the riding line (the dirt is drawn over their feet). */
 function drawProps(x0, x1) {
-  const P = theme.props, step = 90;
+  const P = theme.props, step = theme.dense ? 55 : 90;
   for (let i = Math.floor((x0 - 120) / step); i * step < x1 + 120; i++) {
-    const r = hash1(i * 31 + 7); if (r < 0.45 || i < 2) continue;
+    const r = hash1(i * 31 + 7); if (r < (theme.dense ? 0.18 : 0.45) || i < 2) continue;
     const x = i * step + hash1(i * 5) * 40, y = track.h(x);
     if (Math.abs(track.h(x - 30) - y) > 4 || Math.abs(track.h(x + 30) - y) > 4) continue;
     if (track.finish != null && Math.abs(x - track.finish) < 120) continue;
@@ -1443,6 +1462,13 @@ function prop(type, x, y, s, i) {
     case 'fence': C('#7a5a3a'); Rr(-30, 0, 5, 34, 1); Rr(25, 0, 5, 34, 1); Rr(-30, 24, 60, 4, 1); Rr(-30, 12, 60, 4, 1); break;
     case 'tree': C('#6b4a2c'); Rr(-4, 0, 8, 40, 2); C('#5f8a3c'); E(0, 52, 26, 22); E(-14, 42, 16, 14); E(14, 44, 16, 14); break;
     case 'cottonwood': C('#7a6450'); Rr(-5, 0, 10, 50, 3); C('#78a64e'); E(0, 66, 34, 26); E(-22, 52, 20, 16); E(22, 56, 20, 16); C('#94bf62'); E(6, 74, 16, 10); break;
+    case 'fir': { C('#4e3626'); Rr(-4, 0, 8, 30, 2); const tiers = 6;   // tall Douglas fir
+      for (let k = 0; k < tiers; k++) { const w = 30 - k * 4.2, b = 18 + k * 22; C(k % 2 ? '#1f4a36' : '#275a41');
+        ctx.beginPath(); ctx.moveTo(x - w * s, y + b * s); ctx.lineTo(x, y + (b + 40) * s); ctx.lineTo(x + w * s, y + b * s); ctx.fill(); } break; }
+    case 'ponderosa': C('#a5603a'); Rr(-5, 0, 10, 120, 3); C('#c27a4c'); Rr(-2, 10, 3, 100, 1);   // tall orange-barked trunk, crown on top
+      C('#3c6b3f'); E(0, 128, 28, 16); E(-18, 116, 16, 10); E(18, 118, 16, 10); C('#4c7f4a'); E(4, 134, 16, 9); break;
+    case 'fern': C('#4f8a3e'); for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(x + k * 5 * s, y + (8 - Math.abs(k)) * s, 3 * s, (12 - Math.abs(k) * 1.5) * s, k * 0.35, 0, 7); ctx.fill(); } break;
+    case 'log': C('#6b4a30'); Rr(-34, 2, 68, 14, 7); C('#a07a52'); E(34, 9, 4, 7); C('#4f8a3e'); E(-10, 16, 10, 3); break;
     case 'pine': C('#5a4030'); Rr(-3, 0, 6, 16, 1); C('#2f5a40');
       for (let k = 0; k < 3; k++) { const w = 26 - k * 7, b = 12 + k * 18; ctx.beginPath(); ctx.moveTo(x - w * s, y + b * s); ctx.lineTo(x, y + (b + 34) * s); ctx.lineTo(x + w * s, y + b * s); ctx.fill(); } break;
     case 'light': C('#3a3f55'); Rr(-2, 0, 4, 120, 1); C('#d8d8c8'); Rr(-12, 116, 24, 10, 2);
