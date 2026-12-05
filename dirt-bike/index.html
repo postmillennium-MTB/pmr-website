@@ -131,6 +131,12 @@ p{line-height:1.5;color:var(--ink-dim)}
 .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .lvl{text-align:left;border:2px solid var(--line);background:var(--panel-2);border-radius:12px;padding:12px;min-height:96px}
 .lvl:hover,.lvl:focus-visible{border-color:var(--accent)}
+.lvl.locked{opacity:.55;cursor:not-allowed} .lvl.locked b svg{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.lvl.done b::after{content:' \2713';color:#9fe08a}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{flex:1;border:2px solid var(--line);background:var(--panel-2);border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#1d130c}
+.tab small{font-weight:600;opacity:.85}
 .lvl b{display:block;font-size:1rem;margin-bottom:4px}
 .lvl small{display:block;color:var(--ink-dim);font-size:.78rem;line-height:1.35}
 .lvl em{display:block;margin-top:6px;font-style:normal;font-size:.75rem;color:#ffd9a3}
@@ -278,7 +284,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   <div class="card">
     <h1>Red Dirt <span>MX</span></h1>
     <p class="tag">Twist the throttle, hit the jumps, throw tricks, land on two wheels.</p>
-    <div class="levels" id="levelList"></div>
+    <div class="tabs" role="tablist" aria-label="Level sets">
+      <button class="tab" role="tab" id="tabTracks" aria-controls="levelList">Tracks</button>
+      <button class="tab" role="tab" id="tabDiff" aria-controls="levelList">Difficulty <small id="diffCount"></small></button>
+    </div>
+    <div class="levels" id="levelList" role="tabpanel"></div>
     <div class="row">
       <button class="btn" id="btnHow">
         <svg class="lucide lucide-info" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
@@ -311,8 +321,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Tap <b>TURBO</b> (<kbd>E</kbd>, or up on the D-pad) to light it up: full gas, about 10 mph more top speed and a harder launch until the blue tank runs dry. Tap it again or brake to switch it off; the tank refills while it's off. Turbo is handy for the big canyon jumps, but you can clear every one without it.</p>
     <h3>Coins, the Store and the Mod Bench</h3>
     <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade the engine, exhaust, tyres, suspension and turbo tank, up to level 5 each, or buy new paint. Your coins and mods are saved on this device.</p>
+    <h3>Difficulty levels</h3>
+    <p>Tap <b>Difficulty</b> on the main menu for 20 levels that get harder one by one, each with its own scenery. Finish a level to unlock the next one.</p>
+    <h3>Steep climbs</h3>
+    <p>Front Range is the steepest track. Stay on the gas all the way up a climb. On Easy and Normal the bike won't flip over backwards; on Pro, lean forward to keep the front wheel down.</p>
     <h3>Canyons</h3>
-    <p>Canyon Send, Chasm Run, Grand Send and Endless Freeride have huge canyon jumps (Sun River has a smaller river jump) with a river at the bottom. Hold full gas down the run-in and don't let off; if you fall in, you go back to the checkpoint.</p>
+    <p>Canyon Send, Chasm Run, Grand Send, Lava Fields and Endless Freeride have huge canyon jumps (Sun River and Coast Road have smaller water jumps) with a river at the bottom. Hold full gas down the run-in and don't let off; if you fall in, you go back to the checkpoint.</p>
     <h3>Keyboard (default)</h3>
     <div class="howgrid" id="howKeys"></div>
     <h3>Controller (default)</h3>
@@ -490,9 +504,9 @@ const FLIP_PTS = { back: 1000, front: 1200 };
    tuckH = px above the ground where a held trick is let go and a 360 speeds up (spinBoost x) by itself;
    override = landing help works even while leaning; spinRate = air rotation speed multiplier. */
 const ASSIST = {
-  easy:   { trickBail: 9,    spinNeed: -9,   reach: 120, K: 70, maxErr: 2.4, settle: 0.45, trickOut: 9,   tuckH: 85, spinBoost: 3, override: true,  spinRate: 1.25, spinFit: true },
-  normal: { trickBail: 0.85, spinNeed: 0,    reach: 90,  K: 45, maxErr: 1.6, settle: 0.25, trickOut: 8,   tuckH: 40, spinBoost: 2, override: false, spinRate: 1.1,  spinFit: true },
-  pro:    { trickBail: 0.2,  spinNeed: 0.92, reach: 0,   K: 0,  maxErr: 0,   settle: 0,    trickOut: 6.5, tuckH: 0,  spinBoost: 1, override: false, spinRate: 1,    spinFit: false },
+  easy:   { trickBail: 9,    spinNeed: -9,   reach: 120, K: 70, maxErr: 2.4, settle: 0.45, trickOut: 9,   tuckH: 85, spinBoost: 3, override: true,  spinRate: 1.25, spinFit: true, loop: 0.45 },
+  normal: { trickBail: 0.85, spinNeed: 0,    reach: 90,  K: 45, maxErr: 1.6, settle: 0.25, trickOut: 8,   tuckH: 40, spinBoost: 2, override: false, spinRate: 1.1,  spinFit: true, loop: 0.7 },
+  pro:    { trickBail: 0.2,  spinNeed: 0.92, reach: 0,   K: 0,  maxErr: 0,   settle: 0,    trickOut: 6.5, tuckH: 0,  spinBoost: 1, override: false, spinRate: 1,    spinFit: false, loop: 0 },
 };
 const AS = () => ASSIST[S.assist] || ASSIST.normal;
 /* time = s per turn; on Easy/Normal (spinFit) a turn speeds up to finish before touchdown, down to minTime,
@@ -507,7 +521,8 @@ const STOPPIE = { brake: 0.3, angle: -0.42, max: -0.52, K: 260, vMin: 70, vMax: 
 /* Tracks: feature lists, built left to right.
    flat L | slope L dh | rollers n amp wl | whoops n amp wl | hill h L
    table h face top land | double h face gap landH land | gap h face gap depth landH land
-   stepup h face | stepdown lipH drop land | cp | finish                       */
+   stepup h face | stepdown lipH drop land | cp | finish
+   climb h L (steep uphill, grade peaks at h*1.57/L) | rocks L amp (rock garden) | canyon | stairs   */
 const TRACKS = [
   { id:'back40', theme:'farm', name:'Back Forty', blurb:'Rollers and tabletops. Learn to fly.', par:22, seed:3, f:[
     ['flat',500],['rollers',3,24,240],['flat',300],['table',50,170,150,240],['flat',320],
@@ -541,7 +556,7 @@ const TRACKS = [
     ['stairs',2,50,220,260],['table',90,230,230,300],['flat',300],['finish'] ]},
   { id:'thunder', theme:'storm', name:'Thunder Ridge', blurb:'Long climbs, step-ups and big hills. Keep it pinned.', par:22, seed:44, f:[
     ['flat',500],['slope',500,80],['flat',200],['stepup',70,260],['flat',300],['hill',140,900],['flat',300],['stepup',80,280],['flat',320],
-    ['cp'],['slope',400,100],['flat',260],['double',80,220,210,80,300],['flat',300],['hill',160,1000],['flat',300],['stepup',90,300],['flat',300],
+    ['cp'],['climb',260,420],['flat',260],['double',80,220,210,80,300],['flat',300],['hill',160,1000],['flat',300],['stepup',90,300],['flat',300],
     ['cp'],['stepdown',60,220,560],['flat',300],['slope',600,-200],['flat',400],['table',100,240,240,320],['flat',300],['finish'] ]},
   { id:'park', theme:'night', name:'Trick Park', blurb:'Huge tabletops and drops. Long hang time for flips and 720s.', par:22, seed:57, f:[
     ['flat',600],['stepup',80,280],['flat',320],['table',110,250,260,330],['flat',420],['table',130,270,300,360],['cp'],['flat',300],['stepdown',70,280,640],['flat',400],
@@ -560,6 +575,34 @@ const TRACKS = [
     ['cp'],['gap',120,290,240,150,110,370],['flat',350],['stepup',100,300],['flat',500],['stepdown',60,240,560],['flat',300],['whoops',12,14,92],['flat',500],
     ['cp'],['gap',130,300,260,160,120,390],['flat',600],['double',120,290,260,112,370],['flat',300],
     ['cp'],['slope',1000,-400],['flat',250],['canyon',120,300,740,760,60,640],['flat',500],['finish'] ]},
+  { id:'dunerun', theme:'dunes', name:'Dune Run', blurb:'Huge rolling sand dunes. Float over the crests.', par:21, seed:133, f:[
+    ['flat',500],['hill',120,700],['flat',200],['hill',160,900],['flat',300],['table',80,220,220,280],['flat',300],
+    ['cp'],['rollers',3,50,320],['flat',300],['climb',240,480],['flat',200],['slope',700,-240],['flat',300],['double',80,220,200,78,300],['flat',300],
+    ['cp'],['hill',200,1000],['flat',300],['stepdown',50,240,560],['flat',400],['finish'] ]},
+  { id:'aspen', theme:'autumn', name:'Aspen Gold', blurb:'Fall colors, rock gardens and rooty singletrack climbs.', par:23, seed:144, f:[
+    ['flat',500],['rollers',4,26,220],['flat',300],['rocks',500,12],['flat',300],['climb',220,420],['flat',300],['table',70,210,200,270],['flat',300],
+    ['cp'],['slope',600,-220],['flat',300],['double',70,210,180,68,290],['flat',300],['stairs',2,55,230,260],['rocks',400,14],['flat',300],
+    ['cp'],['climb',300,480],['flat',260],['stepdown',50,280,600],['flat',400],['finish'] ]},
+  { id:'coast', theme:'coast', name:'Coast Road', blurb:'Fast doubles along the cliffs and a jump over a sea inlet.', par:23, seed:155, f:[
+    ['flat',600],['table',70,210,220,270],['flat',360],['double',80,220,200,78,300],['flat',300],['whoops',8,12,96],
+    ['cp'],['rollers',3,30,260],['flat',300],['stepup',60,240],['flat',700],['double',90,240,220,86,320],
+    ['cp'],['slope',800,-240],['flat',250],['canyon',100,280,360,300,50,560],['flat',400],['climb',200,400],['flat',300],['table',90,230,240,300],['flat',300],['finish'] ]},
+  { id:'powder', theme:'snow', name:'Powder Day', blurb:'Snowy moguls, icy doubles and a steep climb.', par:24, seed:121, f:[
+    ['flat',500],['whoops',8,14,110],['flat',300],['table',70,210,200,270],['flat',320],['slope',700,-200],['flat',260],['double',75,220,190,72,300],
+    ['cp'],['rocks',400,10],['flat',300],['stepdown',50,180,480],['flat',300],['climb',260,440],['flat',300],['table',90,230,240,300],['flat',300],
+    ['cp'],['whoops',10,13,100],['flat',400],['double',90,240,210,86,320],['flat',300],['slope',600,-200],['flat',300],['finish'] ]},
+  { id:'badlands', theme:'badlands', name:'Badlands', blurb:'Striped clay ridges: step-ups, drops and a stair climb.', par:22, seed:177, f:[
+    ['flat',500],['stepup',60,240],['flat',300],['stepdown',40,160,460],['flat',300],['climb',260,440],['flat',200],['slope',600,-260],['flat',300],
+    ['cp'],['rocks',500,12],['flat',300],['double',80,220,200,78,300],['flat',300],['stairs',3,50,230,240],['stepdown',50,260,600],['flat',300],
+    ['cp'],['hill',150,900],['flat',300],['table',100,240,240,320],['flat',400],['finish'] ]},
+  { id:'lava', theme:'lava', name:'Lava Fields', blurb:'Gaps and a canyon over glowing lava. Don\'t fall in.', par:22, seed:166, f:[
+    ['flat',650],['table',80,220,220,280],['flat',400],['gap',90,240,170,100,84,330],['flat',400],['rocks',400,14],['flat',300],
+    ['cp'],['climb',260,460],['flat',300],['slope',900,-360],['flat',250],['canyon',110,280,420,500,60,580],['flat',400],
+    ['cp'],['double',100,260,230,96,340],['flat',300],['stepup',80,280],['flat',600],['gap',110,280,200,130,100,360],['flat',400],['finish'] ]},
+  { id:'frontrange', theme:'frontrange', name:'Front Range', blurb:'The steepest track: big Colorado foothill climbs below the Flatirons.', par:36, seed:112, f:[
+    ['flat',500],['rollers',3,26,230],['flat',300],['climb',260,420],['flat',300],['table',70,210,200,270],['flat',260],['slope',600,-260],['flat',300],
+    ['cp'],['climb',420,520],['rocks',500,14],['flat',300],['stepup',70,260],['flat',300],['climb',380,460],['flat',260],['double',70,210,170,68,290],['flat',200],['slope',900,-500],['flat',300],
+    ['cp'],['climb',520,600],['flat',200],['stairs',2,60,240,260],['flat',400],['climb',300,380],['flat',300],['stepdown',50,300,640],['flat',300],['slope',800,-500],['flat',400],['finish'] ]},
 ];
 const ENDLESS = { id:'endless', name:'Endless Freeride', blurb:'Random jumps forever. Three lives. How far can you go?', seed:0, endless:true };
 
@@ -612,13 +655,13 @@ const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, 
    ===================================================================== */
 const STORE = 'pmr-redDirtMX-v1';
 const clone = o => JSON.parse(JSON.stringify(o));
-let S = clone(DEFAULTS), BEST = {}, G = { coins: 0, lv: { engine: 0, pipe: 0, tires: 0, shocks: 0, turbo: 0 }, paints: [] };
+let S = clone(DEFAULTS), BEST = {}, G = { coins: 0, lv: { engine: 0, pipe: 0, tires: 0, shocks: 0, turbo: 0 }, paints: [], diffDone: 0 };
 try {
   const raw = JSON.parse(localStorage.getItem(STORE) || '{}');
   if (raw.settings) S = Object.assign(clone(DEFAULTS), raw.settings,
     { keys: Object.assign(clone(DEFAULT_KEYS), raw.settings.keys || {}), pad: Object.assign(clone(DEFAULT_PAD), raw.settings.pad || {}) });
   BEST = raw.best || {};
-  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [] };
+  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0 };
 } catch (e) { /* private mode or bad JSON: run on defaults */ }
 function save() { try { localStorage.setItem(STORE, JSON.stringify({ settings:S, best:BEST, garage:G })); } catch (e) {} }
 let BK = null;   // current bike stats (set from the mod bench at each start)
@@ -666,7 +709,14 @@ class Track {
   apply(a) {
     const [type, ...p] = a; this.n++;
     switch (type) {
-      case 'flat': this.seg(p[0], () => 0); break;
+      case 'flat': { const L = p[0];   // long flats roll a little (seeded), so no two straights ride the same
+        if (L < 380 || this.def.smooth) { this.seg(L, () => 0); break; }
+        const A = 5 + this.rng() * 9, k = Math.max(1, Math.round(L / (320 + this.rng() * 260)));
+        this.seg(L, t => A * (1 - Math.cos(2 * Math.PI * k * t)) / 2); break; }
+      case 'climb': { const [h, L] = p; this.seg(L, t => h * cosUp(t), h); this.seg(120, () => 0); break; }   // steep hill climb, small bench on top
+      case 'rocks': { const [L, amp] = p; let x = 0; const bumps = [];   // rock garden: random sharp-ish bumps
+        while (x < L - 60) { const w = 50 + this.rng() * 70; bumps.push([x, w, amp * (0.4 + 0.6 * this.rng())]); x += w + this.rng() * 30; }
+        this.seg(L, t => { const u = t * L; for (const [b0, w, a] of bumps) if (u >= b0 && u < b0 + w) return a * Math.sin(Math.PI * (u - b0) / w); return 0; }); break; }
       case 'slope': this.seg(p[0], t => p[1] * cosUp(t), p[1]); break;
       case 'rollers': case 'whoops': { const [n, amp, wl] = p; this.seg(n * wl, t => amp * (1 - Math.cos(2 * Math.PI * n * t)) / 2); break; }
       case 'hill': this.seg(p[1], t => p[0] * (1 - Math.cos(2 * Math.PI * t)) / 2); break;
@@ -933,6 +983,53 @@ function rotateHint() {
   $('rotHint').classList.toggle('on', show); clearTimeout(rotTimer);
   if (show) rotTimer = setTimeout(() => $('rotHint').classList.remove('on'), 5000);
 }
+/* Difficulty: 20 generated levels, each a little harder; finish one to unlock the next. Same seed = same level every time. */
+const DIFF_THEMES = ['farm','prairie','creek','autumn','redrock','coast','dunes','sunset','oregon','badlands','canyon','alpine','night','snow','storm','gorge','dusk','frontrange','aurora','lava'];
+const DIFF_LABEL = { rollers:'rollers', table:'tabletops', double:'doubles', climb:'steep climbs', stepup:'step-ups', whoops:'whoops', rocks:'rock gardens',
+  stepdown:'drops', gap:'gaps', stairs:'stair steps', canyon:'a canyon jump' };
+function makeDiff(n) {
+  const d = (n - 1) / 19, r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
+  const f = [['flat', 520]], used = [];
+  const sections = 3 + (d > 0.6 ? 1 : 0), per = 3 + Math.round(d * 2);
+  let canyons = 0, prev = '';
+  for (let sc = 0; sc < sections; sc++) {
+    if (sc) f.push(['cp']);
+    for (let k = 0; k < per; k++) {
+      const opts = ['rollers', 'table', 'double', 'climb', 'stepup', 'table', 'double'];
+      if (n > 1) opts.push('whoops', 'climb');
+      if (d > 0.15) opts.push('rocks', 'stepdown', 'climb');
+      if (d > 0.3) opts.push('gap', 'stairs', 'double');
+      if (d > 0.45 && canyons < (d > 0.8 ? 2 : 1) && k === per - 1) opts.push('canyon', 'canyon', 'canyon');
+      let t; do t = opts[Math.floor(r() * opts.length)]; while (t === prev && opts.length > 1);
+      const slow = ['stepup', 'stairs', 'rocks', 'whoops'].includes(prev) && ['table', 'double', 'gap', 'climb'].includes(t);   // lost speed: longer run-up
+      prev = t; if (!used.includes(t)) used.push(t);
+      f.push(['flat', R(280, 380) + (slow ? 380 : 0)]);
+      const j = () => R(0.94, 1.06);
+      switch (t) {
+        case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
+        case 'whoops': f.push(['whoops', 6 + Math.round(6 * d), L(10, 14), R(95, 110)]); break;
+        case 'table': { const h = L(55, 130) * j(); f.push(['table', h, 150 + 1.05 * h, L(160, 320), 240 + 1.1 * h]); break; }
+        case 'double': { const h = L(55, 108) * j(); f.push(['flat', 220], ['double', h, 150 + 1.1 * h, L(140, 245), h * 0.96, 250 + h]); break; }
+        case 'climb': { const h = L(150, 520) * j(), g = L(0.6, 1.3) * R(0.92, 1.03);
+          f.push(['climb', h, h * 1.57 / g], ['flat', 200], ['slope', R(550, 800), -h * R(0.75, 1)]); break; }
+        case 'stepup': f.push(['stepup', L(50, 95) * j(), 150 + 1.5 * L(50, 95)]); break;
+        case 'stepdown': { const dr = L(100, 320) * j(); f.push(['stepdown', L(35, 60), dr, 380 + dr]); break; }
+        case 'rocks': f.push(['rocks', R(350, 550), L(8, 18)]); break;
+        case 'gap': { const h = L(80, 125) * j(); f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250), L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
+        case 'stairs': f.push(['stairs', 2 + Math.round(2 * d), L(45, 65), 230, 250]); break;
+        case 'canyon': { canyons++; const gap = Math.min(740, L(160, 760) * j()), q = (gap - 300) / 440;
+          f.push(['slope', 700 + 300 * q, -(160 + 240 * q)], ['flat', 250], ['canyon', 90 + 30 * q, 260 + 40 * q, gap, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q], ['flat', 300]); break; }
+      }
+    }
+  }
+  f.push(['flat', 400], ['finish']);
+  const list = used.slice(0, 3).map(u => DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
+  const def = { id: 'd' + n, diff: n, theme: DIFF_THEMES[n - 1], name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
+  def.par = Math.ceil(new Track(def).finish / 620);   // about the time a clean, fast run takes
+  return def;
+}
+const DIFF = Array.from({ length: 20 }, (_, i) => makeDiff(i + 1));
+const diffOpen = n => n <= (G.diffDone || 0) + 1;
 let wakeLock = null;
 function keepAwake(on) {
   if (on && !wakeLock && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => {});
@@ -1056,6 +1153,12 @@ function physStep(b, dt, inp) {
     if (b.settle > 0 && !b.crashed && !b.mode) { const A = AS(), err = Math.atan2(Math.sin(track.slope(b.x) - b.a), Math.cos(track.slope(b.x) - b.a));
       b.w += (A.K * 0.6 * err - 1.6 * Math.sqrt(A.K) * b.w) * dt; }
   }
+  if (grounded && !b.mode && !b.crashed && AS().loop && (S.assist === 'easy' || inp.lean <= 0)) {
+    // climb help (Easy, Normal): on a steep hill the front wheel can lift, but the bike won't flip over backwards
+    const rel = Math.atan2(Math.sin(b.a - track.slope(b.x)), Math.cos(b.a - track.slope(b.x))), lim = AS().loop;
+    if (rel > lim * 0.7 && b.w > 0) b.w *= Math.exp(-12 * dt);
+    if (rel > lim) b.w -= (rel - lim) * 60 * dt;
+  }
   b.wasGrounded = grounded;
   if (b.drop > 0) { b.drop = b.wheels[0].touch ? 0 : b.drop - dt; if (grounded && inp.brake > 0.5 && b.vx < 0) b.vx = 0; }
   b.vx *= Math.exp(-0.05 * dt);
@@ -1147,9 +1250,10 @@ function update(dt) {
     parts.push({ x: p[0], y: p[1], vx: -b.vx * 0.3 - 60 * Math.random(), vy: 20 * (Math.random() - 0.5), r: 2 + 3 * Math.random(), t: 0, life: 0.3, col: 'flame' });
   }
   // stuck (e.g. short of a gap, at the bottom of a pit): hint, then auto-respawn
-  if (playing && grounded && IN.throttle > 0.3 && Math.hypot(b.vx, b.vy) < 40) b.stuck = (b.stuck || 0) + dt; else b.stuck = 0;
+  // (going nowhere on the gas: also catches a bike rocking back and forth at the foot of a climb it can't make)
+  if (playing && IN.throttle > 0.3 && !b.mode && b.sx != null && Math.abs(b.x - b.sx) < 40) b.stuck = (b.stuck || 0) + dt; else { b.stuck = 0; b.sx = b.x; }
   if (b.stuck > 2.5 && !b.hinted) { b.hinted = true; pop('Stuck?', 'Press ' + keyName(S.keys.respawn[0]) + (padConnected ? ' or ' + padName(S.pad.respawn) : '') + ' to go back to the checkpoint'); }
-  if (b.stuck > 6) { respawn(); return; }
+  if (b.stuck > 5) { respawn(); return; }
   if (b.settle > 0) b.settle -= dt;
   if (rider) stepRider(dt);
   if (b.crashed) { b.crashT += dt; if (b.crashT > 1.7 && state === 'crash') afterCrash(); }
@@ -1260,6 +1364,7 @@ function stepRider(dt) {
 }
 function finish() {
   const b = bike; b.done = true; b.crashT = 0; setState('done'); SND.ding(3); rumble(0.3, 0.8, 300);
+  if (trackDef.diff) G.diffDone = Math.max(G.diffDone || 0, trackDef.diff);   // unlocks the next Difficulty level
   const bonus = earn(COINS.finish + (run.time <= trackDef.par ? COINS.par : 0));
   pop('Finish!', fmtTime(run.time) + coinTxt(bonus));
 }
@@ -1311,6 +1416,24 @@ const THEMES = {
              dirt:['#6a4a32','#33241a'], top:'#4a3020', lip:'#6f9a4a', props:['fir','fir','ponderosa','fir','fern','log','rock'], dense:1 },
   dusk:    { sky:['#2a1f4c','#c4506a','#f6a45c'], sun:'#ffcf80', sunLow:1, clouds:3, far:['buttes','#6a3550'], near:['buttes','#8a4238'],
              dirt:['#a9572f','#55251a'], top:'#6a2f1a', lip:'#e48a55', props:['rock','cactus'] },
+  frontrange: { sky:['#3f86cc','#a3cbec','#f1e4c6'], sun:'#fff6d8', clouds:4, far:['snowpeaks','#8193ad'], mid:['flatirons','#b5663f'], near:['pines','#35583c'],
+             dirt:['#9a5836','#52301c'], top:'#6a3a20', lip:'#c98a58', props:['ponderosa','rock','yucca','grass','rock'] },
+  snow:    { sky:['#6aa6dc','#cfe3f3','#f4f8fb'], sun:'#ffffff', clouds:5, snowfall:1, far:['snowpeaks','#93a7c0'], near:['snowpines','#2f5446'],
+             dirt:['#eef3f8','#9fb3c6'], top:'#bccbda', lip:'#ffffff', props:['snowpine','snowpine','rock'] },
+  dunes:   { sky:['#4f9ad6','#b3d8ef','#fbeccc'], sun:'#fff8e0', clouds:1, far:['dunes','#e9cf9c'], near:['dunes','#d7ae6c'],
+             dirt:['#e0bd84','#9e723c'], top:'#b4864a', lip:'#f6e0b0', props:['yucca','sage','rock'] },
+  autumn:  { sky:['#5c9fd6','#b8d6ec','#f2e2c4'], sun:'#fff3d0', clouds:6, far:['hills','#a89a7a'], mid:['trees','#d08a30'], near:['trees','#b4502a'],
+             dirt:['#7a5236','#3e2a1b'], top:'#553722', lip:'#dca040', props:['aspen','maple','aspen','rock','log'], dense:1 },
+  coast:   { sky:['#4fa2de','#bde0f4','#eef0e4'], sun:'#fffbe8', clouds:5, ocean:'#2f76a6', far:['seastacks','#5d6c74'], near:['hills','#6f9058'],
+             dirt:['#c9a77a','#6e5338'], top:'#8a6a48', lip:'#ead6a8', props:['grass','log','rock','grass'] },
+  lava:    { sky:['#160c10','#45191a','#a5432a'], embers:1, clouds:0, far:['peaks','#2a1c1e'], near:['buttes','#3b2624'],
+             dirt:['#3c2e2b','#120b0a'], top:'#2a1d1a', lip:'#ff7a2a', props:['lavarock','rock','lavarock'], water:'rgba(255,110,30,.95)' },
+  aurora:  { sky:['#050a1c','#0d2238','#1d3a4c'], stars:1, aurora:1, clouds:0, far:['snowpeaks','#1c2a3e'], near:['snowpines','#10241e'],
+             dirt:['#c9d6e2','#5d6e80'], top:'#8ea0b2', lip:'#eef4fa', props:['snowpine','rock'] },
+  prairie: { sky:['#3d8ad0','#a6cdea','#f6e7bf'], sun:'#fff4cc', clouds:8, far:['hills','#b8b27c'], near:['hills','#c9a85a'],
+             dirt:['#8a6040','#4a3220'], top:'#5e4028', lip:'#d8b862', props:['grass','hay','fence','grass'] },
+  badlands:{ sky:['#78acd9','#cce1ee','#f0e4cc'], sun:'#fff4d8', clouds:4, far:['buttes','#bba79a'], near:['buttes','#9d7f70'], stripe:'rgba(150,60,40,.22)',
+             dirt:['#b39a84','#685243'], top:'#7a6150', lip:'#dcc6aa', props:['sage','rock','grass'] },
 };
 let theme = THEMES.redrock;
 function viewZoom() { return H > W ? W / 620 : Math.min(H / 560, W / 760); }   // portrait: fit width
@@ -1368,34 +1491,71 @@ function drawSky(z, dt) {
     ctx.lineTo(vx + vw * 0.3, vb - vh * 0.62); ctx.lineTo(vx + vw * 0.16, vb - vh * 0.68); ctx.lineTo(vx + vw * 0.04, vb - vh * 0.58);
     ctx.lineTo(vx - vw * 0.08, vb - vh * 0.7); ctx.lineTo(vx - vw * 0.22, vb - vh * 0.6); ctx.lineTo(vx - vw * 0.36, vb - vh * 0.62); ctx.closePath(); ctx.fill();
   }
+  if (T.aurora) for (let k = 0; k < 3; k++) {   // northern lights: slow green curtains
+    ctx.fillStyle = `rgba(${k === 1 ? '120,255,200' : '80,230,140'},${(0.12 + 0.06 * Math.sin(skyT * 0.7 + k)).toFixed(3)})`; ctx.beginPath();
+    for (let x = 0; x <= W + 20; x += 20) ctx.lineTo(x, H * (0.18 + 0.08 * k) + Math.sin(x / W * 5 + skyT * 0.3 + k * 2) * H * 0.06);
+    for (let x = W + 20; x >= 0; x -= 20) ctx.lineTo(x, H * (0.3 + 0.08 * k) + Math.sin(x / W * 4 + skyT * 0.25 + k) * H * 0.05);
+    ctx.fill(); }
+  if (T.ocean) { ctx.fillStyle = T.ocean; ctx.fillRect(0, horizon - 0.06 * H, W, H);   // the Pacific, with a few moving glints
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 24; i++) { const x = ((hash1(i * 9) * W * 1.5 - cam.x * z * 0.05 + skyT * 8 * hash1(i)) % (W * 1.5) + W * 1.5) % (W * 1.5);
+      ctx.fillRect(x, horizon - 0.05 * H + hash1(i * 3) * 0.12 * H, 18 + 20 * hash1(i * 5), 2); } }
+  if (T.embers) { const g = ctx.createLinearGradient(0, horizon - 0.2 * H, 0, horizon + 0.1 * H); g.addColorStop(0, 'rgba(255,90,30,0)'); g.addColorStop(1, 'rgba(255,90,30,.35)');
+    ctx.fillStyle = g; ctx.fillRect(0, horizon - 0.2 * H, W, 0.3 * H); }
   bgLayer(T.far, cam.x * z * 0.12, horizon, 0.34 * H, 520, 7, 0.7);
   if (T.mid) bgLayer(T.mid, cam.x * z * 0.18, horizon + H * 0.05, 0.3 * H, 440, 19, 0.85);
   if (T.haze) { ctx.fillStyle = 'rgba(220,232,236,.18)'; ctx.fillRect(0, horizon - 0.4 * H, W, H); }   // morning mist between the ridges
   bgLayer(T.near, cam.x * z * 0.25, horizon + H * 0.1, 0.26 * H, 380, 31, 1);
   if (T.lightning && state === 'play') {   // the odd lightning flash
     if (flash <= 0 && Math.random() < dt / 7) flash = 0.35; }
+  if (T.snowfall || T.embers) for (let i = 0; i < 70; i++) {   // falling snow / rising embers, screen space
+    const sp = 20 + 30 * hash1(i * 7), x = ((hash1(i * 3) * W + Math.sin(skyT + i) * 20 - cam.x * z * (0.3 + 0.4 * hash1(i))) % W + W) % W;
+    const y = T.snowfall ? ((hash1(i * 5) * H + skyT * sp) % H) : H - ((hash1(i * 5) * H + skyT * sp) % H), r = 1 + 2 * hash1(i * 11);
+    ctx.fillStyle = T.snowfall ? 'rgba(255,255,255,.8)' : `rgba(255,${(120 + 80 * hash1(i)) | 0},40,.8)`; ctx.fillRect(x, y, r, r); }
   if (flash > 0) { flash -= dt; ctx.fillStyle = `rgba(235,240,255,${(Math.max(0, flash) * 0.9).toFixed(2)})`; ctx.fillRect(0, 0, W, H); }
 }
 /* Background silhouettes in screen space. type: mesa (flat tops), buttes (mesa with rock bands), hills, peaks, pines, trees. */
 function bgLayer([type, col], off, base, maxH, scale, seed, k) {
   if (type === 'mesa' || type === 'buttes') { mesaLayer(off, base, maxH, col, scale, seed);
-    if (type === 'buttes') { ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(60,20,10,.13)';
+    if (type === 'buttes') { ctx.save(); ctx.clip(); ctx.fillStyle = theme.stripe || 'rgba(60,20,10,.13)';
       for (let y = base - maxH; y < H; y += 14 * k + 6) ctx.fillRect(0, y, W, 5 * k + 2); ctx.restore(); }
+    return; }
+  if (type === 'flatirons') {   // tilted sandstone slabs leaning against the foothills (Boulder's Flatirons)
+    bgLayer(['hills', col], off, base, maxH * 0.45, scale, seed, k);
+    const sp = scale * 0.55;
+    for (let i = Math.floor((off - sp) / sp); (i * sp - off) < W + sp; i++) {
+      if (hash1(i * 5 + seed) < 0.35) continue;
+      const x = i * sp - off, w = sp * (0.6 + 0.5 * hash1(i * 7 + seed)), h = maxH * (0.55 + 0.4 * hash1(i * 11 + seed)), y = base - maxH * 0.1;
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * 0.62, y - h); ctx.lineTo(x + w * 0.72, y - h * 0.95); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(255,220,190,.16)'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w * 0.62, y - h); ctx.lineTo(x + w * 0.4, y); ctx.closePath(); ctx.fill(); }
+    return; }
+  if (type === 'seastacks') {   // rock pillars standing in the sea
+    ctx.fillStyle = col; const sp = scale * 0.7;
+    for (let i = Math.floor((off - sp) / sp); (i * sp - off) < W + sp; i++) {
+      if (hash1(i * 5 + seed) < 0.5) continue;
+      const x = i * sp - off, w = 20 + 60 * hash1(i * 7 + seed), h = maxH * (0.2 + 0.5 * hash1(i * 11 + seed));
+      ctx.beginPath(); ctx.moveTo(x - w * 0.6, base + 6); ctx.lineTo(x - w * 0.4, base - h); ctx.lineTo(x + w * 0.35, base - h * 0.92); ctx.lineTo(x + w * 0.6, base + 6); ctx.fill(); }
     return; }
   ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, H);
   const hAt = x => { const u = (x + off) / scale + seed * 13.1;
+    if (type === 'peaks' || type === 'snowpeaks') { const v = vnoise(u * 1.3), w = vnoise(u * 3.1); return 0.15 + 0.7 * Math.pow(v, 1.6) + 0.15 * Math.abs(w - 0.5) * 2; }
+    if (type === 'dunes') { const v = ((u * 0.8) % 1 + 1) % 1; return 0.1 + 0.3 * vnoise(u * 0.5) * (v < 0.75 ? v / 0.75 : (1 - v) / 0.25); }
     if (type === 'peaks') { const v = vnoise(u * 1.3), w = vnoise(u * 3.1); return 0.15 + 0.7 * Math.pow(v, 1.6) + 0.15 * Math.abs(w - 0.5) * 2; }
     return 0.12 + 0.35 * vnoise(u) + 0.1 * vnoise(u * 2.7); };
   for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, base - hAt(x) * maxH);
   ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-  if (type === 'pines' || type === 'trees' || type === 'firs') {   // a tree line along the ridge
-    const step = type === 'firs' ? 10 : type === 'pines' ? 16 : 26;
+  if (type === 'snowpeaks') {   // snow on the high ground
+    ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(248,251,255,.92)'; ctx.beginPath(); ctx.moveTo(0, base - maxH);
+    for (let x = 0; x <= W + 12; x += 12) ctx.lineTo(x, base - maxH * (0.4 + 0.06 * vnoise(x / 40 + seed)));
+    ctx.lineTo(W, base - maxH * 1.2); ctx.lineTo(0, base - maxH * 1.2); ctx.fill(); ctx.restore(); }
+  if (type === 'pines' || type === 'trees' || type === 'firs' || type === 'snowpines') {   // a tree line along the ridge
+    const step = type === 'firs' ? 10 : type === 'trees' ? 26 : 16;
     for (let i = Math.floor(off / step) - 1; (i * step - off) < W + step; i++) {
       if (hash1(i * 3 + seed) < (type === 'firs' ? 0.08 : 0.25)) continue;
-      const x = i * step - off, y = base - hAt(x) * maxH + 4, s = (0.6 + 0.6 * hash1(i * 7 + seed)) * (type === 'pines' ? 30 : 22) * k;
+      const x = i * step - off, y = base - hAt(x) * maxH + 4, s = (0.6 + 0.6 * hash1(i * 7 + seed)) * (type === 'trees' ? 22 : 30) * k;
       ctx.beginPath();
       if (type === 'firs') { const t = s * 1.5; ctx.moveTo(x - t * 0.2, y); ctx.lineTo(x, y - t * 1.9); ctx.lineTo(x + t * 0.2, y); }
-      else if (type === 'pines') { ctx.moveTo(x - s * 0.35, y); ctx.lineTo(x, y - s * 1.4); ctx.lineTo(x + s * 0.35, y); }
+      else if (type === 'pines' || type === 'snowpines') { ctx.moveTo(x - s * 0.35, y); ctx.lineTo(x, y - s * 1.4); ctx.lineTo(x + s * 0.35, y);
+        if (type === 'snowpines') { ctx.fill(); ctx.fillStyle = '#f2f6fa'; ctx.beginPath(); ctx.moveTo(x - s * 0.12, y - s * 0.95); ctx.lineTo(x, y - s * 1.4); ctx.lineTo(x + s * 0.12, y - s * 0.95); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); } }
       else { ctx.ellipse(x, y - s * 0.6, s * 0.65, s * 0.7, 0, 0, 7); }
       ctx.fill(); }
   }
@@ -1430,7 +1590,7 @@ function drawGround(x0, x1, yBot) {
   ctx.save(); ctx.translate(0, 2.5); path(); ctx.strokeStyle = T.lip; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
   for (const pt of track.pits) if (pt.x1 > x0 && pt.x0 < x1) {   // river at the bottom of a deep canyon
     const y = pt.y + 26 + 3 * Math.sin(skyT * 2);
-    ctx.fillStyle = 'rgba(52,120,170,.92)'; ctx.fillRect(pt.x0 - 20, pt.y - 10, pt.x1 - pt.x0 + 40, y - pt.y + 10);
+    ctx.fillStyle = T.water || 'rgba(52,120,170,.92)'; ctx.fillRect(pt.x0 - 20, pt.y - 10, pt.x1 - pt.x0 + 40, y - pt.y + 10);
     ctx.strokeStyle = 'rgba(220,240,255,.7)'; ctx.lineWidth = 2;
     for (let x = pt.x0 + ((skyT * 40) % 60); x < pt.x1 - 20; x += 60) { ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 18, y - 6); ctx.stroke(); } }
   // pebbles + sage
@@ -1445,7 +1605,7 @@ function drawProps(x0, x1) {
   for (let i = Math.floor((x0 - 120) / step); i * step < x1 + 120; i++) {
     const r = hash1(i * 31 + 7); if (r < (theme.dense ? 0.18 : 0.45) || i < 2) continue;
     const x = i * step + hash1(i * 5) * 40, y = track.h(x);
-    if (Math.abs(track.h(x - 30) - y) > 4 || Math.abs(track.h(x + 30) - y) > 4) continue;
+    if (Math.abs(track.h(x - 30) - y) > 6 || Math.abs(track.h(x + 30) - y) > 6) continue;
     if (track.finish != null && Math.abs(x - track.finish) < 120) continue;
     prop(P[Math.floor(hash1(i * 13) * P.length)], x, y - 6, 0.8 + 0.5 * hash1(i * 17), i);
   }
@@ -1468,6 +1628,15 @@ function prop(type, x, y, s, i) {
     case 'ponderosa': C('#a5603a'); Rr(-5, 0, 10, 120, 3); C('#c27a4c'); Rr(-2, 10, 3, 100, 1);   // tall orange-barked trunk, crown on top
       C('#3c6b3f'); E(0, 128, 28, 16); E(-18, 116, 16, 10); E(18, 118, 16, 10); C('#4c7f4a'); E(4, 134, 16, 9); break;
     case 'fern': C('#4f8a3e'); for (let k = -3; k <= 3; k++) { ctx.beginPath(); ctx.ellipse(x + k * 5 * s, y + (8 - Math.abs(k)) * s, 3 * s, (12 - Math.abs(k) * 1.5) * s, k * 0.35, 0, 7); ctx.fill(); } break;
+    case 'yucca': C('#6f8a4a'); for (let k = -4; k <= 4; k++) { ctx.beginPath(); ctx.ellipse(x + k * 3 * s, y + (14 - Math.abs(k)) * s, 2 * s, (16 - Math.abs(k) * 2) * s, k * 0.28, 0, 7); ctx.fill(); }
+      C('#e9e1b8'); Rr(-1, 24, 2, 26, 1); E(0, 50, 4, 8); break;
+    case 'aspen': C('#e8e4da'); Rr(-3, 0, 6, 70, 2); C('#3a3530'); Rr(-3, 22, 6, 2, 1); Rr(-3, 44, 6, 2, 1);   // white bark, gold leaves
+      C('#e8b62c'); E(0, 78, 18, 22); E(-10, 64, 12, 12); E(10, 68, 12, 12); C('#f2cc4a'); E(4, 86, 9, 9); break;
+    case 'maple': C('#5a3e2a'); Rr(-4, 0, 8, 38, 2); C('#c8401f'); E(0, 54, 28, 22); E(-16, 44, 15, 13); E(16, 46, 15, 13); C('#e06a2a'); E(6, 62, 13, 9); break;
+    case 'snowpine': C('#5a4030'); Rr(-3, 0, 6, 16, 1);
+      for (let k = 0; k < 3; k++) { const w = 26 - k * 7, b = 12 + k * 18; C('#2b5040'); ctx.beginPath(); ctx.moveTo(x - w * s, y + b * s); ctx.lineTo(x, y + (b + 34) * s); ctx.lineTo(x + w * s, y + b * s); ctx.fill();
+        C('#f4f8fb'); ctx.beginPath(); ctx.moveTo(x - w * 0.5 * s, y + (b + 17) * s); ctx.lineTo(x, y + (b + 34) * s); ctx.lineTo(x + w * 0.5 * s, y + (b + 17) * s); ctx.fill(); } break;
+    case 'lavarock': C('#241816'); E(0, 9, 20, 12); E(-14, 6, 10, 7); C('#ff6a1a'); Rr(-8, 8, 10, 2, 1); Rr(2, 12, 8, 2, 1); break;
     case 'log': C('#6b4a30'); Rr(-34, 2, 68, 14, 7); C('#a07a52'); E(34, 9, 4, 7); C('#4f8a3e'); E(-10, 16, 10, 3); break;
     case 'pine': C('#5a4030'); Rr(-3, 0, 6, 16, 1); C('#2f5a40');
       for (let k = 0; k < 3; k++) { const w = 26 - k * 7, b = 12 + k * 18; ctx.beginPath(); ctx.moveTo(x - w * s, y + b * s); ctx.lineTo(x, y + (b + 34) * s); ctx.lineTo(x + w * s, y + b * s); ctx.fill(); } break;
@@ -1636,9 +1805,23 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-back]')) back();
 });
 function fmtTime(t) { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
+let menuTab = 'tracks';
 function renderLevels() {
   $('menuCoins').textContent = G.coins.toLocaleString();
+  $('tabTracks').setAttribute('aria-selected', menuTab === 'tracks'); $('tabDiff').setAttribute('aria-selected', menuTab === 'diff');
+  $('diffCount').textContent = (G.diffDone || 0) + '/20';
   const el = $('levelList'); el.innerHTML = '';
+  if (menuTab === 'diff') {
+    DIFF.forEach(d => {
+      const b = document.createElement('button'), open = diffOpen(d.diff), best = BEST[d.id];
+      b.className = 'lvl' + (open ? '' : ' locked') + (d.diff <= (G.diffDone || 0) ? ' done' : '');
+      if (!open) b.setAttribute('aria-disabled', 'true');
+      b.innerHTML = `<b>${open ? '' : ICON.lock}${d.name}</b><small>${open ? d.blurb : 'Finish Level ' + (d.diff - 1) + ' to unlock'}</small><em>${best ? 'Best: ' + fmtTime(best.time) + ' · ' + best.score.toLocaleString() + ' pts' : open ? 'Par ' + fmtTime(d.par) : 'Locked'}</em>`;
+      b.addEventListener('click', () => { if (!diffOpen(d.diff)) { toast('Finish Level ' + (d.diff - 1) + ' first'); return; } SND.init(); startTrack(d); });
+      el.appendChild(b);
+    });
+    return;
+  }
   [...TRACKS, ENDLESS].forEach((d, i) => {
     const b = document.createElement('button'); b.className = 'lvl';
     const best = BEST[d.id];
@@ -1655,6 +1838,8 @@ function renderHow() {
   $('howPad').innerHTML = `<span>Lean</span><span>Left stick or D-pad</span><span>360 spin</span><span>Flick the right stick</span>` + ACTIONS.map(([a, label]) => `<span>${label}</span><span><kbd>${padName(S.pad[a])}</kbd></span>`).join('');
 }
 $('btnHow').addEventListener('click', () => openScreen('scrHow'));
+$('tabTracks').addEventListener('click', () => { menuTab = 'tracks'; renderLevels(); });
+$('tabDiff').addEventListener('click', () => { menuTab = 'diff'; renderLevels(); });
 $('btnResume').addEventListener('click', resumeGame);
 $('btnRestart').addEventListener('click', () => startTrack(trackDef));
 $('btnCheckpoint').addEventListener('click', () => { showScreen(null); toCheckpoint(); });
@@ -1665,7 +1850,9 @@ $('btnPause').addEventListener('click', pauseGame);
 if (!canFull) $('btnFull').style.display = 'none';   // iPhone Safari has no element full screen
 if (isIOS && !navigator.standalone) $('iosTip').style.display = 'block';
 $('btnFull').addEventListener('click', () => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => {}); else if (document.exitFullscreen) document.exitFullscreen(); });
-$('btnNext').addEventListener('click', () => { const i = TRACKS.indexOf(trackDef); startTrack(i >= 0 && i < TRACKS.length - 1 ? TRACKS[i + 1] : ENDLESS); });
+$('btnNext').addEventListener('click', () => {
+  if (trackDef.diff) { if (trackDef.diff < 20 && diffOpen(trackDef.diff + 1)) startTrack(DIFF[trackDef.diff]); else if (trackDef.diff < 20) startTrack(trackDef); else { menuTab = 'diff'; toMenu(); } return; }
+  const i = TRACKS.indexOf(trackDef); startTrack(i >= 0 && i < TRACKS.length - 1 ? TRACKS[i + 1] : ENDLESS); });
 function toMenu() { theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
 
@@ -1685,7 +1872,8 @@ function showResults() {
     : [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Best time', fmtTime(BEST[d.id].time)]];
   rows.push(['Coins', '+' + run.coins.toLocaleString()], ['Coin total', G.coins.toLocaleString()]);
   $('resStats').innerHTML = rows.map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
-  $('btnNext').textContent = d.endless ? 'Ride again' : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
+  $('btnNext').textContent = d.endless ? 'Ride again' : d.diff ? (d.diff < 20 ? 'Level ' + (d.diff + 1) : 'All 20 done!') : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
+  if (d.diff) $('resTitle').textContent = d.diff < 20 ? 'Level ' + d.diff + ' complete · Level ' + (d.diff + 1) + ' unlocked' : 'Level 20 complete · You beat Difficulty!';
   if (d.endless) $('btnNext').onclick = null;
   SND.engine(0, 0, false);
   showScreen('scrResults');
