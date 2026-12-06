@@ -39,7 +39,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .sample{margin:28px auto;max-width:420px;padding:16px 18px;border-radius:12px;background:var(--stage-card,rgba(255,255,255,.9));color:var(--stage-text,#1A1814);border:1px solid rgba(0,0,0,.12)}
 .sample b{display:block;margin-bottom:4px}
 .sample span{font-size:.9rem;opacity:.8}
-.meta{font-size:.88rem;color:var(--muted)}
+.meta{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}
 .badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:2px 7px;margin-right:6px}
 .badge.real{background:#2D6A4F;color:#fff}.badge.adapted{background:#8a6d1c;color:#fff}
 pre,textarea.code{font:var(--mono);font-size:.78rem;background:#1f1d1a;color:#e9e4d8;border-radius:10px;padding:12px;margin:0;overflow:auto;white-space:pre;width:100%}
@@ -47,7 +47,7 @@ textarea.code{white-space:pre-wrap;word-break:break-all;resize:vertical}
 .copy{margin-top:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);border-radius:8px;padding:6px 12px;font-size:.88rem}
 .copy.done{background:#2D6A4F;border-color:#2D6A4F}
 .tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.hint{font-size:.85rem;color:var(--muted);margin:8px 0 0}
+.hint{font-size:.85rem;color:var(--muted);margin:8px 0 0;overflow-wrap:anywhere}
 .eff{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--muted);margin-top:8px}
 .eff .sw{width:28px;height:28px}
 .chip.go{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:600}
@@ -63,7 +63,6 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
 .dl{font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);border-radius:8px;padding:9px 18px}
 .dl[disabled]{opacity:.45;cursor:not-allowed}
 #imgPrev{display:block;max-width:100%;max-height:420px;width:auto;height:auto;margin:12px 0;border:1px solid var(--rule);border-radius:10px;background:#fff}
-#imgInfo{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -129,9 +128,9 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
 
   <section aria-labelledby="h-out">
     <h2 id="h-out">Copy for your project</h2>
-    <div class="tabs" role="tablist" aria-label="Form of the CSS">
-      <button class="chip" role="tab" id="tab-url" aria-pressed="true">Short: links to the hosted masks (for web pages)</button>
-      <button class="chip" role="tab" id="tab-self" aria-pressed="false">Self-contained (works offline and from a double-clicked file)</button>
+    <div class="tabs" role="group" aria-label="Form of the CSS">
+      <button class="chip" type="button" id="tab-url" aria-pressed="true">Short: links to the hosted masks (for web pages)</button>
+      <button class="chip" type="button" id="tab-self" aria-pressed="false">Self-contained (works offline and from a double-clicked file)</button>
     </div>
     <h2 style="margin-top:6px">Paste into Claude Code</h2>
     <textarea class="code" id="claudeBox" rows="14" readonly aria-label="Block to paste into Claude Code"></textarea><p class="hint" id="claudeSize"></p><button class="copy" data-copy="claudeBox">Copy</button>
@@ -240,6 +239,10 @@ function accentPat(p){
     mask:p.accent.mask, data:p.accent.data, inkCoverage:p.accent.inkCoverage, defaultOpacity:p.accent.defaultOpacity, credit:null, url:null, note:""};
   return p._acc;
 }
+/* Layer 1 always takes the page's Ink (it owns --tex-ink in the CSS), so only layers 2 and up can have an ink of their own.
+   Every place that paints or writes a layer's ink goes through these two, so the preview, the image and the copied CSS agree. */
+const ownInkAt = (l, idx) => idx>0 && l.ownInk;
+const inkOf = (l, idx) => ownInkAt(l, idx) ? l.ink : state.ink;
 const hasAccent = l => !!(l.accent && l.pat.accent);
 const layerCount = () => state.layers.length + state.layers.filter(hasAccent).length;
 function ensureAccentEl(l){
@@ -325,7 +328,7 @@ function buildLayer(layer){
             accrow:q(".accentrow"), acc:q("#acc"+n), acclabel:q(".acclabel"), accfield:q(".accentfield"), acci:q("#acci"+n), acch:q("#acch"+n),
             acco:q("#acco"+n), accov:q(".accov"), acchint:q(".acchint")};
   const u=layer.ui;
-  u.pat.onchange=()=>{ const prev=layer.pat; layer.pat=byId(u.pat.value); layer.accent=false; seedAccent(layer); if(layer.pat.snapSize) layer.size=layer.pat.defaultSize; else if(prev.snapSize) layer.size=layer.pat.defaultSize||DEFAULT_SIZE; sync(); };  /* only the pattern changes; strength, size, fade and ink are kept, except that a pattern with snapSize (a tile that only makes sense at its own size: the graph paper's 1 px lines, the carbon twill's 64 px weave, the switchback trail that must line up with the contours' 520 px tile) jumps to that size when picked, and the size goes back to the next pattern's default when you pick a different pattern after it */
+  u.pat.onchange=()=>{ const prev=layer.pat; layer.pat=byId(u.pat.value); layer.accent=false; seedAccent(layer); layer.opacity=Math.max(1,Math.min(40,Math.round(layer.opacity*layer.pat.defaultOpacity/prev.defaultOpacity*2)/2)); if(layer.pat.snapSize) layer.size=layer.pat.defaultSize; else if(prev.snapSize) layer.size=layer.pat.defaultSize||DEFAULT_SIZE; sync(); };  /* the pattern changes and so does its strength, which keeps the same proportion to the pattern's own default (a layer set to twice the old pattern's default becomes twice the new one's, so a carpet's 5% and the trail's 40% each stay usable; the color presets scale strengths the same way); size, fade and ink are kept, except that a pattern with snapSize (a tile that only makes sense at its own size: the graph paper's 1 px lines, the carbon twill's 64 px weave, the switchback trail that must line up with the contours' 520 px tile) jumps to that size when picked, and the size goes back to the next pattern's default when you pick a different pattern after it */
   u.fade.onchange=()=>{ layer.fade=u.fade.value; sync(); };
   u.op.oninput=()=>{ layer.opacity=+u.op.value; sync(); };
   u.sz.oninput=()=>{ layer.size=+u.sz.value; sync(); };
@@ -338,10 +341,18 @@ function buildLayer(layer){
   u.acci.oninput=()=>{ layer.accentInk=u.acci.value; sync(); };
   u.acch.onchange=()=>{ const h=hex(u.acch.value.startsWith("#")?u.acch.value:"#"+u.acch.value); if(h) layer.accentInk=h; sync(); };
   u.acco.oninput=()=>{ layer.accentOpacity=+u.acco.value; sync(); };
-  u.rm.onclick=()=>{ if(state.layers.length<2) return; state.layers.splice(state.layers.indexOf(layer),1); layer.el.remove(); if(layer.accEl) layer.accEl.remove(); el.remove(); sync(); };
+  u.rm.onclick=()=>{ if(state.layers.length<2) return; const idx=state.layers.indexOf(layer); state.layers.splice(idx,1); if(idx===0) promoteFirstInk(); layer.el.remove(); if(layer.accEl) layer.accEl.remove(); el.remove(); sync(); };
   $("layers").appendChild(el);
   const t=document.createElement("div"); t.className="tex"; t.setAttribute("aria-hidden","true");
   $("stage").insertBefore(t,$("stage").querySelector(".sample")); layer.el=t;
+}
+/* When layer 1 is removed, the next layer becomes layer 1, and layer 1 always uses the page's Ink. If that layer had an ink of its own,
+   it becomes the page's Ink, and the layers that were following the old Ink are given it as their own, so no layer changes color. */
+function promoteFirstInk(){
+  const first=state.layers[0]; if(!first.ownInk) return;
+  const old=state.ink;
+  state.layers.slice(1).forEach(l=>{ if(!l.ownInk){ l.ownInk=true; l.ink=old; l.inkSet=true; } });
+  state.ink=first.ink; first.ownInk=false;
 }
 function addLayer(){
   if(layerCount()>=MAX_LAYERS) return;
@@ -353,8 +364,8 @@ function addLayer(){
 /* The CSS declarations for one layer, shared by the live preview and the copied CSS.
    A fade is a second mask (a gradient) intersected with the pattern mask. */
 function declarations(l, idx, maskUrl){
-  const pre = idx===0 ? "tex" : "tex-"+(idx+1), faded=l.fade!=="none";
-  const inkVar = l.ownInk ? `--${pre}-ink` : "--tex-ink", inkVal = l.ownInk ? l.ink : state.ink;
+  const pre = idx===0 ? "tex" : "tex-"+(idx+1), faded=l.fade!=="none", own = ownInkAt(l, idx);
+  const inkVar = own ? `--${pre}-ink` : "--tex-ink", inkVal = inkOf(l, idx);
   const grad = `linear-gradient(to ${l.fade}, #000 ${l.hold}%, rgba(0,0,0,${l.floor/100}) 100%)`;
   const d = [
     ["position","absolute"],["inset","0"],["z-index","-1"],["pointer-events","none"],
@@ -415,13 +426,13 @@ function sync(){
     const t=l.el; t.removeAttribute("style");
     declarations(l,i,l.pat.data).forEach(([k,v])=>{
       if(k==="position"||k==="inset"||k==="z-index"||k==="pointer-events") return;      /* .tex already sets these */
-      t.style.setProperty(k, k==="background-color" ? (l.ownInk?l.ink:state.ink) : k==="opacity" ? (state.boost?1:l.opacity/100) : v);
+      t.style.setProperty(k, k==="background-color" ? inkOf(l,i) : k==="opacity" ? (state.boost?1:l.opacity/100) : v);
     });
   });
 
   /* average tone: layers composited in order, before any fade */
   let tone=rgb(state.paper);
-  R.forEach(l=>{ const a=(state.boost?1:l.opacity/100)*l.pat.inkCoverage, ink=rgb(l.ownInk?l.ink:state.ink); tone=tone.map((c,k)=>c+(ink[k]-c)*a); });
+  R.forEach((l,i)=>{ const a=(state.boost?1:l.opacity/100)*l.pat.inkCoverage, ink=rgb(inkOf(l,i)); tone=tone.map((c,k)=>c+(ink[k]-c)*a); });
   const e=toHex(tone), anyFade=R.some(l=>l.fade!=="none");
   $("effSw").style.background=e;
   $("effTxt").textContent=`Average tone of the textured area${anyFade?" at full strength, before fade":""}: ${e} (paper ${state.paper}).`;
@@ -446,7 +457,8 @@ function sync(){
   $("cssUrl").textContent=cssShort;
   const kb=n=>n<1024?`${n} bytes`:`${Math.round(n/1024)} KB`;
   const files=uniq.filter(p=>p.mask).map(p=>p.mask);
-  $("urlHint").textContent=`About ${kb(cssShort.length)}. Loads ${files.length?files.join(", ")+" from "+HOSTED_BASE:"nothing from the site (these patterns are generated)"}. Works on any web page (GitHub Pages sends the CORS header mask images need), but not offline or from a double-clicked file: use the self-contained tab for those. A new pattern only loads once it is on the live site. Procedural patterns stay embedded (about 1 KB each).`;
+  const emb=uniq.filter(p=>!p.mask);
+  $("urlHint").textContent=`About ${kb(cssShort.length)}. Loads ${files.length?files.join(", ")+" from "+HOSTED_BASE:"nothing from the site (these patterns are generated)"}. Works on any web page (GitHub Pages sends the CORS header mask images need), but not offline or from a double-clicked file: use the self-contained tab for those. A new pattern only loads once it is on the live site.${emb.length?` ${emb.map(p=>p.title).join(", ")} ${emb.length>1?"are":"is"} generated as a small vector tile and stay${emb.length>1?"":"s"} embedded in the CSS (${kb(emb.reduce((n,p)=>n+p.data.length,0))}).`:""}`;
   const divs=R.map((l,i)=>`  <div class="${layerClass(i)}" aria-hidden="true"></div>`).join("\n");
   $("usage").textContent=`<!-- The page needs a positioned parent; the texture${R.length>1?" layers sit":" sits"} behind everything in it${R.length>1?", layer 1 lowest":""}. -->\n<body style="position:relative">\n${divs}\n  ...your page...\n</body>\n\n/* Background color: set it on <body> or <html> (not only on an inner wrapper), or the\n   texture will be hidden behind it. Prefer position:absolute over position:fixed if the\n   page will be embedded in an iframe (e.g. Pinkbike). Keep ink strength low behind body text.${anyFade?"\n   A fade runs across the whole element the texture sits on (the full page height on <body>).":""} */`;
   const credited=uniq.filter(p=>p.credit);
@@ -507,7 +519,7 @@ async function renderImage(cv, W, H, k){                   /* k = pattern scale:
   const ctx=cv.getContext("2d",{alpha:false}); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;   /* opaque: the paper fills it, so the PNG needs no alpha channel */
   ctx.fillStyle=state.paper; ctx.fillRect(0,0,W,H);
   const T=document.createElement("canvas"); T.width=W; T.height=H; const t=T.getContext("2d"), notes=[];
-  for(const l of renderLayers()){
+  for(const [i,l] of renderLayers().entries()){
     const img=await loadMask(l.pat.data), tw=l.size*k, th=tw*img.naturalHeight/img.naturalWidth;
     /* Draw one tile at whole pixels (a vector mask is rasterized at this size, so it stays sharp), then stretch the repeat by
        the leftover fraction: the period stays exactly tw and the tiles meet without a seam. */
@@ -515,7 +527,7 @@ async function renderImage(cv, W, H, k){                   /* k = pattern scale:
     tile.width=iw; tile.height=ih; const tc=tile.getContext("2d"); tc.imageSmoothingQuality="high"; tc.drawImage(img,0,0,iw,ih);
     const pat=t.createPattern(tile,"repeat"); pat.setTransform(new DOMMatrix().scale(tw/iw, th/ih));
     t.globalCompositeOperation="source-over"; t.clearRect(0,0,W,H);
-    t.fillStyle=l.ownInk?l.ink:state.ink; t.fillRect(0,0,W,H);
+    t.fillStyle=inkOf(l,i); t.fillRect(0,0,W,H);
     t.globalCompositeOperation="destination-in"; t.fillStyle=pat; t.fillRect(0,0,W,H);
     if(l.fade!=="none"){
       const g=l.fade==="bottom"?t.createLinearGradient(0,0,0,H):l.fade==="top"?t.createLinearGradient(0,H,0,0):l.fade==="right"?t.createLinearGradient(0,0,W,0):t.createLinearGradient(W,0,0,0);
