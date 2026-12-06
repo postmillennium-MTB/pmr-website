@@ -63,12 +63,30 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
 .dl{font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-text);border-radius:8px;padding:9px 18px}
 .dl[disabled]{opacity:.45;cursor:not-allowed}
 #imgPrev{display:block;max-width:100%;max-height:420px;width:auto;height:auto;margin:12px 0;border:1px solid var(--rule);border-radius:10px;background:#fff}
+input[type=text].wide{width:100%}
+.themes{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:720px){.themes{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.theme{font:inherit;text-align:left;padding:0;border:1px solid var(--rule);border-radius:10px;background:#fff;color:var(--text);overflow:hidden;cursor:pointer}
+.theme:hover{border-color:var(--accent)}
+.tmini{position:relative;display:block;height:150px;overflow:hidden;isolation:isolate}
+.minitext{position:absolute;left:10px;right:10px;bottom:10px;font-size:15px;line-height:1.3;font-weight:500}
+.tname{display:block;padding:6px 8px;font-size:.8rem;line-height:1.35}
+.bare{position:relative;margin:0 auto 28px;max-width:420px;padding:0 18px;color:var(--stage-text,#1A1814);font-size:.95rem}
+details.ov{margin-top:12px;border:1px solid var(--rule);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.45)}
+details.ov summary{cursor:pointer;font-weight:600;font-size:.92rem}
+.cvdrow{margin-bottom:10px;align-items:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>PMR Texture Studio</h1>
   <p class="lede">Pick one or more patterns, set ink and paper colors to match any color scheme, fade them across the page, and copy the CSS, or download the result as a wallpaper, social image or banner. The patterns are alpha masks, so one file serves every color scheme.</p>
+
+  <div class="row" style="align-items:center;margin:-8px 0 18px">
+    <button class="chip" id="shareGo" type="button">Copy a link to this design</button>
+    <button class="chip" id="startOver" type="button">Start over</button>
+    <span class="meta" id="shareStatus" role="status" aria-live="polite">The page address always holds the current design, so a bookmark reopens it.</span>
+  </div>
 
   <section aria-labelledby="h-color">
     <h2 id="h-color">Colors</h2>
@@ -101,10 +119,25 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
 
   <section aria-labelledby="h-prev">
     <h2 id="h-prev">Preview</h2>
+    <div class="row cvdrow" role="group" aria-label="See the preview as">
+      <span class="meta">See it as:</span>
+      <button class="chip cvd" type="button" data-cvd="" aria-pressed="true">Normal vision</button>
+      <button class="chip cvd" type="button" data-cvd="deuteranopia" aria-pressed="false">Deuteranopia</button>
+      <button class="chip cvd" type="button" data-cvd="protanopia" aria-pressed="false">Protanopia</button>
+      <button class="chip cvd" type="button" data-cvd="tritanopia" aria-pressed="false">Tritanopia</button>
+    </div>
     <div class="stage" id="stage">
       <div class="sample"><b>Sample card</b><span>Body text should stay easy to read over the texture. Raise or lower the ink strength until it does.</span></div>
+      <p class="bare">This line sits straight on the texture, with no card behind it.</p>
     </div>
+    <p class="hint" id="readout"></p>
     <p class="hint">A fade runs across the whole element the texture sits on: the full page height for a page background, or just a hero band if you put the texture inside one.</p>
+  </section>
+
+  <section aria-labelledby="h-themes">
+    <h2 id="h-themes">On every site theme</h2>
+    <p class="meta" style="margin-top:0">Your layers on the PMR site's five color schemes, each with its own ink, paper and body-text color. The strengths you set are kept for the light themes; the dark ones get the same boost the site gives its own carpet. Pick one to make it the working colors. The per-theme CSS below is written from these.</p>
+    <div class="themes" id="themes"></div>
   </section>
 
   <section aria-labelledby="h-img">
@@ -117,13 +150,35 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
       <div class="imgcustom" hidden><label for="imgH">Height in pixels</label><input type="number" id="imgH" min="64" max="8192" step="1" value="1080" inputmode="numeric" style="width:110px;font:var(--mono);font-size:.9rem;padding:7px 9px;border:1px solid var(--rule);border-radius:8px;background:#fff"></div>
       <div><label for="imgScale">Pattern scale <span class="val" id="imgScaleV"></span></label><input type="range" id="imgScale" min="0.5" max="4" step="0.25" value="1"></div>
     </div>
+    <details class="ov" id="ovBox">
+      <summary>Add text or a logo (optional)</summary>
+      <div class="grid two" style="margin-top:10px">
+        <div><label for="ovText">Title</label><input type="text" class="wide" id="ovText" maxlength="80" placeholder="Leave empty for none"></div>
+        <div><label for="ovSub">Second line</label><input type="text" class="wide" id="ovSub" maxlength="120" placeholder="Leave empty for none"></div>
+        <div><label for="ovFont">Font</label><select id="ovFont"><option value="sans">Sans serif</option><option value="serif">Serif</option><option value="mono">Monospace</option></select></div>
+        <div><label for="ovSize">Title size <span class="val" id="ovSizeV"></span></label><input type="range" id="ovSize" min="3" max="20" step="0.5" value="8"></div>
+        <div><label for="ovColor">Text color</label><div class="field"><input type="color" id="ovColor" aria-label="Text color"><button class="mini" type="button" id="ovAuto">Best contrast</button></div></div>
+        <div><label for="ovBack">Behind the text</label><select id="ovBack"><option value="halo">A halo in the paper color</option><option value="box">A box in the paper color</option><option value="none">Nothing</option></select></div>
+        <div><label for="ovPos">Place the text and logo</label><select id="ovPos"></select></div>
+        <div><label for="ovLogo">Logo (PNG, JPEG, WebP or SVG)</label><input type="file" id="ovLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" style="max-width:100%"> <button class="mini" type="button" id="ovLogoRm" hidden>Remove logo</button></div>
+        <div><label for="ovLogoSize">Logo height <span class="val" id="ovLogoSizeV"></span></label><input type="range" id="ovLogoSize" min="5" max="60" step="1" value="20"></div>
+      </div>
+      <p class="hint">Sizes are a share of the image's shorter side, so every size in a set gets the same look. The text and logo stay inside the area the platform keeps visible, where one is known. The logo stays on your device and is not part of the design link.</p>
+    </details>
+    <label class="check" style="margin-top:10px"><input type="checkbox" id="imgGuides" checked> Show the area the platform keeps visible (on the preview only, never in the file)</label>
     <p class="hint" id="imgInfo"></p>
     <canvas id="imgPrev" role="img" aria-label="Preview of the image that will be downloaded" width="320" height="180"></canvas>
     <div class="row" style="align-items:center;gap:12px">
       <button class="dl" id="imgGo" type="button">Download image</button>
       <span class="meta" id="imgStatus" role="status" aria-live="polite"></span>
     </div>
-    <p class="hint">Pattern scale 1 draws each pattern at the pixel size you set on its layer, so a 520 px pattern is 520 px in the image. The studio's strengths are tuned to sit behind text; a wallpaper can take much more, so raise the ink strength on each layer until it looks right. A phone or desktop wallpaper is cropped to fit the screen, so the exact size matters less than the shape. Sizes are the published pixel sizes of each device or service as of mid-2026; they change, so check one that matters.</p>
+    <div class="row" style="align-items:center;gap:10px;margin-top:12px">
+      <label for="zipGroup" class="meta" style="margin:0">Or every size in a group, as one .zip:</label>
+      <select id="zipGroup" style="width:auto"></select>
+      <button class="mini" id="zipGo" type="button">Download zip</button>
+      <span class="meta" id="zipStatus" role="status" aria-live="polite"></span>
+    </div>
+    <p class="hint">Pattern scale 1 draws each pattern at the pixel size you set on its layer, so a 520 px pattern is 520 px in the image. The studio's strengths are tuned to sit behind text; a wallpaper can take much more, so raise the ink strength on each layer until it looks right. A phone or desktop wallpaper is cropped to fit the screen, so the exact size matters less than the shape. The iPhone 17 and iPhone Air sizes were checked in December 2026; the others are the published sizes as of mid-2026. They change, so check one that matters.</p>
   </section>
 
   <section aria-labelledby="h-out">
@@ -139,7 +194,7 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
     <div id="out-self" hidden><textarea class="code" id="cssSelf" rows="8" readonly aria-label="Self-contained CSS"></textarea><p class="hint" id="selfSize"></p><button class="copy" data-copy="cssSelf">Copy</button></div>
     <h2 style="margin-top:20px">Put it on the page</h2>
     <pre id="usage"></pre><button class="copy" data-copy="usage">Copy</button>
-    <h2 style="margin-top:20px">Per-theme colors (one block per color scheme)</h2>
+    <h2 style="margin-top:20px">Per-theme colors (the five site themes, and one to copy for any other scheme)</h2>
     <pre id="vars"></pre><button class="copy" data-copy="vars">Copy</button>
     <h2 style="margin-top:20px">Credit line for the page footer (recommended)</h2>
     <pre id="credit"></pre><button class="copy" data-copy="credit">Copy</button>
@@ -150,13 +205,13 @@ select{font:inherit;font-size:.9rem;padding:7px 9px;border:1px solid var(--rule)
     <h2 id="h-credits">Credits</h2>
     <p class="meta" style="margin-top:0">The patent patterns come from US design patents: six carpet patents by Eugene A. Crowe of Boston, two by Edwin Fisher of Boston and one by John Fisher of New York (all 1882-1884, expired more than a century ago), US Design Patent No. 74,141, a 1927 textile fabric design by Harry S. Day of Hawthorne, New Jersey (assigned to Pennsylvania Textile Mills, Inc.), and US Design Patent No. 268,339, the Tioga Comp III tire tread (Syoji Inae and Eiji Fukuchi, assigned to Mitsuboshi Belting Ltd., granted 1983, expired 1997). Drawing scans are US Patent Office drawings via Google Patents.</p>
     <ul id="creditList" class="meta" style="padding-left:20px;margin:8px 0"></ul>
-    <p class="meta">Patterns marked <span class="badge adapted">Adapted</span> are not the patent's own drawing: the drawing was redrawn with an AI image model (Google Gemini) and its edges repaired so it tiles. Only patterns marked <span class="badge real">Patent drawing</span> are the original drawing. Patterns marked <span class="badge proc">Procedural</span> are generated (noise, ruled lines, contour lines, rosettes, a woven weave or a dashed trail), not drawn from any patent, and need no credit. Patterns marked <span class="badge art">Artwork</span> are pictures made for the site (the guide headers, a pattern the owner drew), converted to a mask: not patents and not generated by code, so no patent credit applies. They are the site's own images (both moose tiles were made by the site owner with Google Gemini's Nano Banana image model) and are not licensed by the repo's LICENSE. Where a picture has one accent color, it is offered as a setting on that pattern's layer.</p>
+    <p class="meta">Patterns marked <span class="badge adapted">Adapted</span> are not the patent's own drawing: the drawing was redrawn with an AI image model (Google Gemini) and its edges repaired so it tiles. Only patterns marked <span class="badge real">Patent drawing</span> are the original drawing. Patterns marked <span class="badge proc">Procedural</span> are generated (noise, ruled lines, contour lines, rosettes, a woven weave, a dashed trail, geometric tiles or bike parts), not drawn from any patent, and need no credit. Patterns marked <span class="badge art">Artwork</span> are pictures made for the site (the guide headers, a pattern the owner drew), converted to a mask: not patents and not generated by code, so no patent credit applies. They are the site's own images (both moose tiles were made by the site owner with Google Gemini's Nano Banana image model) and are not licensed by the repo's LICENSE. Where a picture has one accent color, it is offered as a setting on that pattern's layer.</p>
   </section>
 </div>
 <script>
 /* ===== DATA BLOCK ===== */
 /* Masks, embedded as data URIs by tools/build_studio.py from patterns.json. 'kind' is "patent-drawing",
-   "adapted" (AI-redrawn, edges repaired), "procedural" (generated by code: SVG noise, ruled lines, contours, rosettes, a weave, a dashed trail; no patent)
+   "adapted" (AI-redrawn, edges repaired), "procedural" (generated by code: SVG noise, ruled lines, contours, rosettes, a weave, a dashed trail, geometric tiles, bike parts; no patent)
    or "artwork" (a picture made for the site, converted to a mask; no patent, no credit line): never describe
    an adapted pattern as the patent's own drawing. A pattern may carry an 'accent': a second mask of the picture's one
    accent color, offered as a setting on that pattern's layer (see renderLayers). */
@@ -190,25 +245,54 @@ const FADES = [
   {id:"left",  label:"Right to left (full at right, clear at left)"}
 ];                                      /* id = the CSS gradient direction ("to bottom" etc.) */
 const HOSTED_BASE = "https://www.postmillenniumrenaissance.com/textures/";   /* where masks/<id>.webp are served (GitHub Pages) */
-/* Standard image sizes for "Download as an image": [name, width px, height px]. These are the published pixel sizes of each
-   device or service as written down in mid-2026 and not re-checked online; devices and platforms change them, so check one
-   that matters. Phone wallpapers are cropped to fit, so the exact size matters less than the shape. */
+/* Standard image sizes for "Download as an image": [name, width px, height px, optional SAFE_AREAS key]. The iPhone 17 family,
+   iPhone Air and the YouTube banner's safe area were checked online in December 2026; the rest are the published sizes as of
+   mid-2026, not re-checked. Devices and platforms change them, so check one that matters. Phone wallpapers are cropped to
+   fit, so the exact size matters less than the shape. */
 const IMAGE_SIZES = [
   {group:"Phone", items:[
     ["iPhone 15 / 16",1179,2556], ["iPhone 16 Pro / 17 / 17 Pro",1206,2622], ["iPhone 15 Pro Max / 15 and 16 Plus",1290,2796],
-    ["iPhone 16 Pro Max / 17 Pro Max",1320,2868], ["Android, Full HD+",1080,2400], ["Android, QHD+",1440,3200]]},
+    ["iPhone 16 Pro Max / 17 Pro Max",1320,2868], ["iPhone Air",1260,2736], ["Android, Full HD+",1080,2400], ["Android, QHD+",1440,3200]]},
   {group:"Tablet", items:[["iPad Pro 13-inch",2064,2752], ["iPad 10.9-inch",1640,2360]]},
   {group:"Desktop", items:[
     ["Full HD",1920,1080], ["QHD",2560,1440], ["4K UHD",3840,2160], ["Ultrawide",3440,1440], ["5K display",5120,2880],
     ["MacBook Air 13-inch",2560,1664], ["MacBook Pro 14-inch",3024,1964], ["MacBook Pro 16-inch",3456,2234]]},
   {group:"Social and web", items:[
-    ["Instagram post, square",1080,1080], ["Instagram post, portrait 4:5",1080,1350], ["Instagram story or Reel",1080,1920],
-    ["YouTube channel banner",2560,1440], ["YouTube thumbnail",1280,720], ["Facebook cover (2x)",1640,624],
-    ["X (Twitter) header",1500,500], ["LinkedIn banner",1584,396], ["Link preview (Open Graph)",1200,630]]}
+    ["Instagram post, square",1080,1080], ["Instagram post, portrait 4:5",1080,1350], ["Instagram story or Reel",1080,1920,"ig"],
+    ["YouTube channel banner",2560,1440,"yt"], ["YouTube thumbnail",1280,720], ["Facebook cover (2x)",1640,624],
+    ["X (Twitter) header",1500,500,"x"], ["LinkedIn banner",1584,396], ["Link preview (Open Graph)",1200,630]]}
 ];
+/* The area a platform keeps visible, in px of that size: 'area' is [x, y, width, height], 'avoid' is covered by the
+   platform's own furniture. Checked online in December 2026 (design guides, not the platforms' own pages, and they differ):
+   YouTube's centered 1546 x 423 is widely agreed; the Instagram and X figures are approximate. */
+const SAFE_AREAS = {
+  yt: {area:[507,508.5,1546,423], avoid:[], note:"YouTube shows only the middle 1546 × 423 on phones and a wider band on desktop and TV; keep text and logos in the middle."},
+  ig: {area:[0,250,960,1350], avoid:[], note:"Approximate: Stories cover about 250 px at the top and bottom with the profile bar and reply box; Reels cover about 320 px at the bottom and the right edge with buttons."},
+  x:  {area:[0,60,1500,380], avoid:[[0,300,400,200]], note:"Approximate: X can crop about 60 px at the top and bottom, and the profile photo covers roughly the lower-left 400 × 200 (it moves with screen size)."}
+};
 const IMAGE_DEFAULT = "1920,1080";
 const MAX_IMG_PIXELS = 16777216;        /* 4096 x 4096: the largest canvas iPhone Safari will draw */
 const MIN_IMG_SIDE = 64, MAX_IMG_SIDE = 8192;
+const OV_FONTS = {sans:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', serif:'Georgia,"Times New Roman",serif',
+                  mono:'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace'};
+const OV_POSITIONS = [["middle-center","Center"],["top-left","Top left"],["top-center","Top center"],["top-right","Top right"],
+  ["middle-left","Middle left"],["middle-right","Middle right"],["bottom-left","Bottom left"],["bottom-center","Bottom center"],["bottom-right","Bottom right"]];
+/* The PMR site's five themes: the CSS selector each uses and its body-text color (index.html tokens --text); ink, paper and
+   strength come from the matching "PMR site" preset above. */
+const SITE_THEMES = [
+  {name:"Day",    sel:":root",                 text:"#1A1814"},
+  {name:"Spring", sel:'[data-theme="spring"]', text:"#181E18"},
+  {name:"Autumn", sel:'[data-theme="autumn"]', text:"#201810"},
+  {name:"Winter", sel:'[data-theme="winter"]', text:"#C4CCD4"},
+  {name:"2049",   sel:'[data-theme="2049"]',   text:"#E8E2D4"}
+];
+/* Color-vision simulation, linear RGB, severity 1 (Machado, Oliveira and Fernandes 2009). Used for the preview filter and
+   the numbers; the site's rule (CLAUDE.md) is OKLab deltaE x 100 of 15 for normal vision and 8 under each of these. */
+const CVD = {
+  deuteranopia:[[0.367322,0.860646,-0.227968],[0.280085,0.672501,0.047413],[-0.011820,0.042940,0.968881]],
+  protanopia:  [[0.152286,1.052583,-0.204868],[0.114503,0.786281,0.099216],[-0.003882,-0.048116,1.051998]],
+  tritanopia:  [[1.255528,-0.076749,-0.178779],[-0.078411,0.930809,0.147602],[0.004733,0.691367,0.303900]]
+};
 /* ===== END DATA BLOCK ===== */
 
 const $ = id => document.getElementById(id);
@@ -223,6 +307,8 @@ const kindLabel = k => k==="patent-drawing" ? "Patent drawing" : k==="procedural
 const kindClass = k => k==="patent-drawing" ? "real" : k==="procedural" ? "proc" : k==="artwork" ? "art" : "adapted";
 const patentRef = p => [p.patent, p.inventor, p.granted?("granted "+p.granted):null].filter(Boolean).join(", ");
 
+const PATTERN_GROUPS = [["From design patents", p=>p.kind==="patent-drawing"||p.kind==="adapted"], ["Generated", p=>p.kind==="procedural"],
+                        ["Site artwork", p=>p.kind==="artwork"]];
 let uid = 0;
 function newLayer(p){
   const l={pat:p, opacity:p.defaultOpacity*100, size:p.defaultSize||DEFAULT_SIZE, ownInk:false, ink:"#7A3828",
@@ -266,14 +352,15 @@ function buildPresets(){
   PRESETS.forEach(p=>{
     const b=document.createElement("button"); b.className="chip pre"; b.type="button";
     b.innerHTML=`<span class="sw" style="background:${p.paper}"><i style="background:${p.ink}"></i></span>${p.group==="Patent Atlas"?"Atlas · ":""}${p.name}`;
-    b.onclick=()=>{
-      state.paper=p.paper; state.ink=p.ink;
-      state.layers.forEach(l=>{ l.opacity=Math.min(40,Math.round(l.pat.defaultOpacity*100*(p.opacity/PRESET_BASE)*2)/2);
-        if(l.pat.accent) l.accentOpacity=Math.min(100,Math.round(l.pat.accent.defaultOpacity*100*(p.opacity/PRESET_BASE)*2)/2); });
-      sync();
-    };
+    b.onclick=()=>applyPreset(p);
     $("presets").appendChild(b);
   });
+}
+function applyPreset(p){
+  state.paper=p.paper; state.ink=p.ink;
+  state.layers.forEach(l=>{ l.opacity=Math.min(40,Math.round(l.pat.defaultOpacity*100*(p.opacity/PRESET_BASE)*2)/2);
+    if(l.pat.accent) l.accentOpacity=Math.min(100,Math.round(l.pat.accent.defaultOpacity*100*(p.opacity/PRESET_BASE)*2)/2); });
+  sync();
 }
 function hslHex(h,s,l){                                    /* h 0-360, s/l 0-1 */
   const k=n=>(n+h/30)%12, a=s*Math.min(l,1-l), f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
@@ -297,7 +384,7 @@ function buildLayer(layer){
   el.innerHTML=`
     <div class="layer-head"><b class="lname"></b><button class="mini rm" type="button">Remove layer</button></div>
     <div class="grid two">
-      <div><label for="pat${n}">Pattern</label><select id="pat${n}">${PATTERNS.map(p=>`<option value="${p.id}">${p.title}</option>`).join("")}</select></div>
+      <div><label for="pat${n}">Pattern</label><select id="pat${n}">${PATTERN_GROUPS.map(([g,f])=>`<optgroup label="${g}">${PATTERNS.filter(f).map(p=>`<option value="${p.id}">${p.title}</option>`).join("")}</optgroup>`).join("")}</select></div>
       <div><label for="fade${n}">Fade</label><select id="fade${n}">${FADES.map(f=>`<option value="${f.id}">${f.label}</option>`).join("")}</select></div>
       <div><label for="op${n}">Ink strength <span class="val opv"></span></label><input type="range" id="op${n}" min="1" max="40" step="0.5"></div>
       <div><label for="sz${n}">Pattern size <span class="val szv"></span></label><input type="range" id="sz${n}" min="64" max="900" step="4"></div>
@@ -466,7 +553,8 @@ function sync(){
     const html=credited.map(p=>{ const label=p.patent.replace("US Design Patent ","US Design Patent No. "); return `<p class="texture-credit">${p.url?p.credit.replace(label,`<a href="${p.url}">${label}</a>`):p.credit}</p>`; }).join("\n");
     $("credit").textContent=`${credited.map(p=>p.credit).join("\n")}\n\n<!-- as HTML -->\n${html}`;
   } else $("credit").textContent=uniq.some(p=>p.kind==="artwork")?"No patent credit needed: these patterns are generated or are the site's own artwork, not taken from a patent.":"No credit line needed: these patterns are generated, not taken from a patent.";
-  $("vars").textContent=`/* one block per color scheme; the layer rules above read these */\n[data-theme="YOUR-THEME"]{ ${varList}; }`;
+  const themesCss=siteThemes().map(x=>`${x.t.sel}{ ${x.vars}; }`).join("\n");
+  $("vars").textContent=`/* The PMR site's five themes: Day is :root, the others switch with data-theme on <html>.\n   Strengths are scaled per theme the way the site scales its own carpet. */\n${themesCss}\n\n/* any other color scheme: the same variables */\n[data-theme="YOUR-THEME"]{ ${varList}; }`;
   /* one block to paste into Claude Code: instructions + CSS + markup + variables + credit */
   const short=state.tab==="url", css=short?cssShort:cssFull;
   const creditText=credited.length?credited.map(p=>p.credit).join("\n"):uniq.some(p=>p.kind==="artwork")?"(none needed: these patterns are generated or are the site's own artwork)":"(none needed: these patterns are generated)";
@@ -475,7 +563,7 @@ function sync(){
     "1. Put this CSS in the page's <style> (or the site's main stylesheet):","",css,"",
     `2. Add ${R.length>1?"these elements":"this element"} as the first ${R.length>1?"children":"child"} of <body> and give <body> position:relative:`,divs,
     "   Set the page background color on <body> or <html> (not only on an inner wrapper), or the texture is hidden behind it. Use position:absolute, not fixed, if the page is embedded in an iframe.","",
-    `3. If the page has several color schemes, set these variables per scheme, for example [data-theme="..."]{ ${varList}; }`,"",
+    "3. On a PMR site page (themes day, spring, autumn, winter, 2049), add these per-theme variables. For another site's color schemes, set the same variables per scheme:",themesCss,"",
     "4. Add this credit to the page footer (keep the link if there is one):",creditText,"",
     short?`Notes: the mask images load from ${HOSTED_BASE}masks/ and need the page to be served from the web (not opened as a local file). Keep ink strength low behind body text.`
          :"Notes: the mask images are embedded, so this works offline and from a double-clicked file. Keep ink strength low behind body text."
@@ -484,6 +572,7 @@ function sync(){
   $("tab-self").setAttribute("aria-pressed",state.tab==="self"); $("tab-url").setAttribute("aria-pressed",state.tab==="url");
   $("out-self").hidden=state.tab!=="self"; $("out-url").hidden=state.tab!=="url";
   scheduleImg();                                           /* the image preview follows every change */
+  syncOv(); scheduleThemes(); readout(); scheduleHash();
 }
 
 /* ---------- download as an image ----------
@@ -497,10 +586,11 @@ function loadMask(data){
   if(!maskCache.has(data)) maskCache.set(data, new Promise((ok,bad)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=()=>bad(new Error("A pattern image could not be read.")); im.src=data; }));
   return maskCache.get(data);
 }
+const SIZE_INFO = new Map();                             /* "w,h" -> {name, safe}: filled from IMAGE_SIZES */
 function buildImgSizes(){
   const sel=$("imgSize");
   IMAGE_SIZES.forEach(g=>{ const og=document.createElement("optgroup"); og.label=g.group;
-    g.items.forEach(([name,w,h])=>{ const o=document.createElement("option"); o.value=w+","+h; o.textContent=`${name} (${w} × ${h})`; og.appendChild(o); });
+    g.items.forEach(([name,w,h,safe])=>{ SIZE_INFO.set(w+","+h,{name,safe}); const o=document.createElement("option"); o.value=w+","+h; o.textContent=`${name} (${w} × ${h})`; og.appendChild(o); });
     sel.appendChild(og); });
   const c=document.createElement("option"); c.value="custom"; c.textContent="Custom size…"; sel.appendChild(c);
   sel.value=IMAGE_DEFAULT;
@@ -513,9 +603,10 @@ function imgSpec(){
   if(!(W>=MIN_IMG_SIDE&&H>=MIN_IMG_SIDE)) problem=`Each side must be at least ${MIN_IMG_SIDE} px.`;
   else if(W>MAX_IMG_SIDE||H>MAX_IMG_SIDE) problem=`Each side can be at most ${MAX_IMG_SIDE} px.`;
   else if(W*H>MAX_IMG_PIXELS) problem=`${W} × ${H} is ${(W*H/1e6).toFixed(1)} megapixels. The limit is ${(MAX_IMG_PIXELS/1e6).toFixed(1)} (4096 × 4096), the most every browser, iPhones included, can draw.`;
-  return {W,H,k,jpeg,problem,custom};
+  const it=SIZE_INFO.get(v), ref={w:W,h:H,safe:it&&it.safe?SAFE_AREAS[it.safe]:null};
+  return {W,H,k,jpeg,problem,custom,ref};
 }
-async function renderImage(cv, W, H, k){                   /* k = pattern scale: each tile is layer size x k px wide */
+async function renderImage(cv, W, H, k, ref){             /* ref = {w, h, safe}: the size the picture is for */                   /* k = pattern scale: each tile is layer size x k px wide */
   const ctx=cv.getContext("2d",{alpha:false}); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;   /* opaque: the paper fills it, so the PNG needs no alpha channel */
   ctx.fillStyle=state.paper; ctx.fillRect(0,0,W,H);
   const T=document.createElement("canvas"); T.width=W; T.height=H; const t=T.getContext("2d"), notes=[];
@@ -539,6 +630,10 @@ async function renderImage(cv, W, H, k){                   /* k = pattern scale:
     if(!vector && tw>nat*1.25) notes.push(`${l.pat.title}: its picture is ${nat} px wide and it is drawn ${Math.round(tw)} px wide, so it will look a little soft. Lower the pattern scale for a sharper image.`);
     if(l.pat.id==="graph-paper" && !Number.isInteger(k)) notes.push("Graph paper's 1 px lines stay sharp only at a whole-number pattern scale (1 or 2).");
   }
+  const box=drawOverlay(ctx,W,H,ovSpec(),ref||{w:W,h:H,safe:null});
+  if(box && ref && ref.safe) ref.safe.avoid.forEach(a=>{ const fx=W/ref.w, fy=H/ref.h;
+    if(box.x<(a[0]+a[2])*fx && box.x+box.w>a[0]*fx && box.y<(a[1]+a[3])*fy && box.y+box.h>a[1]*fy)
+      notes.push("The text or logo reaches into the corner the platform covers (marked on the preview): move it."); });
   return notes;
 }
 function imgName(s){
@@ -548,18 +643,20 @@ function imgName(s){
 function setImgStatus(msg){ $("imgStatus").textContent=msg; }
 async function refreshImg(){
   const s=imgSpec(), my=++imgState.token, prev=$("imgPrev");
-  $("imgScaleV").textContent=s.k+"×";
+  $("imgScaleV").textContent=s.k+"×"; scheduleHash();
   document.querySelectorAll(".imgcustom").forEach(e=>e.hidden=!s.custom);
   if(s.problem){ $("imgInfo").textContent=s.problem; prev.hidden=true; $("imgGo").disabled=true; return; }
   prev.hidden=false; $("imgGo").disabled=false;
   const f=Math.min(1, 640/Math.max(s.W,s.H)), pw=Math.max(1,Math.round(s.W*f)), ph=Math.max(1,Math.round(s.H*f));
   const off=document.createElement("canvas"); off.width=pw; off.height=ph;
   try{
-    const notes=await renderImage(off,pw,ph,s.k*f);
+    const notes=await renderImage(off,pw,ph,s.k*f,s.ref);
     if(my!==imgState.token) return;                        /* a newer change replaced this one */
     prev.width=pw; prev.height=ph; prev.getContext("2d").drawImage(off,0,0);
+    if(s.ref.safe && $("imgGuides").checked) drawGuides(prev.getContext("2d"),pw,ph,s.ref);
     const first=state.layers[0], tile=Math.round(first.size*s.k);
-    $("imgInfo").textContent=`${s.W} × ${s.H} px, ${(s.W*s.H/1e6).toFixed(1)} megapixels. Layer 1 is drawn ${tile} px wide. `+notes.join(" ");
+    $("imgInfo").textContent=`${s.W} × ${s.H} px, ${(s.W*s.H/1e6).toFixed(1)} megapixels. Layer 1 is drawn ${tile} px wide. `+notes.join(" ")
+      +(s.ref.safe?" "+s.ref.safe.note:"")+ovContrastNote();
   }catch(e){ if(my===imgState.token) $("imgInfo").textContent="The preview could not be drawn: "+e.message; }
 }
 function scheduleImg(){ clearTimeout(imgState.timer); imgState.timer=setTimeout(refreshImg,140); }
@@ -569,7 +666,7 @@ async function downloadImage(){
   imgState.busy=true; $("imgGo").disabled=true; setImgStatus("Drawing the image…");
   try{
     const cv=document.createElement("canvas"); cv.width=s.W; cv.height=s.H;
-    await renderImage(cv,s.W,s.H,s.k);
+    await renderImage(cv,s.W,s.H,s.k,s.ref);
     const blob=await new Promise(res=>cv.toBlob(res, s.jpeg?"image/jpeg":"image/png", .92));
     if(!blob) throw new Error("This browser could not encode an image this large. Try a smaller size.");
     const url=URL.createObjectURL(blob), a=document.createElement("a"), name=imgName(s);
@@ -577,6 +674,261 @@ async function downloadImage(){
     setImgStatus(`Downloaded ${name} (${blob.size>1048576?(blob.size/1048576).toFixed(1)+" MB":Math.round(blob.size/1024)+" KB"}).`);
   }catch(e){ setImgStatus("Could not make the image: "+e.message); }
   finally{ imgState.busy=false; $("imgGo").disabled=!!imgSpec().problem; }
+}
+
+/* ---------- color science: OKLab distance, color-vision simulation, the densest spot of the texture ---------- */
+const toLin = v => { v/=255; return v<=.04045 ? v/12.92 : Math.pow((v+.055)/1.055,2.4); };
+function oklab(h, cvd){
+  let [r,g,b]=rgb(h).map(toLin);
+  if(cvd){ const M=CVD[cvd]; [r,g,b]=M.map(w=>Math.min(1,Math.max(0,w[0]*r+w[1]*g+w[2]*b))); }
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b), m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),
+        s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.7936177850*m-.0040720468*s, 1.9779984951*l-2.4285922050*m+.4505937099*s, .0259040371*l+.7827717662*m-.8086757660*s];
+}
+const deltaE = (a,b,cvd) => { const p=oklab(a,cvd), q=oklab(b,cvd); return 100*Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]); };
+/* Where every layer's mask is solid ink: the paper with each ink laid over at its strength, in order (as the browser does).
+   Text has to read against this spot, the texture's darkest (or, with a light ink, lightest). */
+function densest(paper, inks){ let t=rgb(paper); inks.forEach(([ink,a])=>{ const c=rgb(ink); t=t.map((v,k)=>v+(c[k]-v)*a); }); return toHex(t); }
+const autoText = paper => contrast("#1A1814",paper)>=contrast("#F4F1EC",paper) ? "#1A1814" : "#F4F1EC";
+
+/* Text and ink readout under the preview: the working colors, the strengths as set ("Show at full strength" ignored). */
+function readout(){
+  const R=renderLayers(), text=lum(state.paper)<.2?"#E8E2D4":"#1A1814";
+  const c=contrast(text, densest(state.paper, R.map((l,i)=>[inkOf(l,i), l.opacity/100])));
+  let msg=`Body text (${text}) straight on this texture: ${c.toFixed(1)}:1 where the ink is densest. Body text needs 4.5:1: `
+         +(c>=4.5?"passes.":"too low, so lower the strength or pick colors further apart.");
+  const inks=[]; R.forEach((l,i)=>{ const ink=inkOf(l,i); if(!inks.some(x=>x.ink===ink)) inks.push({ink, i, a:l.opacity/100}); });
+  if(inks.length>1){
+    const parts=[];
+    for(let a=0;a<inks.length;a++) for(let b=a+1;b<inks.length;b++){
+      const A=densest(state.paper,[[inks[a].ink,inks[a].a]]), B=densest(state.paper,[[inks[b].ink,inks[b].a]]);
+      const n=deltaE(A,B), v=["deuteranopia","protanopia","tritanopia"].map(k=>deltaE(A,B,k)), ok=n>=15&&v.every(x=>x>=8);
+      parts.push(`layer ${inks[a].i+1} vs layer ${inks[b].i+1}, ΔE ${Math.round(n)} (${v.map(Math.round).join(" / ")} under deuteranopia / protanopia / tritanopia), ${ok?"meets":"below"} the site's 15 and 8`);
+    }
+    msg+=` Telling the inks apart, each at its strength on the paper: ${parts.join("; ")}.`;
+  }
+  $("readout").textContent=msg;
+}
+
+/* ---------- the five site themes ---------- */
+const presetByName = n => PRESETS.find(p=>p.group==="PMR site"&&p.name===n);
+/* The strengths as set belong to the working colors. If those are a preset, its boost is taken out first, so picking the
+   Winter preset and then looking at Winter here does not boost it twice. */
+const themeBase = () => { const p=PRESETS.find(x=>x.paper===state.paper&&x.ink===state.ink); return p ? p.opacity/PRESET_BASE : 1; };
+function siteThemes(){
+  const R=renderLayers(), f0=themeBase();
+  return SITE_THEMES.map(t=>{
+    const p=presetByName(t.name), f=p.opacity/PRESET_BASE;
+    const layers=R.map((l,i)=>({ink:ownInkAt(l,i)?l.ink:p.ink, op:Math.max(1,Math.min(l.parent?100:40,Math.round(l.opacity/f0*f*2)/2))}));
+    const vars=[`--tex-ink:${p.ink}`].concat(R.flatMap((l,i)=>{ const pre=varPrefix(i), v=[];
+      if(ownInkAt(l,i)) v.push(`--${pre}-ink:${l.ink}`); v.push(`--${pre}-opacity:${fmtOp(layers[i].op)}`); return v; })).join("; ");
+    return {t, p, layers, vars};
+  });
+}
+function buildThemes(){
+  SITE_THEMES.forEach(t=>{
+    const b=document.createElement("button"); b.type="button"; b.className="theme";
+    b.innerHTML=`<span class="tmini"><span class="minitext">Body text reads like this on the ${t.name} theme.</span></span><span class="tname"></span>`;
+    b.onclick=()=>{                                        /* make this theme the working colors, at the strengths shown */
+      const x=siteThemes().find(y=>y.t===t), R=renderLayers();
+      state.paper=x.p.paper; state.ink=x.p.ink;
+      R.forEach((l,i)=>{ if(l.parent) l.parent.accentOpacity=x.layers[i].op; else l.opacity=x.layers[i].op; });
+      sync();
+    };
+    $("themes").appendChild(b); t.btn=b;
+  });
+}
+const themeState = {timer:0};
+function scheduleThemes(){ clearTimeout(themeState.timer); themeState.timer=setTimeout(refreshThemes,120); }
+function refreshThemes(){
+  const R=renderLayers();
+  siteThemes().forEach(x=>{
+    const mini=x.t.btn.querySelector(".tmini"), txt=mini.querySelector(".minitext");
+    mini.style.background=x.p.paper; txt.style.color=x.t.text;
+    mini.querySelectorAll(".tex").forEach(e=>e.remove());
+    R.forEach((l,i)=>{
+      const t=document.createElement("span"); t.className="tex"; t.setAttribute("aria-hidden","true");
+      declarations(l,i,l.pat.data).forEach(([k,v])=>{
+        if(k==="position"||k==="inset"||k==="z-index"||k==="pointer-events") return;
+        t.style.setProperty(k, k==="background-color" ? x.layers[i].ink : k==="opacity" ? x.layers[i].op/100 : v);
+      });
+      mini.insertBefore(t,txt);
+    });
+    const c=contrast(x.t.text, densest(x.p.paper, x.layers.map(y=>[y.ink,y.op/100])));
+    x.t.btn.querySelector(".tname").textContent=`${x.t.name}: text ${c.toFixed(1)}:1, ${c>=4.5?"passes":"below 4.5:1"}`;
+    x.t.btn.setAttribute("aria-label",`Use the ${x.t.name} theme colors. Body text contrast ${c.toFixed(1)} to 1.`);
+  });
+}
+
+/* ---------- see it as (color-vision simulation on the previews) ---------- */
+function buildCvd(){
+  const m=M=>M.map(r=>r.join(" ")+" 0 0").join(" ")+" 0 0 0 1 0";
+  const d=document.createElement("div"); d.setAttribute("aria-hidden","true");
+  d.innerHTML=`<svg width="0" height="0" style="position:absolute" focusable="false"><defs>${Object.entries(CVD).map(([k,M])=>
+    `<filter id="cvd-${k}" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="${m(M)}"/></filter>`).join("")}</defs></svg>`;
+  document.body.appendChild(d);
+  document.querySelectorAll(".cvd").forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(".cvd").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    ["stage","themes","imgPrev"].forEach(id=>$(id).style.filter=b.dataset.cvd?`url(#cvd-${b.dataset.cvd})`:"");
+  });
+}
+
+/* ---------- text and logo on the image ---------- */
+const ovState = {logo:null, colorSet:false};
+function ovSpec(){
+  return {text:$("ovText").value.trim(), sub:$("ovSub").value.trim(), font:$("ovFont").value, size:+$("ovSize").value,
+          color:$("ovColor").value.toUpperCase(), back:$("ovBack").value, pos:$("ovPos").value, logo:ovState.logo, logoSize:+$("ovLogoSize").value};
+}
+function ovContrastNote(){
+  const o=ovSpec(); if(!o.text&&!o.sub) return "";
+  const R=renderLayers(), bg=o.back==="none" ? densest(state.paper,R.map((l,i)=>[inkOf(l,i),l.opacity/100])) : state.paper, c=contrast(o.color,bg);
+  return ` Text contrast ${c.toFixed(1)}:1 against ${o.back==="none"?"the densest ink":"its paper-colored "+o.back}: ${c>=4.5?"passes even for small text":c>=3?"passes for large text (3:1)":"too low, so pick another text color"}.`;
+}
+/* Draws the logo, then the title, then the second line, as one block placed in the visible area (or the whole picture).
+   Sizes are a share of the shorter side; a line too wide for the area is shrunk to fit. Returns the block's box. */
+function drawOverlay(ctx, W, H, o, ref){
+  if(!o.text && !o.sub && !o.logo) return null;
+  const S=Math.min(W,H), fx=W/ref.w, fy=H/ref.h, a=ref.safe ? [ref.safe.area[0]*fx, ref.safe.area[1]*fy, ref.safe.area[2]*fx, ref.safe.area[3]*fy] : [0,0,W,H];
+  const m=Math.min(S*.05, a[2]*.06, a[3]*.06), bx=a[0]+m, by=a[1]+m, bw=Math.max(1,a[2]-2*m), bh=Math.max(1,a[3]-2*m), font=OV_FONTS[o.font]||OV_FONTS.sans;
+  let fs=S*o.size/100, ss=fs*.55, tw=0, sw=0, lw=0, lh=0;
+  if(o.text){ ctx.font=`700 ${fs}px ${font}`; tw=ctx.measureText(o.text).width; if(tw>bw){ fs*=bw/tw; tw=bw; } }
+  if(o.sub){ ctx.font=`400 ${ss}px ${font}`; sw=ctx.measureText(o.sub).width; if(sw>bw){ ss*=bw/sw; sw=bw; } }
+  if(o.logo){ const nw=o.logo.naturalWidth||1, nh=o.logo.naturalHeight||1; lh=S*o.logoSize/100; lw=lh*nw/nh; if(lw>bw){ lh*=bw/lw; lw=bw; } }
+  let gap=S*o.size/100*.3;
+  const rowsOf=()=>[o.logo&&["logo",lh,lw], o.text&&["text",fs*1.15,tw], o.sub&&["sub",ss*1.25,sw]].filter(Boolean);
+  let rows=rowsOf(), gh=rows.reduce((t,r,i)=>t+r[1]+(i?gap:0),0);
+  if(gh>bh){ const k=bh/gh; fs*=k; ss*=k; tw*=k; sw*=k; lh*=k; lw*=k; gap*=k; rows=rowsOf(); gh=bh; }   /* the whole block shrinks to fit */
+  const gw=Math.max(...rows.map(r=>r[2]));
+  const [v,h]=o.pos.split("-");
+  const gx=h==="left"?bx:h==="right"?bx+bw-gw:bx+(bw-gw)/2, gy=v==="top"?by:v==="bottom"?by+bh-gh:by+(bh-gh)/2;
+  if(o.back==="box"){ const pad=(fs||ss||lh)*.35; ctx.globalAlpha=.92; ctx.fillStyle=state.paper;
+    ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(gx-pad,gy-pad,gw+2*pad,gh+2*pad,pad*.6); else ctx.rect(gx-pad,gy-pad,gw+2*pad,gh+2*pad); ctx.fill(); ctx.globalAlpha=1; }
+  let y=gy;
+  rows.forEach(([kind,rh,rw],i)=>{
+    if(i) y+=gap;
+    const x=h==="left"?gx:h==="right"?gx+gw-rw:gx+(gw-rw)/2;
+    if(kind==="logo") ctx.drawImage(o.logo,x,y,rw,rh);
+    else {
+      const size=kind==="text"?fs:ss, str=kind==="text"?o.text:o.sub;
+      ctx.font=`${kind==="text"?700:400} ${size}px ${font}`; ctx.textBaseline="top"; ctx.textAlign="left";
+      if(o.back==="halo"){ ctx.lineJoin="round"; ctx.lineWidth=size*.18; ctx.strokeStyle=state.paper; ctx.strokeText(str,x,y+size*.05); }
+      ctx.fillStyle=o.color; ctx.fillText(str,x,y+size*.05);
+    }
+    y+=rh;
+  });
+  return {x:gx,y:gy,w:gw,h:gh};
+}
+/* Preview only: shade what the platform hides, outline what it keeps, and mark what its own furniture covers. */
+function drawGuides(ctx, W, H, ref){
+  const fx=W/ref.w, fy=H/ref.h, [x,y,w,h]=ref.safe.area.map((v,i)=>v*(i%2?fy:fx));
+  ctx.save(); ctx.fillStyle="rgba(0,0,0,.32)";
+  ctx.fillRect(0,0,W,y); ctx.fillRect(0,y+h,W,H-y-h); ctx.fillRect(0,y,x,h); ctx.fillRect(x+w,y,W-x-w,h);
+  ref.safe.avoid.forEach(a=>{ ctx.fillRect(a[0]*fx,a[1]*fy,a[2]*fx,a[3]*fy);
+    ctx.fillStyle="#fff"; ctx.font=`600 ${Math.max(10,Math.round(H*.05))}px system-ui,sans-serif`; ctx.textBaseline="middle"; ctx.textAlign="center";
+    ctx.fillText("profile photo",(a[0]+a[2]/2)*fx,(a[1]+a[3]/2)*fy); ctx.fillStyle="rgba(0,0,0,.32)"; });
+  ctx.lineWidth=1.5; ctx.setLineDash([6,4]); ctx.strokeStyle="#fff"; ctx.strokeRect(x+.75,y+.75,w-1.5,h-1.5);
+  ctx.lineDashOffset=5; ctx.strokeStyle="#000"; ctx.strokeRect(x+.75,y+.75,w-1.5,h-1.5); ctx.restore();
+}
+
+/* ---------- every size in a group, as one zip (stored, not compressed: PNG and JPEG are compressed already) ---------- */
+let CRC_TABLE=null;
+function crc32(buf){
+  if(!CRC_TABLE){ CRC_TABLE=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; CRC_TABLE[n]=c>>>0; } }
+  let c=0xFFFFFFFF; for(let i=0;i<buf.length;i++) c=CRC_TABLE[(c^buf[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0;
+}
+function makeZip(files){
+  const enc=new TextEncoder(), d=new Date(), parts=[], central=[];
+  const time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  let off=0;
+  for(const f of files){
+    const name=enc.encode(f.name), crc=crc32(f.data), n=f.data.length, L=new DataView(new ArrayBuffer(30)), C=new DataView(new ArrayBuffer(46));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,time,2],[12,date,2],[14,crc,4],[18,n,4],[22,n,4],[26,name.length,2],[28,0,2]]
+      .forEach(([o,v,w])=>w===4?L.setUint32(o,v,true):L.setUint16(o,v,true));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,time,2],[14,date,2],[16,crc,4],[20,n,4],[24,n,4],[28,name.length,2],
+     [30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,w])=>w===4?C.setUint32(o,v,true):C.setUint16(o,v,true));
+    parts.push(L.buffer,name,f.data); central.push(C.buffer,name); off+=30+name.length+n;
+  }
+  const size=central.reduce((t,b)=>t+b.byteLength,0), E=new DataView(new ArrayBuffer(22));
+  E.setUint32(0,0x06054b50,true); E.setUint16(8,files.length,true); E.setUint16(10,files.length,true); E.setUint32(12,size,true); E.setUint32(16,off,true);
+  return new Blob([...parts,...central,E.buffer],{type:"application/zip"});
+}
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+async function downloadZip(){
+  if(imgState.busy) return;
+  const g=IMAGE_SIZES.find(x=>x.group===$("zipGroup").value), s=imgSpec(), ext=s.jpeg?"jpg":"png", files=[];
+  const ids=[...new Set(state.layers.map(l=>l.pat.id))].join("+");
+  imgState.busy=true; $("zipGo").disabled=true; $("imgGo").disabled=true;
+  try{
+    for(const [i,[name,w,h,safe]] of g.items.entries()){
+      $("zipStatus").textContent=`Drawing ${i+1} of ${g.items.length}: ${name}…`;
+      const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+      await renderImage(cv,w,h,s.k,{w,h,safe:safe?SAFE_AREAS[safe]:null});
+      const blob=await new Promise(res=>cv.toBlob(res, s.jpeg?"image/jpeg":"image/png", .92));
+      if(!blob) throw new Error(`this browser could not encode ${name}.`);
+      files.push({name:`${slug(name)}-${w}x${h}.${ext}`, data:new Uint8Array(await blob.arrayBuffer())});
+      cv.width=cv.height=0;                                 /* let the browser free the canvas memory */
+    }
+    const zip=makeZip(files), url=URL.createObjectURL(zip), a=document.createElement("a"), fname=`pmr-texture-${ids}-${slug(g.group)}.zip`;
+    a.href=url; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),20000);
+    $("zipStatus").textContent=`Downloaded ${fname}: ${files.length} images, ${(zip.size/1048576).toFixed(1)} MB.`;
+  }catch(e){ $("zipStatus").textContent="Could not make the zip: "+e.message; }
+  finally{ imgState.busy=false; $("zipGo").disabled=false; $("imgGo").disabled=!!imgSpec().problem; }
+}
+
+/* ---------- a link to this design ----------
+   The design (colors, layers, the image size and scale, the text on the image; not a logo) lives in the page address
+   after #, so a bookmark or a shared link reopens it. The part after # is never sent to a server. */
+function designParams(){
+  const q=new URLSearchParams(), s=imgSpec(), o=ovSpec();
+  q.set("ink",state.ink.slice(1)); q.set("paper",state.paper.slice(1));
+  state.layers.forEach((l,i)=>q.append("l",[l.pat.id,l.opacity,l.size,l.fade,l.hold,l.floor,ownInkAt(l,i)?l.ink.slice(1):"",
+    hasAccent(l)?l.accentInk.slice(1):"",hasAccent(l)?l.accentOpacity:""].join("_")));
+  q.set("img",[`${s.W}x${s.H}`,s.k,s.jpeg?"jpg":"png"].join("_"));
+  if(o.text) q.set("tt",o.text); if(o.sub) q.set("ts",o.sub);
+  if(o.text||o.sub) q.set("to",[o.font,o.size,ovState.colorSet?o.color.slice(1):"",o.back,o.pos].join("_"));
+  return q.toString();
+}
+const hashState = {timer:0};
+function scheduleHash(){ if(!state.ready) return; clearTimeout(hashState.timer); hashState.timer=setTimeout(()=>{   /* browsers limit how often */
+  try{ history.replaceState(null,"","#"+designParams()); }catch(e){} },400); }
+function readDesign(hashText){
+  const q=new URLSearchParams(hashText.replace(/^#/,"")), skipped=[];
+  if(!q.getAll("l").length) return null;
+  const num=(v,lo,hi,def)=>{ const n=parseFloat(v); return isFinite(n)?Math.min(hi,Math.max(lo,n)):def; };
+  const d={ink:hex("#"+(q.get("ink")||""))||state.ink, paper:hex("#"+(q.get("paper")||""))||state.paper, layers:[], skipped};
+  let count=0;
+  for(const raw of q.getAll("l")){
+    const f=raw.split("_"), p=byId(f[0]);
+    if(!p){ skipped.push(`a pattern this studio does not have ("${f[0].slice(0,40)}")`); continue; }
+    const l=newLayer(p), own=hex("#"+(f[6]||"")), acc=hex("#"+(f[7]||""));
+    l.opacity=num(f[1],1,40,l.opacity); l.size=Math.round(num(f[2],64,900,l.size)); l.fade=FADES.some(x=>x.id===f[3])?f[3]:"none";
+    l.hold=num(f[4],0,90,0); l.floor=num(f[5],0,100,0); l.ink=d.ink;
+    if(own && d.layers.length){ l.ownInk=true; l.ink=own; l.inkSet=true; }
+    if(acc && p.accent){ l.accent=true; l.accentInk=acc; l.accentOpacity=num(f[8],1,100,l.accentOpacity); }
+    const need=1+(l.accent?1:0);
+    if(count+need>MAX_LAYERS){ skipped.push(`a layer beyond the ${MAX_LAYERS}-layer limit`); continue; }
+    count+=need; d.layers.push(l);
+  }
+  if(!d.layers.length) return null;
+  const img=(q.get("img")||"").split("_"), wh=(img[0]||"").split("x").map(Number);
+  d.img={W:wh[0], H:wh[1], k:num(img[1],0.5,4,1), jpeg:img[2]==="jpg"};
+  const to=(q.get("to")||"").split("_");
+  d.ov={text:(q.get("tt")||"").slice(0,80), sub:(q.get("ts")||"").slice(0,120), font:OV_FONTS[to[0]]?to[0]:"sans", size:num(to[1],3,20,8),
+        color:hex("#"+(to[2]||"")), back:["halo","box","none"].includes(to[3])?to[3]:"halo", pos:OV_POSITIONS.some(x=>x[0]===to[4])?to[4]:"middle-center"};
+  return d;
+}
+function applyDesign(d){
+  state.layers.forEach(l=>{ l.ui.el.remove(); l.el.remove(); if(l.accEl){ l.accEl.remove(); l.accEl=null; } });
+  state.ink=d.ink; state.paper=d.paper; state.layers=d.layers; d.layers.forEach(buildLayer);
+  const v=`${d.img.W},${d.img.H}`;
+  if(SIZE_INFO.has(v)) $("imgSize").value=v;
+  else if(d.img.W>0&&d.img.H>0){ $("imgSize").value="custom"; $("imgW").value=d.img.W; $("imgH").value=d.img.H; }
+  $("imgScale").value=d.img.k; $("imgFmt").value=d.img.jpeg?"jpeg":"png";
+  $("ovText").value=d.ov.text; $("ovSub").value=d.ov.sub; $("ovFont").value=d.ov.font; $("ovSize").value=d.ov.size;
+  $("ovBack").value=d.ov.back; $("ovPos").value=d.ov.pos; ovState.colorSet=!!d.ov.color; if(d.ov.color) $("ovColor").value=d.ov.color;
+  if(d.ov.text||d.ov.sub) $("ovBox").open=true;
+  sync();
+  $("shareStatus").textContent=d.skipped.length?`Opened the design from the link, without ${d.skipped.join(" and ")}.`:"Opened the design from the link.";
 }
 
 function bind(){
@@ -587,6 +939,25 @@ function bind(){
   $("addLayer").onclick=addLayer;
   $("imgSize").onchange=scheduleImg; $("imgFmt").onchange=scheduleImg; $("imgScale").oninput=scheduleImg;
   $("imgW").oninput=scheduleImg; $("imgH").oninput=scheduleImg; $("imgGo").onclick=downloadImage;
+  $("imgGuides").onchange=scheduleImg; $("zipGo").onclick=downloadZip;
+  ["ovText","ovSub","ovSize","ovLogoSize"].forEach(id=>$(id).oninput=()=>{ syncOv(); scheduleImg(); scheduleHash(); });
+  ["ovFont","ovBack","ovPos"].forEach(id=>$(id).onchange=()=>{ scheduleImg(); scheduleHash(); });
+  $("ovColor").oninput=()=>{ ovState.colorSet=true; scheduleImg(); scheduleHash(); };
+  $("ovAuto").onclick=()=>{ ovState.colorSet=false; syncOv(); scheduleImg(); scheduleHash(); };
+  $("ovLogo").onchange=e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const url=URL.createObjectURL(f), im=new Image();
+    im.onload=()=>{ ovState.logo=im; $("ovLogoRm").hidden=false; scheduleImg(); };
+    im.onerror=()=>{ URL.revokeObjectURL(url); setImgStatus("That file could not be read as a picture."); };
+    im.src=url; };
+  $("ovLogoRm").onclick=()=>{ ovState.logo=null; $("ovLogo").value=""; $("ovLogoRm").hidden=true; scheduleImg(); };
+  $("shareGo").onclick=async()=>{
+    clearTimeout(hashState.timer); try{ history.replaceState(null,"","#"+designParams()); }catch(e){}
+    const link=(/^https?:$/.test(location.protocol)?location.href.split("#")[0]:HOSTED_BASE+"studio/")+"#"+designParams();
+    try{ await navigator.clipboard.writeText(link); $("shareStatus").textContent="Link copied. It reopens this design (a logo is not included)."; }
+    catch(e){ $("shareStatus").textContent="Copy this link: "+link; }
+  };
+  $("startOver").onclick=()=>{ try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){} location.reload(); };
+  window.addEventListener("hashchange",()=>{ const d=readDesign(location.hash); if(d) applyDesign(d); });
   $("tab-self").onclick=()=>{ state.tab="self"; sync(); }; $("tab-url").onclick=()=>{ state.tab="url"; sync(); };
   document.querySelectorAll(".copy").forEach(b=>b.onclick=async()=>{
     const el=$(b.dataset.copy), text=el.value!==undefined?el.value:el.textContent;
@@ -604,7 +975,17 @@ function buildCredits(){
     return `<li>${ref}${who?": "+who:""}${p.kind==="patent-drawing"?"":" (adapted)"}</li>`;
   }).join("");
 }
-buildPresets(); buildCredits(); buildImgSizes(); bind(); buildLayer(state.layers[0]); sync();
+function syncOv(){
+  $("ovSizeV").textContent=$("ovSize").value+"%"; $("ovLogoSizeV").textContent=$("ovLogoSize").value+"%";
+  if(!ovState.colorSet) $("ovColor").value=autoText(state.paper);
+}
+function buildOv(){
+  $("ovPos").innerHTML=OV_POSITIONS.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+  $("zipGroup").innerHTML=IMAGE_SIZES.map(g=>`<option value="${g.group}">${g.group} (${g.items.length} images)</option>`).join("");
+}
+buildPresets(); buildCredits(); buildImgSizes(); buildOv(); buildThemes(); buildCvd(); bind(); buildLayer(state.layers[0]);
+{ const d=readDesign(location.hash); if(d) applyDesign(d); else sync(); }
+state.ready=true;
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

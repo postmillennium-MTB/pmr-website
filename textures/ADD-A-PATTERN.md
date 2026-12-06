@@ -124,8 +124,8 @@ wrong before it spreads; `crowe-1882-13108` became `fisher-1882-13108`.
 ## Procedural patterns (no patent)
 
 A generated pattern needs none of the three inputs above: no PDF, no Gemini tile, no
-link, no credit line. The topographic contours, guilloché rosettes, carbon twill and
-switchback trail were added this way. The trail is the one with real engineering in it (it
+link, no credit line. The topographic contours, guilloché rosettes, carbon twill, switchback
+trail, the retro and geometric tiles, the bike-part tiles and the chainrings were added this way. The trail is the one with real engineering in it (it
 routes trails over the contours' terrain); `make_procedural.py trail --find` lists the faces
 its climbs start from.
 
@@ -142,7 +142,9 @@ its climbs start from.
 2. **Write the generator.** A WebP mask goes in `tools/make_procedural.py` (a new
    function writing `masks/<id>.webp`). A small vector tile goes in `masks/<name>.css` as
    a `--<name>-mask-<id>` variable that `build_studio.py` reads through `cssVar`
-   (`graph-paper.css` and `carbon-twill.css` are the examples).
+   (`graph-paper.css` and `carbon-twill.css` are the examples). Several small tiles can share
+   one file that the generator writes whole (`retro-geometric.css`, `bike-parts.css`: add an
+   entry to `CSS_FILES` in `make_procedural.py`).
 3. **Check the seam**: view the tile shifted by half its width and height with
    wraparound, and compare the step across the wrap with the interior steps. For a
    path, the real test is to tile the mask 3 x 3 and compare it pixel by pixel with one

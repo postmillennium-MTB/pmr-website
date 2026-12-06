@@ -30,7 +30,7 @@ confidence-tiered sourcing for anything factual.
   `quill/` (The Quill and the Compass), `random/` (STOCHASTIC_OS)),
   each with its own `index.html`.
 - `images/` — shared site assets, including the carpet texture (below).
-- `textures/` — twenty recolorable background patterns (carpets and a tire tread from
+- `textures/` — twenty-eight recolorable background patterns (carpets and a tire tread from
   expired design patents, generated patterns, and the site's own artwork) plus the
   Texture Studio (`textures/studio/`), which recolors them, copies the CSS and downloads
   a wallpaper or social image. See `textures/README.md`. The studio is not linked from

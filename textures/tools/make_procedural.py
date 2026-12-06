@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Regenerate the generated (procedural) patterns that are not plain SVG noise.
 
-    python3 tools/make_procedural.py            # all four
-    python3 tools/make_procedural.py topo       # or: guilloche, twill, trail
+    python3 tools/make_procedural.py            # all of them
+    python3 tools/make_procedural.py topo       # or: guilloche, twill, trail, retro-geometric, bike-parts, chainrings
 
 Writes:
   masks/topo-contours.webp       topographic contour map, 800 px, tiles seamlessly
   masks/guilloche-rosettes.webp  guilloche rosette lattice, 800 px, tiles seamlessly
   masks/carbon-twill.css         the --twill-mask-carbon line (a 64 px vector SVG tile)
   masks/switchback-trail.webp    three dashed switchback loops routed over the topo terrain, 800 px, tiles seamlessly
+  masks/retro-geometric.css      vector tiles: halftone dots, Truchet arcs, isometric cubes, 8-bit dither bands, argyle
+  masks/bike-parts.css           vector tiles: wheels laced 32 spokes three-cross, a generic knobby tire tread
+  masks/chainrings-cogs.webp     two chainrings and three cassette cogs with real sprocket tooth geometry, 800 px
 
 Each pattern is exactly periodic by construction, so no edge repair is needed:
   topo       a sum of cosines whose wave vectors are whole numbers of cycles per tile,
@@ -452,7 +455,242 @@ def trail(S=4):
     print("  " + "\n  ".join(report))
 
 
-JOBS = {"topo": topo, "guilloche": guilloche, "twill": twill, "trail": trail}
+# ---------------------------------------------------------------- retro / geometric and bike-part tiles
+# Vector tiles (SVG) are written whole into two CSS files, one custom property each, and stay sharp at any size;
+# the chainrings are a raster mask like the contours. Every tile is exactly periodic: shapes that cross an edge are
+# drawn again at the wrapped offsets (or are built so that their ends meet the edge where the neighbor continues).
+SVG_SAFE = "/:=',.-_()!*;"
+
+
+def _f(v):
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+def _wrapped(x, y, r, W, H):
+    """Offsets of every copy of a shape at (x, y) with reach r that touches the W x H tile."""
+    return [(x + i * W, y + j * H) for i in (-1, 0, 1) for j in (-1, 0, 1)
+            if -r < x + i * W < W + r and -r < y + j * H < H + r]
+
+
+def halftone_svg(d=16, n=6, rmin=0.7, rmax=5.3):
+    """A 45-degree halftone screen whose dot size swells and shrinks in diagonal waves (one wave per tile)."""
+    W = H = d * n
+    out = [f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'><g fill='#fff'>"]
+    for j in range(2 * n):
+        for i in range(n):
+            x, y = i * d + (j % 2) * d / 2, j * d / 2
+            r = rmin + (rmax - rmin) * (0.5 + 0.5 * math.cos(2 * math.pi * (x + y) / W))
+            for cx, cy in _wrapped(x, y, r, W, H):
+                out.append(f"<circle cx='{_f(cx)}' cy='{_f(cy)}' r='{_f(r)}'/>")
+    return "".join(out) + "</g></svg>"
+
+
+def truchet_svg(c=24, n=6, w=3.2, seed=7):
+    """Smith's Truchet tiles: each cell holds two quarter circles joining its edge midpoints, turned one of two ways at
+    random (seeded, so the tile is the same every run). Arcs always meet at edge midpoints, so any arrangement wraps."""
+    import random
+    rnd, h, T = random.Random(seed), c / 2, c * n
+    d = []
+    for j in range(n):
+        for i in range(n):
+            x, y = i * c, j * c
+            if rnd.random() < 0.5:     # quarter circles centered on the top-left and bottom-right corners
+                d += [f"M{_f(x+h)},{_f(y)}A{_f(h)},{_f(h)},0,0,1,{_f(x)},{_f(y+h)}",
+                      f"M{_f(x+c)},{_f(y+h)}A{_f(h)},{_f(h)},0,0,0,{_f(x+h)},{_f(y+c)}"]
+            else:                      # ... on the top-right and bottom-left corners
+                d += [f"M{_f(x+h)},{_f(y)}A{_f(h)},{_f(h)},0,0,0,{_f(x+c)},{_f(y+h)}",
+                      f"M{_f(x)},{_f(y+h)}A{_f(h)},{_f(h)},0,0,1,{_f(x+h)},{_f(y+c)}"]
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{T}' height='{T}' viewBox='0 0 {T} {T}'>"
+            f"<path d='{''.join(d)}' fill='none' stroke='#fff' stroke-width='{_f(w)}'/></svg>")
+
+
+def iso_cubes_svg(s=20, tones=(0.18, 0.55, 0.92)):
+    """Tumbling blocks: hexagons on a triangular lattice, each split into a light top, a mid left and a dark right face,
+    so one ink reads as stacked cubes."""
+    W, H, k = math.sqrt(3) * s, 3 * s, math.sqrt(3) / 2 * s
+    faces = ([], [], [])
+    for cx, cy in [(0, 0), (W, 0), (0, H), (W, H), (W / 2, H / 2)]:
+        V = [(cx, cy - s), (cx + k, cy - s / 2), (cx + k, cy + s / 2), (cx, cy + s), (cx - k, cy + s / 2), (cx - k, cy - s / 2)]
+        C = (cx, cy)
+        for f, poly in zip(faces, ([V[5], V[0], V[1], C], [V[5], C, V[3], V[4]], [C, V[1], V[2], V[3]])):
+            f.append("M" + "L".join(f"{_f(px)},{_f(py)}" for px, py in poly) + "Z")
+    g = "".join(f"<path d='{''.join(f)}' fill-opacity='{t}'/>" for f, t in zip(faces, tones))
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{_f(W)}' height='{H}' viewBox='0 0 {_f(W)} {H}'>"
+            f"<g fill='#fff'>{g}</g></svg>")
+
+
+BAYER4 = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+
+def dither_svg(levels=range(0, 17, 2), width=16):
+    """8-bit dithered bands: a gradient that rises and falls down the tile in bands of 4 pixel rows, each band an
+    ordered (4 x 4 Bayer) dither of one level. Drawn with pixel-sized squares and crisp edges."""
+    L = list(levels)
+    seq = L + L[-2:0:-1]                     # 0 2 ... 16 ... 2: a triangle wave, so the bands wrap
+    H = 4 * len(seq)
+    pats = []
+    for lv in L:
+        px = "".join(f"M{x},{y}h1v1h-1z" for y in range(4) for x in range(4) if BAYER4[y][x] < lv)
+        pats.append(f"<pattern id='p{lv}' width='4' height='4' patternUnits='userSpaceOnUse'>"
+                    + (f"<path d='{px}' fill='#fff'/>" if px else "") + "</pattern>")
+    bands = "".join(f"<rect y='{4 * i}' width='{width}' height='4' fill='url(#p{lv})'/>" for i, lv in enumerate(seq) if lv)
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{H}' viewBox='0 0 {width} {H}' "
+            f"shape-rendering='crispEdges'><defs>{''.join(pats)}</defs>{bands}</svg>")
+
+
+def argyle_svg(W=60, H=90, tones=(0.5, 0.2), dashes=11, w=1.0):
+    """Argyle: two tones of diamond, with thin dashed overstripes parallel to the diamond sides, crossing at each
+    diamond's center. The dashes are drawn one by one, a whole number per tile, so they continue across the seam."""
+    a = f"M{W/2},0L{W},{H/2}L{W/2},{H}L0,{H/2}Z"
+    b = "".join(f"M{_f(x)},{_f(y - H/2)}L{_f(x + W/2)},{_f(y)}L{_f(x)},{_f(y + H/2)}L{_f(x - W/2)},{_f(y)}Z"
+                for x, y in [(0, 0), (W, 0), (0, H), (W, H)])
+    seg = []
+    for (x0, y0, x1, y1) in [(0, 0, W, H), (W, 0, 0, H)]:
+        for k in range(dashes):
+            t0, t1 = (k + 0.2) / dashes, (k + 0.8) / dashes
+            seg.append(f"M{_f(x0 + (x1-x0)*t0)},{_f(y0 + (y1-y0)*t0)}L{_f(x0 + (x1-x0)*t1)},{_f(y0 + (y1-y0)*t1)}")
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'><g fill='#fff'>"
+            f"<path d='{a}' fill-opacity='{tones[0]}'/><path d='{b}' fill-opacity='{tones[1]}'/></g>"
+            f"<path d='{''.join(seg)}' stroke='#fff' stroke-width='{w}' stroke-linecap='round' stroke-opacity='.95'/></svg>")
+
+
+def wheel_svg(T=200, spokes=32, cross=3, R_tire=62.0, tire_w=7.0, R_rim=56.0, R_erd=53.0, R_flange=5.5, knobs=44):
+    """Two MTB wheels per tile (one centered, one on the corners), laced 32 spokes three-cross. Each flange has 16
+    holes; the two flanges are offset half a hole; spokes alternate leading and trailing, and each runs from its hub
+    hole to the rim hole cross x 720/spokes degrees round (67.5 for 32 three-cross), so the 32 spokes land on 32
+    different rim holes, alternating drive and non-drive side, as on a real wheel. Side view, so both flanges
+    project onto one hub circle. Knobby tire: a ring with short knobs round its edge."""
+    off = math.radians(cross * 720 / spokes)
+    per = spokes // 2
+    d = []
+    for side in (0, 1):
+        for i in range(per):
+            th = 2 * math.pi * i / per + side * math.pi / per
+            tr = th + (off if i % 2 == 0 else -off)
+            d.append(f"M{_f(R_flange*math.cos(th))},{_f(R_flange*math.sin(th))}L{_f(R_erd*math.cos(tr))},{_f(R_erd*math.sin(tr))}")
+    kn = []
+    for i in range(knobs):
+        t = 2 * math.pi * (i + 0.5) / knobs
+        r0, r1 = R_tire + tire_w / 2 - 0.5, R_tire + tire_w / 2 + 2.6
+        kn.append(f"M{_f(r0*math.cos(t))},{_f(r0*math.sin(t))}L{_f(r1*math.cos(t))},{_f(r1*math.sin(t))}")
+    wheel = (f"<g id='w'><circle r='{_f(R_tire)}' fill='none' stroke='#fff' stroke-opacity='.85' stroke-width='{_f(tire_w)}'/>"
+             f"<path d='{''.join(kn)}' stroke='#fff' stroke-opacity='.85' stroke-width='3.2'/>"
+             f"<circle r='{_f(R_rim)}' fill='none' stroke='#fff' stroke-width='2.2'/>"
+             f"<path d='{''.join(d)}' stroke='#fff' stroke-width='.7'/>"
+             f"<circle r='{_f(R_flange+0.8)}' fill='none' stroke='#fff' stroke-width='1.4'/><circle r='2.2' fill='#fff'/></g>")
+    uses = "".join(f"<use xlink:href='#w' href='#w' x='{x}' y='{y}'/>" for x, y in [(0, 0), (T, 0), (0, T), (T, T)])
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='{T}' height='{T}' "
+            f"viewBox='0 0 {T} {T}'><defs>{wheel}</defs><use xlink:href='#w' href='#w' x='{T/2:g}' y='{T/2:g}' "
+            f"transform='rotate(5.625 {T/2:g} {T/2:g})'/>{uses}</svg>")
+
+
+def tread_svg(W=64, H=48, rx=2.0):
+    """A generic knobby tire tread seen from above, one tire per tile width, rolling direction vertical: tall shoulder
+    knobs and a wide center knob, then a staggered pair of transition knobs. Not copied from any current tire."""
+    knobs = [(4, 2, 8, 15, .95, 0), (52, 2, 8, 15, .95, 0), (24, 4, 16, 10, .95, 0),   # row A: shoulders + center bar
+             (14, 26, 11, 9, .9, 22), (39, 26, 11, 9, .9, -22),                      # row B: transition pair, a chevron
+             (5, 30, 6, 10, .6, 0), (53, 30, 6, 10, .6, 0), (29, 31, 6, 8, .6, 0)]   # row B: small shoulder + center
+    g = "".join(f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{rx:g}' fill-opacity='{o}'"
+                + (f" transform='rotate({a} {x + w/2:g} {y + h/2:g})'" if a else "") + "/>" for x, y, w, h, o, a in knobs)
+    body = f"<rect x='1.5' width='61' height='{H}' fill-opacity='.1'/>"                # the tire body between its edges
+    edges = f"<path d='M1.5,0V{H}M62.5,0V{H}' stroke='#fff' stroke-opacity='.35' stroke-width='.8'/>"
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' width='{W}' height='{H}' viewBox='0 0 {W} {H}'>"
+            f"<g fill='#fff'>{body}{g}</g>{edges}</svg>")
+
+
+CSS_FILES = {
+    "retro-geometric.css": ("RETRO AND GEOMETRIC — procedural vector tiles (PMR)",
+        "Halftone dots, Truchet arcs, isometric cubes, 8-bit dither bands and argyle.",
+        [("--geo-mask-halftone", halftone_svg), ("--geo-mask-truchet", truchet_svg),
+         ("--geo-mask-iso-cubes", iso_cubes_svg), ("--geo-mask-dither", dither_svg), ("--geo-mask-argyle", argyle_svg)]),
+    "bike-parts.css": ("BIKE PARTS — procedural vector tiles (PMR)",
+        "Wheels laced 32 spokes three-cross, and a generic knobby tire tread.",
+        [("--bike-mask-wheels", wheel_svg), ("--bike-mask-tread", tread_svg)]),
+}
+
+
+def write_css(name):
+    title, what, items = CSS_FILES[name]
+    lines = [f"/* {'=' * 71}", f"   {title}", f"   {what}",
+             "   Generated, not drawn from a patent, so no credit line is needed. Each line is one SVG mask tile",
+             "   (white with alpha = ink) as a data URI; the Texture Studio reads them by variable name.",
+             "   Do not edit by hand: written by `python3 tools/make_procedural.py " + name.split(".")[0] + "`.",
+             f"   {'=' * 71} */", "", ":root {"]
+    for var, fn in items:
+        uri = "data:image/svg+xml," + quote(fn(), safe=SVG_SAFE)
+        lines.append(f'  {var}: url("{uri}");')
+        print(f"masks/{name}: {var} ({len(uri)} bytes as a data URI)")
+    lines += ["}", ""]
+    (ROOT / "masks" / name).write_text("\n".join(lines))
+
+
+# Chainrings and cogs: bicycle sprocket teeth for 1/2" pitch chain (ISO 606: pitch 12.7 mm, roller 7.75 mm). Pitch
+# diameter D = p / sin(180/N); each tooth gap is the roller seat (radius 4.0 mm, on the pitch circle) widened outward by
+# straight flanks at FLANK degrees to the radius; tips are cut at D/2 + 4 mm. Shown as a light face with an inked edge.
+CHAIN_P, ROLLER_D, SEAT_R, FLANK = 12.7, 7.75, 4.0, 13.0
+GEARS = [  # teeth, center x, y (px of the 800 px tile), hole kind
+    (34, 232, 250, "ring"), (21, 600, 170, "cog"), (16, 620, 545, "cog"), (12, 305, 640, "cog"), (28, 40, 780, "ring")]
+GEAR_SCALE = 2.2   # px per mm
+
+
+def _gear_solid(X, Y, n, kind):
+    """Boolean solid of one sprocket on the coordinate grids X, Y (mm, relative to its center)."""
+    Rp = CHAIN_P / math.sin(math.pi / n) / 2
+    Ra = Rp + 4.0
+    r = np.hypot(X, Y)
+    solid = r <= Ra
+    k, s = math.tan(math.radians(FLANK)), math.cos(math.radians(FLANK))
+    for g in range(n):
+        phi = 2 * math.pi * (g + 0.5) / n
+        ux, uy = math.cos(phi), math.sin(phi)
+        PX, PY = X - Rp * ux, Y - Rp * uy
+        a = PX * ux + PY * uy
+        b = np.abs(-PX * uy + PY * ux)
+        cone = np.where(a + k * b / s >= 0, b * s - k * a, np.hypot(a, b))
+        solid &= cone > SEAT_R
+    if kind == "ring":                                   # 4-bolt 104 mm BCD ring: open center, four bolt holes
+        solid &= r >= Rp - 24.0
+        for q in range(4):
+            t = math.pi / 4 + q * math.pi / 2
+            solid &= np.hypot(X - 52 * math.cos(t), Y - 52 * math.sin(t)) >= 4.6
+    else:                                                # cassette cog: splined center
+        ang = np.arctan2(Y, X)
+        spline = 15.0 + 1.5 * (np.cos(9 * ang) > 0.6)    # 9 spline notches (drawn a little smaller than a real
+        #                                                 freehub body so the 12-tooth cog keeps a visible band)
+        solid &= r >= spline
+    return solid
+
+
+def chainrings(S=3, edge=1.7):
+    M = N * S
+    solid = np.zeros((M, M), bool)
+    for n, cx, cy, kind in GEARS:
+        Ra = (CHAIN_P / math.sin(math.pi / n) / 2 + 4.0) * GEAR_SCALE
+        for ox, oy in _wrapped(cx, cy, Ra + 2, N, N):
+            x0, x1 = max(0, int((ox - Ra - 2) * S)), min(M, int((ox + Ra + 2) * S) + 1)
+            y0, y1 = max(0, int((oy - Ra - 2) * S)), min(M, int((oy + Ra + 2) * S) + 1)
+            if x0 >= x1 or y0 >= y1:
+                continue
+            xs = ((np.arange(x0, x1) + 0.5) / S - ox) / GEAR_SCALE
+            ys = ((np.arange(y0, y1) + 0.5) / S - oy) / GEAR_SCALE
+            X, Y = np.meshgrid(xs, ys)
+            solid[y0:y1, x0:x1] |= _gear_solid(X, Y, n, kind)
+    img = Image.fromarray(solid.astype(np.uint8) * 255)
+    from PIL import ImageFilter
+    k = 2 * round(edge * S) + 1
+    # erode with wrap-around: pad by the filter radius from the opposite edges so the seam has no false edge
+    pad = k // 2
+    big = np.pad(np.asarray(img), pad, mode="wrap")
+    inner = np.asarray(Image.fromarray(big).filter(ImageFilter.MinFilter(k)))[pad:-pad, pad:-pad] > 0
+    alpha = np.where(solid & ~inner, 1.0, np.where(solid, 0.22, 0.0))
+    alpha = alpha.reshape(N, S, N, S).mean(axis=(1, 3))
+    save_mask(alpha, ROOT / "masks" / "chainrings-cogs.webp")
+
+
+
+JOBS = {"topo": topo, "guilloche": guilloche, "twill": twill, "trail": trail,
+        "retro-geometric": lambda: write_css("retro-geometric.css"), "bike-parts": lambda: write_css("bike-parts.css"),
+        "chainrings": chainrings}
 
 if __name__ == "__main__":
     if "--find" in sys.argv:

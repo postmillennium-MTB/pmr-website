@@ -4,13 +4,15 @@ Texture studio can be found here:
 
 https://www.postmillenniumrenaissance.com/textures/studio/
 
-Recolorable background patterns for Post Millennium Renaissance tools. Twenty in
+Recolorable background patterns for Post Millennium Renaissance tools. Twenty-eight in
 all: nine redrawn or cropped from 1880s carpet design patents (six by Eugene A. Crowe,
 two by Edwin Fisher, one by John Fisher), one from a 1927 textile design patent
 (D 74,141, Harry S. Day), one cropped from the Tioga Comp III tire tread patent (US
-Design Patent 268,339), two procedural pile/grain tiles, procedural graph paper, and
-four more generated patterns: topographic contours, guilloché rosettes, a carbon
-twill weave and a switchback trail line, plus two pieces of the site's own artwork,
+Design Patent 268,339), two procedural pile/grain tiles, procedural graph paper, four
+more generated patterns (topographic contours, guilloché rosettes, a carbon twill weave
+and a switchback trail line), five retro and geometric tiles (halftone dots, Truchet arcs,
+isometric cubes, 8-bit dither bands, argyle) and three bike parts (spoked wheels laced
+three-cross, a knobby tire tread, chainrings and cogs), plus two pieces of the site's own artwork,
 converted to continuous-tone masks: `moose-skulls` (the header tile of the bike-park guides,
 with its pink accents as a setting in the studio) and `moose-train-glove-tree` (a cream-ground
 pattern of moose skulls, trains, baseball gloves and Christmas trees). Each pattern is one alpha
@@ -27,7 +29,7 @@ Company** of Lowell, Massachusetts as assignee. **US D 74,141** is a 1927 textil
 design (not a carpet) by **Harry S. Day** of Hawthorne, New Jersey, assigned to
 **Pennsylvania Textile Mills, Inc.** of Clifton, New Jersey, granted Dec 27, 1927. **Comp III** is US D 268,339, the Tioga Comp III tire tread: inventors
 **Syoji Inae and Eiji Fukuchi**, assigned to **Mitsuboshi Belting Ltd.**, granted
-Mar 22, 1983, expired Mar 22, 1997. The pile, grain, graph-paper, topographic-contour, guilloché, carbon-twill and switchback-trail tiles are generated and need
+Mar 22, 1983, expired Mar 22, 1997. The pile, grain, graph-paper, topographic-contour, guilloché, carbon-twill, switchback-trail, retro and geometric, and bike-part tiles are generated and need
 no credit. The two artwork tiles (moose-skulls, moose-train-glove-tree) are the site's own artwork, not patents, so they need no patent credit. The patents have expired, and the drawing scans come from the US Patent
 Office via Google Patents. Permission is not required, but the designs should carry
 their names when they are used.
@@ -51,6 +53,9 @@ their names when they are used.
 | `guilloche-rosettes` | none (procedural) | n/a | n/a | Generated guilloché rosette lattice, the banknote and stock-certificate style, no credit needed |
 | `carbon-twill` | none (procedural) | n/a | n/a | Generated 2/2 twill weave, a 64 px vector tile, no credit needed |
 | `switchback-trail` | none (procedural) | n/a | n/a | Generated dashed trail loops routed over the `topo-contours` terrain, made to layer over it; no credit needed |
+| `halftone-dots`, `truchet-arcs`, `iso-cubes`, `dither-bands`, `argyle` | none (procedural) | n/a | n/a | Generated retro and geometric vector tiles (`masks/retro-geometric.css`), no credit needed |
+| `wheels-3-cross`, `knobby-tread` | none (procedural) | n/a | n/a | Generated bike-part vector tiles (`masks/bike-parts.css`); the tread is generic, not copied from a current tire; no credit needed |
+| `chainrings-cogs` | none (procedural) | n/a | n/a | Generated chainrings and cassette cogs with real sprocket tooth geometry, no credit needed |
 | `moose-skulls` | none (site artwork) | n/a | n/a | Artwork: the US guide's header tile (moose skulls, sloths, ferns), converted to a continuous-tone mask; no patent credit. Made by the site owner with Google Gemini's Nano Banana image model (see `PROVENANCE.md`) |
 | `moose-train-glove-tree` | none (site artwork) | n/a | n/a | Artwork: a pattern made by the site owner (moose skulls, trains, gloves, Christmas trees on cream), cropped to one repeat that wraps both ways and converted to a continuous-tone mask; no patent credit. Made by the site owner with Google Gemini's Nano Banana image model (see `PROVENANCE.md`) |
 
@@ -86,7 +91,22 @@ text in each entry's `credit` field.
 7. Put the credit line the studio generates in the page footer (procedural patterns
    need none).
 8. **Or download a picture instead of CSS:** a wallpaper, social post or banner at a
-   standard size. See "Download an image" below.
+   standard size, with optional text and a logo. See "Download an image" below.
+9. **Check it for everyone.** Under the preview, a line gives the body-text contrast at the
+   texture's densest spot (the paper with every ink at full mask) against WCAG's 4.5:1, and,
+   when layers have different inks, the OKLab ΔE between them, normal and under deuteranopia,
+   protanopia and tritanopia, against CLAUDE.md's 15 and 8. **See it as** applies the same
+   color-vision simulation (Machado et al. 2009) to the previews.
+10. **On every site theme** shows the layers on Day, Spring, Autumn, Winter and 2049, each with
+    its own ink, paper and body-text color, and writes all five variable blocks into
+    "Per-theme colors" and the paste block. The strengths you set are kept for the light themes;
+    Winter and 2049 get the site's own carpet boost (x 7/5.5 and x 6.5/5.5). If the working
+    colors are a preset, its boost is taken out first. Click a theme to work in it.
+11. **Keep or share a design.** The page address always holds the current design after `#`
+    (colors, layers, image size and scale, the text on the image; not a logo), so a bookmark
+    reopens it. **Copy a link to this design** copies it (from a double-clicked file it copies a
+    link to the hosted studio). A link with a pattern the studio does not have opens without that
+    layer and says so. **Start over** clears it.
 
 To recolor for another color scheme later, change only the CSS variables,
 `--tex-ink` and `--tex-opacity` (plus `--tex-2-opacity` etc. for extra layers, and
@@ -103,10 +123,27 @@ a double-clicked file too.
   (iPhone 15 to 17 and Pro Max, Android), tablets (iPad), desktops (Full HD, QHD, 4K, 5K,
   ultrawide, MacBooks) and social and web (Instagram post, portrait and story, YouTube banner
   and thumbnail, Facebook cover, X header, LinkedIn banner, link preview). It lives in
-  `IMAGE_SIZES` in the data block of `tools/studio_template.html`. These are the published
-  pixel sizes as of mid-2026, typed in from memory and **not re-checked online**; devices and
-  platforms change them, so check one that matters, edit the list and rebuild. A wallpaper is
-  cropped to fit the screen, so the shape matters more than the last pixel.
+  `IMAGE_SIZES` in the data block of `tools/studio_template.html`. The iPhone 17 family and
+  iPhone Air (1260 x 2736) were **checked online in December 2026**; the rest are the published
+  pixel sizes as of mid-2026, typed in from memory and **not re-checked**. Devices and platforms
+  change them, so check one that matters, edit the list and rebuild. A wallpaper is cropped to
+  fit the screen, so the shape matters more than the last pixel.
+- **Text and a logo (optional):** a title, a second line and a logo (PNG, JPEG, WebP or SVG,
+  read on your device and never uploaded), placed as one block at one of nine positions, with a
+  halo or a box in the paper color behind the text (CLAUDE.md's rule for text over fills). Sizes
+  are a share of the shorter side, and a block too big for the space shrinks to fit, so every
+  size in a set gets the same look. The studio reports the text contrast.
+- **Safe areas:** for the YouTube banner (the centered 1546 x 423 that phones show, widely agreed
+  in design guides), Instagram story or Reel (approximate: about 250 px top, 320 px bottom and the
+  right edge for Reels buttons) and the X header (approximate: 60 px top and bottom, the profile
+  photo over roughly the lower-left 400 x 200), the text and logo stay inside the visible area,
+  the preview shades what the platform hides, and the studio warns if the block reaches the
+  profile-photo corner. These come from design guides checked in December 2026, not from the
+  platforms, and they disagree with each other; no figure was found for LinkedIn or Facebook, so
+  those have no guide.
+- **A zip of a whole group:** every phone, tablet, desktop or social size at once, at the same
+  pattern scale and file type, in one `.zip` (stored, not recompressed). A group of desktop PNGs
+  can reach 100 MB or more; JPEG is far smaller.
 - **Pattern scale:** 1 draws each pattern at the pixel size set on its layer (a 520 px pattern
   is 520 px in the image), so the same pattern is relatively smaller on a 4K desktop than on a
   phone. Raise the scale to make it bigger. The studio warns when a picture is stretched past
@@ -139,7 +176,7 @@ a double-clicked file too.
 | Form | Use when | Why |
 |---|---|---|
 | Self-contained (data URI) | The tool is a single file that must work when double-clicked, or is embedded in an iframe | Browsers do not load a mask image from a local file. Tested: a relative `mask-image: url(m.webp)` renders nothing from `file://`; the same mask as a data URI renders. |
-| Short (file link, the studio default) | The page is served from the web | About 1-2 KB of CSS per layer. The masks load from `https://www.postmillenniumrenaissance.com/textures/masks/<id>.webp`; GitHub Pages sends the CORS header mask images need, so any web page can use them. Tested against a local server sending the same CORS header (the short CSS painted on a page from a different origin); not yet tested against the live site. A new pattern only loads once it is on the live site (after the branch is merged). The procedural pile, grain, graph paper and carbon twill stay embedded (about 1-3 KB each); the topographic contour, guilloché and switchback trail masks are files, so they load from the live site like the patent patterns. |
+| Short (file link, the studio default) | The page is served from the web | About 1-2 KB of CSS per layer. The masks load from `https://www.postmillenniumrenaissance.com/textures/masks/<id>.webp`; GitHub Pages sends the CORS header mask images need, so any web page can use them. Tested against a local server sending the same CORS header (the short CSS painted on a page from a different origin); not yet tested against the live site. A new pattern only loads once it is on the live site (after the branch is merged). The vector tiles (pile, grain, graph paper, carbon twill, the retro and geometric tiles, the wheels and the tread) stay embedded (about 1-3 KB each); the topographic contour, guilloché and switchback trail masks are files, so they load from the live site like the patent patterns. |
 
 The Patent Atlas must keep working when double-clicked, so it should use the
 self-contained form. That adds roughly 40-100 KB to `index.html` per pattern.
@@ -171,7 +208,9 @@ self-contained form. That adds roughly 40-100 KB to `index.html` per pattern.
 - **Switchback trail:** three dashed trail loops routed over the same terrain as the topographic contours, so the pair must be used together: pick the contours for layer 1, **Add a layer**, pick the trail for layer 2, and keep both at 520 px so each loop lies on the hills it was routed over (the studio sets the trail to 520 px when you pick it). Each loop climbs a steep face in switchbacks that run along the contours and returns by an efficient line, the way a game trail or a trail builder's line goes. It is dashed line art with under 1% ink, so give it about 3-4x the contours' strength: 30-40% against 8-12%. It stands out from a contour by its dashes, not by color. Alone it is only three dashed loops with nothing under them; use it at 400 px or larger.
 - **Moose skulls (site artwork):** a continuous-tone mask (the antlers are full ink, the mid-grey ferns, mountains and sloths about 60%), so one ink color keeps the depth of the picture. Mean ink is 21% but the antlers reach 100%, so 6-10% strength (the studio's default is 8%). It is figurative: 400 px or larger (default 520). The original is light motifs on a dark ground, so a pale ink on a dark paper looks like it; on a light theme the antlers print darkest. The `postmillenniumrenaissance.com` mark is part of the picture and repeats with the tile. **Pink accents:** tick "Add the pink accents as their own ink" on its layer. They are a second mask (1% mean ink), written as a layer of their own just above it at the same size and fade, with their own ink color and strength (default `#FA6DAF` at 45%; the accents are thin, so they take far more strength than the pattern). It counts as one of the three layers.
 - **Moose, trains, gloves and trees (site artwork):** a continuous-tone mask of a color illustration, so its colors become tones of one ink (linework full ink, green and brown about 80%, grey skulls and antlers about 60%, gold petals about 35%), 38% mean ink. Dark ink on a light paper reads like the original (the Day preset is close to its own cream and brown). 6-10% strength (the studio's default is 8%), 400 px or larger (default 520). No accent ink: it has four colors, not one.
-- **Regenerating:** `python3 tools/make_procedural.py` rebuilds the contours, the guilloché, the twill tile and the trail; edit the numbers at the top of each function to change the design.
+- **Retro and geometric tiles** (vector, sharp at any size): halftone dots (28% ink, 6-8%, 160-240 px), Truchet arcs (21%, 7-9%), isometric cubes (55%, filled like a carpet: 4.5-6%, 60-120 px), argyle (37%, 5-7%, 120-200 px). **8-bit dither bands** stay pixel-sharp only at whole multiples of 16 px wide; the studio jumps to 64 px (32, 48 and 96 also work).
+- **Bike parts:** the spoked wheels need 260 px or more for the spokes to show (23% ink, 6-8%); the knobby tread reads at 120-200 px (29%, 5-7%); the chainrings and cogs are a raster mask (6% ink, so 10-14%, at 400-600 px).
+- **Regenerating:** `python3 tools/make_procedural.py` rebuilds the contours, the guilloché, the twill tile, the trail, the retro and geometric tiles, the bike-part tiles and the chainrings; edit the numbers in each function to change the design.
 - **Pattern size:** the homepage's page carpet is 520 px and its textured layer
   (`crowe-1882-13106`) is 136 px. The fine-grid pattern (13,105) blurs when shown smaller
   than about 400 px.
@@ -193,8 +232,9 @@ adapted pattern as the patent's drawing.** See `PROVENANCE.md`.
 | `masks/low-pile-carpet.css` | The two procedural SVG tiles (carpet, grain); the studio reads them from here |
 | `masks/graph-paper.css` | Procedural graph paper: the studio's 80 px mask tile, plus the plain-gradient recipe and per-theme rules the Wheel Strength Lab uses |
 | `masks/carbon-twill.css` | The carbon twill's 64 px SVG mask tile (written by `tools/make_procedural.py twill`) |
-| `masks/topo-contours.webp`, `masks/guilloche-rosettes.webp`, `masks/switchback-trail.webp` | Generated masks (800 px) written by `tools/make_procedural.py`; no patent, no credit |
-| `tools/make_procedural.py` | Regenerates the topographic contours, the guilloché rosettes, the carbon twill tile and the switchback trail (all exactly periodic, so no edge repair) |
+| `masks/topo-contours.webp`, `masks/guilloche-rosettes.webp`, `masks/switchback-trail.webp`, `masks/chainrings-cogs.webp` | Generated masks (800 px) written by `tools/make_procedural.py`; no patent, no credit |
+| `masks/retro-geometric.css`, `masks/bike-parts.css` | Generated vector tiles (halftone, Truchet, isometric cubes, dither, argyle; wheels, tread), each file written whole by `tools/make_procedural.py retro-geometric` / `bike-parts` |
+| `tools/make_procedural.py` | Regenerates every generated pattern except the pile, grain and graph paper (all exactly periodic, so no edge repair) |
 | `masks/moose-skulls-accent.webp` | The pink accent mask of `moose-skulls` (a registry `accent`, not a pattern of its own; the studio offers it as a setting on that layer) |
 | `moose-train-glove-tree.jpg` (in `textures/`, not `masks/`) | Source picture for `moose-train-glove-tree`, 2816 x 1536 px as uploaded by the site owner (not served by the studio; kept to regenerate the mask) |
 | `masks/moose-pattern-tile.jpg` | Source tile for `moose-skulls`: a copy of the US guide's `moose-pattern-tile.jpg` (not served by the studio; kept to regenerate the mask) |
