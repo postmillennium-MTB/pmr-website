@@ -216,7 +216,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 .pips{display:flex;gap:4px;align-items:center;font-size:.78rem;color:var(--ink-dim)}
 .pips i{width:18px;height:8px;border-radius:3px;border:1.5px solid #ffd34d}
 .pips i.f{background:#ffd34d}
-.pips i{width:12px} .pips i.pro{border-color:#ff9a3c} .pips i.pro.f{background:#ff9a3c}
+.pips{flex-wrap:wrap} .pips i{width:9px;height:9px} .pips i.pro{border-color:#ff9a3c} .pips i.pro.f{background:#ff9a3c}
+.pips i.elite{border-color:#ff6f9e;border-radius:50%} .pips i.elite.f{background:#ff6f9e}
 .mod .btn{justify-content:center;min-height:40px;padding:6px 10px}
 .mod .btn[disabled]{opacity:.55;cursor:default}
 .paints{display:flex;flex-wrap:wrap;gap:12px}
@@ -329,6 +330,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also at the end of the Tracks list.</p>
     <h3>Difficulty levels</h3>
     <p>Tap <b>Difficulty</b> on the main menu for 100 levels. Levels 1 to 20 get harder one by one; 21 to 100 stay hard and get longer, with more drops and canyons. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
+    <h3>Wheelies</h3>
+    <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
     <h3>Steep climbs</h3>
     <p>Front Range is the steepest track. Stay on the gas all the way up a climb. On Easy and Normal the bike won't flip over backwards; on Pro, lean forward to keep the front wheel down.</p>
     <h3>Canyons</h3>
@@ -396,7 +399,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   <div class="card">
     <div class="storehead"><h2>Store &amp; Mod Bench</h2><div class="coinbal"><svg class="lucide lucide-coins" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></svg><b id="storeCoins">0</b>&nbsp;coins</div></div>
     <canvas id="bikePreview" aria-label="Your bike with its current paint and mods"></canvas>
-    <p class="hint">Earn coins by landing tricks. Bigger combos pay more, and finishing a track (and beating par) adds a bonus. Levels 6 to 10 are Pro levels: they cost more and each adds half as much.</p>
+    <p class="hint">Earn coins by landing tricks. Bigger combos pay more, and finishing a track (and beating par) adds a bonus. Levels 6 to 10 are Pro levels (half as much each) and 11 to 20 are Elite levels (round pips, a quarter as much each).</p>
     <h3>Mods</h3>
     <div class="mods" id="modList"></div>
     <h3>Paint</h3>
@@ -605,11 +608,11 @@ const TRACKS = [
     ['cp'],['rocks',500,12],['flat',300],['double',80,220,200,78,300],['flat',300],['stairs',3,50,230,240],['stepdown',50,260,600],['flat',300],
     ['cp'],['hill',150,900],['flat',300],['table',100,240,240,320],['flat',400],['finish'] ]},
   { id:'lava', theme:'lava', name:'Lava Fields', blurb:'Gaps and a canyon over glowing lava. Don\'t fall in.', par:22, seed:166, f:[
-    ['flat',650],['table',80,220,220,280],['flat',400],['gap',90,240,170,100,84,330],['flat',400],['rocks',400,14],['flat',300],
+    ['flat',650],['table',80,220,220,280],['flat',650],['gap',90,240,170,100,84,330],['flat',400],['rocks',400,14],['flat',300],
     ['cp'],['climb',260,460],['flat',300],['slope',900,-360],['flat',250],['canyon',110,280,420,500,60,580],['flat',400],
     ['cp'],['double',100,260,230,96,340],['flat',300],['stepup',80,280],['flat',600],['gap',110,280,200,130,100,360],['flat',400],['finish'] ]},
   { id:'moon', theme:'moon', name:'Moon Base', blurb:'Big tabletops and crater gaps, with the Earth hanging in the sky.', par:24, seed:211, f:[
-    ['flat',500],['table',80,220,220,280],['flat',400],['gap',90,240,170,100,84,330],['flat',400],['rollers',3,30,260],['flat',300],
+    ['flat',500],['table',80,220,220,280],['flat',650],['gap',90,240,170,100,84,330],['flat',400],['rollers',3,30,260],['flat',300],
     ['cp'],['flat',300],['table',110,250,280,330],['flat',400],['stepup',70,260],['flat',650],['gap',110,280,200,130,100,360],['flat',400],
     ['cp'],['flat',300],['double',100,260,230,96,340],['flat',400],['stepdown',60,240,560],['flat',300],['table',130,270,300,360],['flat',400],['flat',450],['gapup',100,270,210,85],['flat',450],['stepdown',60,300,620],['flat',300],['finish'] ]},
   { id:'jungle', theme:'jungle', name:'Jungle Run', blurb:'Palm trees, muddy rock gardens and a jump over a jungle river.', par:22, seed:222, f:[
@@ -684,14 +687,14 @@ function flameCols() { const f = SHOP[2].items[S.flame]; const c = f ? f[0] : SH
 const TURBO = { boost: 201, drive: 1.4, tank: 3, refill: 0.22 };
 /* Mod bench. Each upgrade has 5 levels; cost[i] buys level i+1. fx(lv) returns what it changes. */
 const UPGRADES = [
-  { id:'engine', name:'Engine',       what:'Top speed',    each:'+2 mph top speed per level',               cost:[150, 260, 400, 600, 850, 1100, 1400, 1800, 2300, 3000] },
-  { id:'pipe',   name:'Exhaust pipe', what:'Acceleration', each:'+8% acceleration per level',               cost:[120, 220, 350, 520, 750, 1000, 1300, 1650, 2100, 2700] },
-  { id:'tires',  name:'Knobby tires', what:'Grip',         each:'+6% grip on climbs and jump faces',         cost:[100, 180, 300, 450, 650, 900, 1150, 1450, 1850, 2400] },
-  { id:'shocks', name:'Suspension',   what:'Air control',  each:'+7% faster flips and spins per level',      cost:[130, 240, 380, 560, 800, 1050, 1350, 1700, 2150, 2800] },
-  { id:'turbo',  name:'Turbo tank',   what:'Turbo',        each:'+0.8 s of turbo and faster refill per level', cost:[150, 260, 400, 600, 850, 1100, 1400, 1800, 2300, 3000] },
+  { id:'engine', name:'Engine',       what:'Top speed',    each:'+2 mph top speed per level',               cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000] },
+  { id:'pipe',   name:'Exhaust pipe', what:'Acceleration', each:'+8% acceleration per level',               cost:[140, 250, 400, 600, 860, 1150, 1490, 1900, 2420, 3100, 3560, 4090, 4700, 5400, 6210, 7140, 8210, 9440, 10860, 12490] },
+  { id:'tires',  name:'Knobby tires', what:'Grip',         each:'+6% grip on climbs and jump faces',         cost:[110, 210, 340, 520, 750, 1040, 1320, 1670, 2130, 2760, 3170, 3650, 4200, 4830, 5550, 6380, 7340, 8440, 9710, 11170] },
+  { id:'shocks', name:'Suspension',   what:'Air control',  each:'+7% faster flips and spins per level',      cost:[150, 280, 440, 640, 920, 1210, 1550, 1950, 2470, 3220, 3700, 4260, 4900, 5640, 6490, 7460, 8580, 9870, 11350, 13050] },
+  { id:'turbo',  name:'Turbo tank',   what:'Turbo',        each:'+0.8 s of turbo and faster refill per level', cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000] },
 ];
-const PRO_LV = 5;   // levels 6-10 are Pro levels: each adds half as much (keeps a maxed bike rideable)
-const lvEff = n => Math.min(n, PRO_LV) + 0.5 * Math.max(0, n - PRO_LV);
+const PRO_LV = 5, ELITE_LV = 10;   // 6-10 Pro levels add half as much, 11-20 Elite levels a quarter (keeps a maxed bike rideable)
+const lvEff = n => Math.min(n, PRO_LV) + 0.5 * Math.max(0, Math.min(n, ELITE_LV) - PRO_LV) + 0.25 * Math.max(0, n - ELITE_LV);
 function bikeStats() {
   const L = {}; for (const k in G.lv) L[k] = lvEff(G.lv[k]);
   return { vmax: PHYS.vmax + 45 * L.engine, drive: PHYS.drive * (1 + 0.08 * L.pipe), mu: PHYS.mu * (1 + 0.06 * L.tires),
@@ -763,7 +766,7 @@ const kick = t => 1 - Math.cos(Math.PI * t / 2);                // 0 -> 1, steep
 
 class Track {
   constructor(def) {
-    this.def = def; this.ys = [0]; this.b = 0; this.cps = []; this.finish = null; this.pits = [];
+    this.def = def; this.ys = [0]; this.b = 0; this.cps = []; this.finish = null; this.pits = []; this.berms = [];
     this.rng = mulberry32(def.endless ? (Date.now() & 0xffff) : def.seed); this.n = 0;
     this.seg(420, () => 0);
     if (def.endless || def.gen) this.ensure(3000);
@@ -777,6 +780,10 @@ class Track {
     switch (type) {
       case 'flat': { const L = p[0];   // long flats roll a little (seeded), so no two straights ride the same
         if (L < 380 || this.def.smooth) { this.seg(L, () => 0); break; }
+        if (L >= 640 && this.rng() < 0.45) {   // a berm: a banked turn (drawn as a dirt wall behind the line) with a little compression
+          const a = (L - 360) * (0.3 + 0.4 * this.rng()); this.apply(['flat', a]);
+          const x0 = this.len; this.seg(360, t => -14 * Math.sin(Math.PI * t)); this.berms.push([x0, this.len]);
+          this.apply(['flat', L - 360 - a]); break; }
         const A = 5 + this.rng() * 9, k = Math.max(1, Math.round(L / (320 + this.rng() * 260)));
         this.seg(L, t => A * (1 - Math.cos(2 * Math.PI * k * t)) / 2); break; }
       case 'climb': { const [h, L] = p; this.seg(L, t => h * cosUp(t), h); this.seg(120, () => 0); break; }   // steep hill climb, small bench on top
@@ -1289,7 +1296,7 @@ function update(dt) {
   if (tb.on) { tb.fuel -= dt; if (tb.fuel <= 0) { tb.fuel = 0; tb.on = false; } }
   else tb.fuel = Math.min(BK.tank, tb.fuel + BK.refill * dt);
   const inp = !playing ? { throttle: 0, brake: b.done ? 0.6 : 0, lean: 0, tricks: [] }
-    : IN.wheelie ? Object.assign({}, IN, { lean: 0, wlean: IN.lean },   // while WHEELIE is held, lean only trims the wheelie angle
+    : IN.wheelie || b.mode === 1 ? Object.assign({}, IN, { lean: 0, wlean: IN.wheelie ? IN.lean : 0 },   // in a wheelie (button or lean back), lean only trims the angle
         b.mode === 1 ? { throttle: Math.max(IN.throttle, WHEELIE.gas), brake: 0 } : {})
     : b.turbo.on ? Object.assign({}, IN, { throttle: 1 }) : IN;
   if (playing && !run.started && (IN.throttle > 0 || Math.abs(b.vx) > 30)) run.started = true;
@@ -1387,7 +1394,8 @@ function groundTricks(b, playing, dt) {
   const v = b.vx * Math.cos(sl) + b.vy * Math.sin(sl), rel = Math.atan2(Math.sin(b.a - sl), Math.cos(b.a - sl));
   const was = b.mode || 0; let m = 0;
   if (playing && (rT || fT)) {
-    if (IN.wheelie && rT && Math.abs(sl) < WHEELIE.maxSlope) m = 1;   // jump faces: ride them normally, pick it back up after
+    const leanW = !IN.wheelie && IN.lean > 0.5 && IN.brake < 0.5 && (IN.throttle > 0.2 || v > 120);   // leaning back on the ground pops a wheelie too
+    if ((IN.wheelie || leanW) && rT && Math.abs(sl) < WHEELIE.maxSlope) m = 1;   // jump faces: ride them normally, pick it back up after
     else if (!IN.wheelie && IN.brake > 0.5 && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
   }
   b.mode = m;
@@ -1508,58 +1516,58 @@ let skyGrad = null;
 /* Scenery per track. sky = top/middle/horizon; far/near = background layers (mesa, buttes, hills, peaks, pines, trees);
    dirt = ground top/bottom; top/lip = packed surface + its sunlit edge; props = trackside things (drawn behind the bike). */
 const THEMES = {
-  farm:    { sky:['#4f9fd8','#a9d4ec','#f6e6b8'], sun:'#fff3c4', clouds:6, far:['hills','#a7bb8e'], near:['trees','#6f8f4c'],
+  farm:    { mark:'barn', sky:['#4f9fd8','#a9d4ec','#f6e6b8'], sun:'#fff3c4', clouds:6, far:['hills','#a7bb8e'], near:['trees','#6f8f4c'],
              dirt:['#8d5c37','#4f2f1b'], top:'#5e3a20', lip:'#8fb04e', props:['hay','tree','fence','rock'] },
-  redrock: { sky:['#5aa6d6','#9ccbe3','#f2d9a8'], sun:'#fff0c8', clouds:3, far:['mesa','#e2b892'], near:['mesa','#c48660'],
+  redrock: { mark:'arch', sky:['#5aa6d6','#9ccbe3','#f2d9a8'], sun:'#fff0c8', clouds:3, far:['mesa','#e2b892'], near:['mesa','#c48660'],
              dirt:['#9a5b37','#5c311d'], top:'#6e3d20', lip:'#c38552', props:['sage','rock','cactus'] },
-  sunset:  { sky:['#34407a','#e0805a','#f8c77a'], sun:'#ffd27a', sunLow:1, clouds:3, far:['mesa','#9a5a62'], near:['buttes','#6b3a44'],
+  sunset:  { mark:'saguaro', sky:['#34407a','#e0805a','#f8c77a'], sun:'#ffd27a', sunLow:1, clouds:3, far:['mesa','#9a5a62'], near:['buttes','#6b3a44'],
              dirt:['#a4603a','#5a2d1c'], top:'#6e3a22', lip:'#e0a066', props:['cactus','sage','rock'] },
-  canyon:  { sky:['#69aedc','#bfe0f0','#f4dcb0'], sun:'#fff3c8', clouds:4, far:['buttes','#dba57a'], near:['buttes','#b56f47'],
+  canyon:  { mark:'hoodoos', sky:['#69aedc','#bfe0f0','#f4dcb0'], sun:'#fff3c8', clouds:4, far:['buttes','#dba57a'], near:['buttes','#b56f47'],
              dirt:['#b0663d','#5e2e19'], top:'#74391d', lip:'#d89463', props:['rock','cactus','sage'] },
-  creek:   { sky:['#78b6e0','#cfe7f2','#eef0d2'], sun:'#fffbe0', clouds:7, far:['hills','#93b3a0'], near:['trees','#4f7d46'],
+  creek:   { mark:'watertower', sky:['#78b6e0','#cfe7f2','#eef0d2'], sun:'#fffbe0', clouds:7, far:['hills','#93b3a0'], near:['trees','#4f7d46'],
              dirt:['#7d5a3c','#45301f'], top:'#553a24', lip:'#7fa85a', props:['cottonwood','rock','grass'] },
-  storm:   { sky:['#262f3f','#56657a','#9ea6a4'], clouds:9, darkClouds:1, lightning:1, far:['peaks','#475366'], near:['pines','#2c4637'],
+  storm:   { mark:'powerlines', rain:1, sky:['#262f3f','#56657a','#9ea6a4'], clouds:9, darkClouds:1, lightning:1, far:['peaks','#475366'], near:['pines','#2c4637'],
              dirt:['#6b4a35','#3a281c'], top:'#4a3222', lip:'#8b7a5a', props:['pine','rock'] },
-  night:   { sky:['#0a1230','#1f2c5c','#4a4474'], moon:'#f2f0dc', stars:1, clouds:0, far:['peaks','#2c376e'], near:['hills','#3b4580'],
+  night:   { mark:'stadium', markFront:1, sky:['#0a1230','#1f2c5c','#4a4474'], moon:'#f2f0dc', stars:1, clouds:0, far:['peaks','#2c376e'], near:['hills','#3b4580'],
              dirt:['#7a4c30','#3b2416'], top:'#5a3520', lip:'#c79a6a', props:['light','tires','banner'] },
-  gorge:   { sky:['#86c0e6','#d4ebf5','#f8e6c2'], sun:'#fff6d0', clouds:5, far:['peaks','#c9a483'], near:['buttes','#9c5a3a'],
+  gorge:   { mark:'trestle', sky:['#86c0e6','#d4ebf5','#f8e6c2'], sun:'#fff6d0', clouds:5, far:['peaks','#c9a483'], near:['buttes','#9c5a3a'],
              dirt:['#b5703f','#5a2e18'], top:'#73391b', lip:'#dc9a66', props:['rock','sage','cactus'] },
-  alpine:  { sky:['#5f9fd9','#bcdaf0','#eef3f2'], sun:'#ffffff', clouds:6, far:['peaks','#aab8cc'], near:['pines','#3d6b4f'],
+  alpine:  { mark:'skilift', sky:['#5f9fd9','#bcdaf0','#eef3f2'], sun:'#ffffff', clouds:6, far:['peaks','#aab8cc'], near:['pines','#3d6b4f'],
              dirt:['#6e5038','#3a2a1c'], top:'#4c3524', lip:'#7aa85a', props:['pine','rock','grass'] },
   oregon:  { sky:['#7fb3d8','#c4dcea','#e6eee8'], sun:'#fffbe8', clouds:5, volcano:1, haze:1,
              far:['firs','#5f8a86'], mid:['firs','#3f6b5a'], near:['firs','#24493a'],
              dirt:['#6a4a32','#33241a'], top:'#4a3020', lip:'#6f9a4a', props:['fir','fir','ponderosa','fir','fern','log','rock'], dense:1 },
-  dusk:    { sky:['#2a1f4c','#c4506a','#f6a45c'], sun:'#ffcf80', sunLow:1, clouds:3, far:['buttes','#6a3550'], near:['buttes','#8a4238'],
+  dusk:    { mark:'balloons', sky:['#2a1f4c','#c4506a','#f6a45c'], sun:'#ffcf80', sunLow:1, clouds:3, far:['buttes','#6a3550'], near:['buttes','#8a4238'],
              dirt:['#a9572f','#55251a'], top:'#6a2f1a', lip:'#e48a55', props:['rock','cactus'] },
   frontrange: { sky:['#3f86cc','#a3cbec','#f1e4c6'], sun:'#fff6d8', clouds:4, far:['snowpeaks','#8193ad'], mid:['flatirons','#b5663f'], near:['pines','#35583c'],
              dirt:['#9a5836','#52301c'], top:'#6a3a20', lip:'#c98a58', props:['ponderosa','rock','yucca','grass','rock'] },
-  snow:    { sky:['#6aa6dc','#cfe3f3','#f4f8fb'], sun:'#ffffff', clouds:5, snowfall:1, far:['snowpeaks','#93a7c0'], near:['snowpines','#2f5446'],
+  snow:    { mark:'lodge', sky:['#6aa6dc','#cfe3f3','#f4f8fb'], sun:'#ffffff', clouds:5, snowfall:1, far:['snowpeaks','#93a7c0'], near:['snowpines','#2f5446'],
              dirt:['#eef3f8','#9fb3c6'], top:'#bccbda', lip:'#ffffff', props:['snowpine','snowpine','rock'] },
-  dunes:   { sky:['#4f9ad6','#b3d8ef','#fbeccc'], sun:'#fff8e0', clouds:1, far:['dunes','#dcb57a'], near:['dunes','#e8c98e'],
+  dunes:   { mark:'oasis', sky:['#4f9ad6','#b3d8ef','#fbeccc'], sun:'#fff8e0', clouds:1, far:['dunes','#dcb57a'], near:['dunes','#e8c98e'],
              dirt:['#b98544','#6e4a22'], top:'#7a5226', lip:'#f8e2b0', props:['yucca','sage','rock'] },
-  autumn:  { sky:['#5c9fd6','#b8d6ec','#f2e2c4'], sun:'#fff3d0', clouds:6, far:['hills','#a89a7a'], mid:['trees','#d08a30'], near:['trees','#b4502a'],
+  autumn:  { mark:'covbridge', sky:['#5c9fd6','#b8d6ec','#f2e2c4'], sun:'#fff3d0', clouds:6, far:['hills','#a89a7a'], mid:['trees','#d08a30'], near:['trees','#b4502a'],
              dirt:['#7a5236','#3e2a1b'], top:'#553722', lip:'#dca040', props:['aspen','maple','aspen','rock','log'], dense:1 },
-  coast:   { sky:['#4fa2de','#bde0f4','#eef0e4'], sun:'#fffbe8', clouds:5, ocean:'#2f76a6', far:['seastacks','#5d6c74'], near:['hills','#6f9058'],
+  coast:   { mark:'lighthouse', sky:['#4fa2de','#bde0f4','#eef0e4'], sun:'#fffbe8', clouds:5, ocean:'#2f76a6', far:['seastacks','#5d6c74'], near:['hills','#6f9058'],
              dirt:['#c9a77a','#6e5338'], top:'#8a6a48', lip:'#ead6a8', props:['grass','log','rock','grass'] },
   lava:    { sky:['#1f1016','#5a2020','#c4562e'], embers:1, clouds:0, far:['peaks','#4a2c2c'], near:['buttes','#5e3530'], stripe:'rgba(255,110,40,.12)',
              dirt:['#4e3b35','#1c1210'], top:'#2a1d1a', lip:'#ff7a2a', props:['lavarock','rock','lavarock'], water:'rgba(255,110,30,.95)' },
   aurora:  { sky:['#050a1c','#0d2238','#1d3a4c'], stars:1, aurora:1, clouds:0, far:['snowpeaks','#1c2a3e'], near:['snowpines','#10241e'],
              dirt:['#c9d6e2','#5d6e80'], top:'#8ea0b2', lip:'#eef4fa', props:['snowpine','rock'] },
-  prairie: { sky:['#3d8ad0','#a6cdea','#f6e7bf'], sun:'#fff4cc', clouds:8, far:['hills','#b8b27c'], near:['hills','#c9a85a'],
+  prairie: { mark:'turbines', sky:['#3d8ad0','#a6cdea','#f6e7bf'], sun:'#fff4cc', clouds:8, far:['hills','#b8b27c'], near:['hills','#c9a85a'],
              dirt:['#8a6040','#4a3220'], top:'#5e4028', lip:'#d8b862', props:['grass','hay','fence','grass'] },
-  moon:    { sky:['#000004','#05060f','#151828'], stars:1, earth:1, clouds:0, far:['peaks','#3c3d47'], near:['hills','#5c5d68'],
+  moon:    { mark:'lander', sky:['#000004','#05060f','#151828'], stars:1, earth:1, clouds:0, far:['peaks','#3c3d47'], near:['hills','#5c5d68'],
              dirt:['#9a9aa3','#44444c'], top:'#686871', lip:'#e6e6ee', props:['moonrock','moonrock','moonrock'] },
-  jungle:  { sky:['#6aaec4','#bfe0d4','#e6f0d0'], sun:'#fffbe0', clouds:6, haze:1, far:['trees','#5c9070'], mid:['trees','#3e7552'], near:['trees','#255a3a'],
+  jungle:  { mark:'waterfall', sky:['#6aaec4','#bfe0d4','#e6f0d0'], sun:'#fffbe0', clouds:6, haze:1, far:['trees','#5c9070'], mid:['trees','#3e7552'], near:['trees','#255a3a'],
              dirt:['#6a4a30','#33221a'], top:'#4a3020', lip:'#7ab84a', props:['palm','fern','palm','fern','rock'], dense:1 },
-  saltflats:{ sky:['#2f7fd0','#9fcbef','#eef3f6'], sun:'#ffffff', clouds:2, far:['peaks','#8e9ab6'], near:['hills','#aaa7b8'],
+  saltflats:{ mark:'mirage', markFront:1, sky:['#2f7fd0','#9fcbef','#eef3f6'], sun:'#ffffff', clouds:2, far:['peaks','#8e9ab6'], near:['hills','#aaa7b8'],
              dirt:['#ece8e0','#aaa498'], top:'#8a8478', lip:'#ffffff', props:['rock'] },
-  quarry:  { sky:['#7aaad4','#c8dcea','#eceae2'], sun:'#fff8e8', clouds:4, far:['buttes','#b4b2ae'], near:['buttes','#93908a'], stripe:'rgba(0,0,0,.12)',
+  quarry:  { mark:'crane', sky:['#7aaad4','#c8dcea','#eceae2'], sun:'#fff8e8', clouds:4, far:['buttes','#b4b2ae'], near:['buttes','#93908a'], stripe:'rgba(0,0,0,.12)',
              dirt:['#6a655e','#34312c'], top:'#4a4640', lip:'#ddd5c6', props:['rock','tires','rock'] },
-  cherry:  { sky:['#8ac0e8','#d8e8f4','#fbeef0'], sun:'#fff8f0', clouds:5, petals:1, far:['hills','#a6c49a'], mid:['trees','#c4d8a4'], near:['trees','#e69ab8'],
+  cherry:  { mark:'pagoda', sky:['#8ac0e8','#d8e8f4','#fbeef0'], sun:'#fff8f0', clouds:5, petals:1, far:['hills','#a6c49a'], mid:['trees','#c4d8a4'], near:['trees','#e69ab8'],
              dirt:['#8a6044','#45301f'], top:'#5e4028', lip:'#9cc86a', props:['blossom','grass','fence','blossom'] },
   city:    { sky:['#0d0a24','#2a1a4a','#6a3a6a'], stars:1, moon:'#f2f0dc', clouds:0, far:['city','#1f1a3a'], near:['city','#2e2850'],
              dirt:['#6a4a34','#2e2018'], top:'#4a3222', lip:'#f0c060', props:['light','tires','banner','light'] },
-  badlands:{ sky:['#78acd9','#cce1ee','#f0e4cc'], sun:'#fff4d8', clouds:4, far:['buttes','#d4c3b6'], near:['buttes','#bfa392'], stripe:'rgba(150,60,40,.22)',
+  badlands:{ mark:'dino', markFront:1, sky:['#78acd9','#cce1ee','#f0e4cc'], sun:'#fff4d8', clouds:4, far:['buttes','#d4c3b6'], near:['buttes','#bfa392'], stripe:'rgba(150,60,40,.22)',
              dirt:['#86684f','#45332a'], top:'#4e3a2c', lip:'#ead2b0', props:['sage','rock','grass'] },
 };
 let theme = THEMES.redrock;
@@ -1642,16 +1650,79 @@ function drawSky(z, dt) {
     for (const [ex, ey] of [[-0.22, 0.45], [0.17, 0.55], [-0.05, 0.3]]) { ctx.beginPath(); ctx.moveTo(vx + ex * 0.15 * vw, vb - vh);
       ctx.quadraticCurveTo(vx + ex * 0.5 * vw, vb - vh * 0.75, vx + ex * vw, vb - vh * ey); ctx.stroke(); } }
   bgLayer(T.far, cam.x * z * 0.12, horizon, 0.34 * H, 520, 7, 0.7);
+  if (T.mark && !T.markFront) landmarks(T.mark, cam.x * z * 0.08, horizon);
   if (T.mid) bgLayer(T.mid, cam.x * z * 0.18, horizon + H * 0.05, 0.3 * H, 440, 19, 0.85);
   if (T.haze) { ctx.fillStyle = 'rgba(220,232,236,.18)'; ctx.fillRect(0, horizon - 0.4 * H, W, H); }   // morning mist between the ridges
   bgLayer(T.near, cam.x * z * 0.25, horizon + H * 0.1, 0.26 * H, 380, 31, 1);
+  if (T.mark && T.markFront) landmarks(T.mark, cam.x * z * 0.1, horizon + H * 0.16);   // low landmarks sit in front of the near hills
   if (T.lightning && state === 'play') {   // the odd lightning flash
     if (flash <= 0 && Math.random() < dt / 7) flash = 0.35; }
   if (T.snowfall || T.embers || T.petals) for (let i = 0; i < 70; i++) {   // falling snow / rising embers, screen space
     const sp = 20 + 30 * hash1(i * 7), x = ((hash1(i * 3) * W + Math.sin(skyT + i) * 20 - cam.x * z * (0.3 + 0.4 * hash1(i))) % W + W) % W;
     const y = T.snowfall || T.petals ? ((hash1(i * 5) * H + skyT * sp) % H) : H - ((hash1(i * 5) * H + skyT * sp) % H), r = 1 + 2 * hash1(i * 11);
     ctx.fillStyle = T.petals ? 'rgba(255,182,210,.9)' : T.snowfall ? 'rgba(255,255,255,.8)' : `rgba(255,${(120 + 80 * hash1(i)) | 0},40,.8)`; ctx.fillRect(x, y, r, r); }
+  if (T.rain) { ctx.strokeStyle = 'rgba(200,215,235,.35)'; ctx.lineWidth = 1.2; ctx.beginPath();   // slanting rain
+    for (let i = 0; i < 90; i++) { const x = ((hash1(i * 3) * W * 1.2 - skyT * 260 * (0.8 + 0.4 * hash1(i))) % (W * 1.2) + W * 1.2) % (W * 1.2) - W * 0.1, y = (hash1(i * 5) * H + skyT * 900 * (0.8 + 0.4 * hash1(i * 7))) % H;
+      ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 18); } ctx.stroke(); }
   if (flash > 0) { flash -= dt; ctx.fillStyle = `rgba(235,240,255,${(Math.max(0, flash) * 0.9).toFixed(2)})`; ctx.fillRect(0, 0, W, H); }
+}
+/* One landmark per scenery (a barn, an arch, a lighthouse...), far off, repeating every so often. Screen space, y down. */
+function landmarks(type, off, horizon) {
+  const u = Math.min(W, H) / 450, span = Math.max(W * 1.4, 700 * u), base = horizon + 0.02 * H;
+  for (let k = -1; k <= 1; k++) {
+    const x = ((W * 0.55 - off) % span + span) % span + k * span; if (x < -200 * u || x > W + 200 * u) continue;
+    ctx.save(); ctx.translate(x, base); ctx.scale(u, u); drawMark(type); ctx.restore();
+  }
+}
+function drawMark(t) {
+  const F = c => { ctx.fillStyle = c; }, R = (x, y, w, h) => ctx.fillRect(x, y, w, h), P = (pts, c) => { F(c); ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.fill(); },
+    O = (x, y, rx, ry, c) => { F(c); ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, 7); ctx.fill(); }, L = (pts, c, w) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); };
+  switch (t) {
+    case 'barn': F('#a8322a'); R(-40, -44, 64, 44); P([-46, -44, -8, -70, 30, -44], '#7a2620'); F('#f1e8d8'); R(-18, -30, 20, 30); L([-18, -30, 2, 0, -18, 0, 2, -30], '#a8322a', 2);
+      F('#c9c6bf'); R(32, -78, 20, 78); O(42, -78, 10, 8, '#9a9890'); break;
+    case 'arch': P([-80, 0, -78, -70, -60, -110, -20, -128, 20, -128, 60, -110, 78, -70, 80, 0, 46, 0, 44, -60, 28, -84, 0, -90, -28, -84, -44, -60, -46, 0], '#c27b50');
+      F('rgba(80,30,10,.15)'); R(-80, -40, 160, 6); break;
+    case 'saguaro': for (const [dx, h] of [[-60, 90], [10, 120], [70, 70]]) { F('#4a2a3a'); ctx.beginPath(); ctx.roundRect(dx - 7, -h, 14, h, 7); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(dx - 26, -h * 0.62, 10, h * 0.32, 5); ctx.fill(); R(dx - 26, -h * 0.36, 22, 8);
+        ctx.beginPath(); ctx.roundRect(dx + 16, -h * 0.75, 10, h * 0.3, 5); ctx.fill(); R(dx + 4, -h * 0.5, 22, 8); } break;
+    case 'hoodoos': for (const [dx, h] of [[-50, 80], [-20, 110], [15, 70], [45, 95]]) { P([dx - 10, 0, dx - 6, -h, dx + 6, -h, dx + 10, 0], '#c98a5a'); O(dx, -h - 5, 13, 8, '#8a5a3a'); } break;
+    case 'watertower': L([-24, 0, -16, -70, 16, -70, 24, 0], '#6d7f88', 4); L([-20, -30, 20, -30], '#6d7f88', 3); O(0, -86, 30, 20, '#7f97a2'); P([-30, -90, 0, -112, 30, -90], '#5e737d'); break;
+    case 'powerlines': for (const dx of [-120, 60]) { P([dx - 22, 0, dx - 4, -120, dx + 4, -120, dx + 22, 0], '#3a4252'); R(dx - 30, -112, 60, 4); R(dx - 22, -92, 44, 4); }
+      L([-150, -110, -30, -96, 30, -96], '#3a4252', 1.2); L([-150, -90, -60, -84, 82, -90], '#3a4252', 1.2); break;
+    case 'stadium': P([-140, 0, -120, -50, 120, -50, 140, 0], '#262c52'); F('rgba(255,230,160,.5)'); for (let r = 0; r < 4; r++) for (let c = -12; c < 12; c++) if ((r * 7 + c * 3) % 5) R(c * 10, -44 + r * 10, 4, 3);
+      for (const dx of [-150, 150]) { R(dx - 3, -130, 6, 130); F('#e8e4c8'); R(dx - 14, -136, 28, 10); const g = ctx.createRadialGradient(dx, -130, 2, dx, -130, 50); g.addColorStop(0, 'rgba(255,250,210,.5)'); g.addColorStop(1, 'rgba(255,250,210,0)'); F(g); R(dx - 50, -180, 100, 100); F('#262c52'); } break;
+    case 'trestle': F('#6a4636'); R(-220, -96, 440, 8); for (let x = -200; x <= 200; x += 40) { L([x, -88, x + 40, 0], '#6a4636', 2); L([x + 40, -88, x, 0], '#6a4636', 2); R(x - 2, -88, 4, 88); } break;
+    case 'skilift': for (const [dx, h] of [[-150, 60], [-30, 100], [90, 140]]) { R(dx - 3, -h, 6, h); R(dx - 16, -h, 32, 4); }
+      L([-200, -40, -150, -58, -30, -98, 90, -138, 160, -160], '#3e4656', 1.5); F('#c8402c'); for (const [cx, cy] of [[-90, -78], [30, -118], [-150, -54]]) { R(cx - 6, cy + 10, 12, 8); L([cx, cy, cx, cy + 10], '#3e4656', 1); } break;
+    case 'balloons': for (const [dx, dy, c] of [[-80, -170, '#f2c218'], [40, -230, '#e8402c'], [130, -150, '#2c9ad8']]) { const y = dy + Math.sin(skyT * 0.5 + dx) * 6;
+        O(dx, y, 22, 26, c); P([dx - 20, y + 10, dx - 5, y + 34, dx + 5, y + 34, dx + 20, y + 10], c); F('#5a3a2a'); R(dx - 5, y + 36, 10, 8); L([dx - 5, y + 34, dx - 5, y + 36], '#5a3a2a', 1); } break;
+    case 'oasis': O(0, -4, 70, 8, '#3f8fc0'); for (const [dx, h] of [[-40, 70], [-10, 90], [30, 60]]) { L([dx, 0, dx + 6, -h], '#7a5a3a', 4);
+        for (let a = 0; a < 5; a++) { const an = -2.6 + a * 0.55; O(dx + 6 + Math.cos(an) * 14, -h + Math.sin(an) * 6, 16, 4, '#3f7a3a'); } } break;
+    case 'covbridge': F('#a5342a'); R(-60, -40, 120, 30); P([-66, -40, 0, -64, 66, -40], '#6a2a22'); F('#3a1a14'); R(-14, -34, 28, 24); F('#5a4a3a'); R(-80, -10, 160, 6); O(0, 2, 90, 6, '#4f86a8'); break;
+    case 'lighthouse': P([-14, 0, -9, -120, 9, -120, 14, 0], '#f4f1ea'); F('#c8342c'); for (let y = -100; y < 0; y += 40) R(-13 + (-y) * 0.04, y, 26 - (-y) * 0.08, 14);
+      F('#2a2a2a'); R(-11, -136, 22, 16); F('#ffe9a0'); R(-7, -132, 14, 9); P([-14, -136, 0, -150, 14, -136], '#c8342c');
+      { const a = skyT * 1.5, g = ctx.createLinearGradient(0, -128, Math.cos(a) * 220, -128); g.addColorStop(0, 'rgba(255,240,170,.45)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+        F(g); ctx.beginPath(); ctx.moveTo(0, -128); ctx.lineTo(Math.cos(a) * 220, -128 - 22); ctx.lineTo(Math.cos(a) * 220, -128 + 22); ctx.fill(); } break;
+    case 'turbines': for (const [dx, h] of [[-110, 120], [0, 150], [100, 110]]) { P([dx - 3, 0, dx - 1.5, -h, dx + 1.5, -h, dx + 3, 0], '#eef0f2');
+        for (let k = 0; k < 3; k++) { const a = skyT * 1.4 + dx + k * 2.094; L([dx, -h, dx + Math.cos(a) * 44, -h + Math.sin(a) * 44], '#eef0f2', 3); } O(dx, -h, 4, 4, '#d0d4d8'); } break;
+    case 'dino': L([-90, -30, -60, -56, -20, -66, 20, -60, 60, -44, 100, -20], '#efe6d2', 5); for (let x = -60; x <= 50; x += 14) L([x, -56 - (x > -30 && x < 20 ? 8 : 0), x + 4, -26], '#efe6d2', 3);
+      O(-100, -26, 16, 10, '#efe6d2'); for (const dx of [-40, 30]) L([dx, -50, dx - 6, -20, dx, 0], '#efe6d2', 4); break;
+    case 'mirage': F('rgba(255,255,255,.5)'); for (let k = 0; k < 6; k++) R(-220 + Math.sin(skyT * 2 + k) * 14, -4 - k * 6, 440, 2);   // heat shimmer and a land-speed racer
+      F('#d8483a'); ctx.beginPath(); ctx.roundRect(-40, -22, 80, 12, 6); ctx.fill(); P([30, -22, 62, -14, 30, -10], '#d8483a'); F('#2a2a3a'); R(-6, -28, 16, 7);
+      O(-26, -8, 7, 7, '#222'); O(26, -8, 7, 7, '#222'); R(-46, -34, 4, 14); break;
+    case 'crane': F('#f0b020'); R(-6, -150, 10, 150); R(-80, -150, 170, 7); L([-1, -168, -80, -150, -1, -168, 90, -150], '#7a6a40', 1.5); R(-6, -170, 10, 20);
+      L([60, -143, 60, -90], '#444', 1.5); F('#555'); R(52, -92, 16, 12); F('#f0b020'); R(-120, -24, 46, 20); L([-74, -20, -40, -56, -14, -30], '#f0b020', 7); break;
+    case 'pagoda': for (let k = 0; k < 4; k++) { const w = 60 - k * 12, y = -k * 34; F('#8a3a34'); R(-w * 0.55, y - 26, w * 1.1, 26); P([-w - 6, y - 24, 0, y - 40, w + 6, y - 24, w - 4, y - 20, -w + 4, y - 20], '#4a2a2a'); }
+      L([0, -150, 0, -176], '#4a2a2a', 3); break;
+    case 'waterfall': P([-120, 0, -100, -170, -30, -180, -10, 0], '#3e6a4c'); P([30, 0, 20, -180, 110, -170, 130, 0], '#3e6a4c');
+      F('#cfe9f2'); R(-30, -175, 50, 175); F('rgba(255,255,255,.7)'); for (let k = 0; k < 7; k++) { const y = ((skyT * 120 + k * 26) % 175) - 175; R(-26 + k * 7, y, 3, 18); }
+      O(-5, -4, 60, 10, 'rgba(255,255,255,.55)'); break;
+    case 'lander': P([-20, -40, 20, -40, 26, -20, -26, -20], '#d8b040'); F('#c9c9d1'); R(-14, -62, 28, 22); F('#2a2a3a'); R(-6, -56, 12, 8);
+      L([-24, -20, -36, 0], '#c9c9d1', 3); L([24, -20, 36, 0], '#c9c9d1', 3); R(-42, -2, 12, 3); R(30, -2, 12, 3);
+      L([60, 0, 60, -50], '#c9c9d1', 2); F('#e8402c'); R(60, -50, 22, 12); F('#2c64d8'); R(60, -50, 8, 6); break;
+    case 'lodge': F('#7a4a30'); R(-50, -40, 100, 40); P([-60, -38, 0, -72, 60, -38], '#f4f8fb'); F('#ffd98a'); R(-36, -28, 14, 12); R(20, -28, 14, 12);
+      F('#5a3a2a'); R(26, -78, 12, 26); for (let k = 0; k < 4; k++) O(32 + k * 8 + Math.sin(skyT + k) * 4, -88 - k * 14 - ((skyT * 10) % 14), 6 + k * 2, 5 + k, 'rgba(230,236,242,.55)'); break;
+  }
 }
 /* Background silhouettes in screen space. type: mesa (flat tops), buttes (mesa with rock bands), hills, peaks, pines, trees. */
 function bgLayer([type, col], off, base, maxH, scale, seed, k) {
@@ -1728,6 +1799,13 @@ function drawGround(x0, x1, yBot) {
     ctx.fillStyle = g; ctx.fillRect(pt.x0 - 60, pt.y - 20, pt.x1 - pt.x0 + 120, pt.top - pt.y + 20);
     ctx.fillStyle = 'rgba(0,0,0,.12)'; for (let y = pt.y + 40; y < pt.top - (pt.top - pt.y) * 0.35; y += 46) ctx.fillRect(pt.x0 - 60, y, pt.x1 - pt.x0 + 120, 12);
   }
+  for (const [b0, b1] of track.berms) if (b1 + 80 > x0 && b0 - 80 < x1) {   // banked turn: a curved dirt wall rising behind the line
+    const n = 24, pts = []; for (let k = 0; k <= n; k++) { const t = k / n, x = b0 - 60 + (b1 - b0 + 120) * t; pts.push([x, track.h(x) + 78 * Math.pow(Math.sin(Math.PI * t), 0.8)]); }
+    ctx.beginPath(); ctx.moveTo(b0 - 60, track.h(b0 - 60) - 30); pts.forEach(([x, y]) => ctx.lineTo(x, y)); ctx.lineTo(b1 + 60, track.h(b1 + 60) - 30); ctx.closePath();
+    ctx.fillStyle = shade(theme.dirt[0], 0.9); ctx.fill();
+    ctx.beginPath(); pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = theme.lip; ctx.lineWidth = 4; ctx.stroke();
+    ctx.beginPath(); pts.forEach(([x, y], k) => { const yy = track.h(x) + (y - track.h(x)) * 0.55; k ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); });
+    ctx.strokeStyle = 'rgba(40,20,10,.35)'; ctx.lineWidth = 5; ctx.stroke(); }   // a rut worn into the bank
   path(); ctx.lineTo(i1 * DX, yBot - 400); ctx.lineTo(Math.min(x0, i0 * DX), yBot - 400); ctx.closePath();
   const T = theme, gr = ctx.createLinearGradient(0, cam.y + 100, 0, yBot); gr.addColorStop(0, T.dirt[0]); gr.addColorStop(1, T.dirt[1]);
   ctx.fillStyle = gr; ctx.fill();
@@ -2120,7 +2198,7 @@ function renderStore() {
   const ml = $('modList'); ml.innerHTML = '';
   UPGRADES.forEach(u => {
     const lv = G.lv[u.id], max = u.cost.length, price = u.cost[lv], d = document.createElement('div'); d.className = 'mod';
-    const pips = Array.from({ length: max }, (_, i) => `<i class="${(i < lv ? 'f ' : '') + (i >= PRO_LV ? 'pro' : '')}"></i>`).join('');
+    const pips = Array.from({ length: max }, (_, i) => `<i class="${(i < lv ? 'f ' : '') + (i >= ELITE_LV ? 'elite' : i >= PRO_LV ? 'pro' : '')}"></i>`).join('');
     d.innerHTML = `<b>${u.name}</b><small>${u.what}: ${u.each}</small><div class="pips">${pips}<span>&nbsp;Level ${lv} of ${max}</span></div>`;
     const btn = document.createElement('button'); btn.className = 'btn' + (lv < max && G.coins >= price ? ' primary' : '');
     if (lv >= max) { btn.innerHTML = ICON.check + ' Maxed out'; btn.disabled = true; }
