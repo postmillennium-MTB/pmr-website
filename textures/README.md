@@ -85,7 +85,17 @@ text in each entry's `credit` field.
 3. Pick a pattern for layer 1 and adjust ink strength until body text stays easy
    to read. **Browse the patterns as pictures** opens thumbnails of every pattern in the
    layer's ink and the paper, with a filter by kind (patents, generated, site artwork).
-   **Add a layer** stacks up to three patterns; each has its own
+   **Or generate a new pattern** draws a brand-new one in the browser from a seed, using three
+   generators from the site's randomness lab (`/random/`): **Island chains** (the Chirikov standard
+   map, drawing only its regular orbits as bands and island chains), **Wandering paths**
+   (correlated random walks) and **Even stipple** (dots placed by the R2 low-discrepancy sequence,
+   sized by a wave). Each is drawn on a torus, so it tiles with no seam. **Generate** rolls a new
+   seed (Undo under the layers brings back the pattern before), and a **Shape** dial moves the
+   generator's one real parameter (the kick strength K from 0.55 to 1.40, how sharply the paths
+   turn, or 1,500 to 4,500 dots). The pattern's id, `g-<generator>-<seed>-<shape>`, is in the
+   design link, so a link redraws the same pattern. It is a 640 px mask with 16 alpha steps,
+   embedded in the CSS as a WebP picture (about 55-195 KB; not a file on the site), and needs no
+   credit. **Add a layer** stacks up to three patterns; each has its own
    strength, size, and optionally its own ink color. **Shift across** and **Shift down** move a
    layer's pattern by a share of one tile (0-100%), to move a motif off a headline or set two
    layers against each other; it is written as `mask-position`, only when a layer is shifted. A

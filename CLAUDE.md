@@ -51,7 +51,9 @@ Read `textures/README.md` first; `textures/ADD-A-PATTERN.md` is the step-by-step
   ink goes through `inkOf()` in the template so the preview, the image and the CSS cannot disagree.
 * **Design links are a public format.** The studio keeps the design in the page address after `#`
   (`designParams()` / `readDesign()` in the template). People bookmark and share these, so keep old
-  links opening: add fields at the end, never reorder or rename them.
+  links opening: add fields at the end, never reorder or rename them. A generated pattern is stored
+  as `g-<generator>-<seed>-<shape>` and redrawn from it (`GENERATORS` / `GEN_DRAW` in the template), so
+  never change what an existing generator draws for a given seed and shape: add a new generator instead.
 
 
 ## Icons
