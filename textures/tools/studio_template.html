@@ -384,9 +384,10 @@ const RANDOM = {twoLayers:.45, trailOverTopo:.6, ownInk:.35, accent:.5, fade:.25
 const MAX_UNDO = 20;                    /* how many random picks Undo can step back through */
 const MAX_TILE_SIDE = 4096;             /* a repeat tile larger than this (layers that line up only far apart) holds layer 1 alone */
 const THUMB_SCALE = .45, THUMB_TILE_MIN = 56, THUMB_TILE_MAX = 160;   /* thumbnail tile width: the pattern's default size x 0.45, kept within 56-160 px */
-/* "Generate a new pattern": three generators taken from the site's randomness lab (/random/). Each draws a mask that tiles
-   by itself (it is drawn on a torus: what leaves one edge comes back on the opposite one) from a seed and one Shape dial
-   (0-100). The pattern's id holds all three, g-<generator>-<seed in base 36>-<shape>, so a design link redraws it: links are
+/* "Generate a new pattern": six generators taken from the site's randomness lab (/random/). Each draws a mask that tiles
+   by itself from a seed and one Shape dial (0-100): most are drawn on a torus (what leaves one edge comes back on the
+   opposite one); the two attractors are one figure with clear paper round it ('seam' says which, in the pattern's note).
+   The pattern's id holds all three, g-<generator>-<seed in base 36>-<shape>, so a design link redraws it: links are
    a public format, so do not change what a generator draws for a given seed and shape (add a new generator instead).
    'shape' maps the dial onto the generator's one real parameter; 'def' is where the dial starts. */
 const GENERATORS = [
@@ -398,8 +399,19 @@ const GENERATORS = [
    shape:{label:"Shape: straighter or curlier", def:40, show:v=>`turns about ${(.05+v/100*.3).toFixed(2)} radians a step`}},
   {id:"stipple", name:"Even stipple", from:"the R2 low-discrepancy sequence (the randomness lab's golden-ratio lattice), sized by a wave that repeats with the tile",
    how:"each dot is placed by the sequence, so the dots never clump or leave holes.",
-   shape:{label:"Shape: fewer or more dots", def:40, show:v=>`${1500+v*30} dots`}}
+   shape:{label:"Shape: fewer or more dots", def:40, show:v=>`${1500+v*30} dots`}},
+  {id:"lattice", name:"Weak-generator lattice", from:"a deliberately small linear congruential generator (x' = a·x + c, wrapped at 2 to the power of its memory bits: the randomness lab's Algorithmic Forge)",
+   how:"each dot is one output plotted against the next, over the generator's whole cycle, so the dots fall on a slanted grid that a good generator would hide; a dot is drawn large when the output after it is in the upper half. The seed picks a and c.",
+   shape:{label:"Shape: fewer or more dots (its memory)", def:40, show:v=>{ const b=8+Math.min(3,Math.floor(v/25)); return `${b}-bit memory, ${2**b} dots`; }}},
+  {id:"clifford", name:"Clifford attractor", from:"the Clifford attractor (x' = sin(a·y) + c·cos(a·x), y' = sin(b·x) + d·cos(b·y)), one of the randomness lab's Advanced models",
+   how:"4,000 orbits of 400 steps, each after 50 steps of warm-up, drawn as one figure in the middle of the tile. The seed picks a, b and d within the lab's dial ranges; a roll whose orbits settle into a few points or a thin loop instead of a strange attractor is passed over for the seed's next roll.",
+   shape:{label:"Shape: morph the figure", def:50, show:v=>`c = ${(.6+v/100*.8).toFixed(2)}`}, seam:"figure"},
+  {id:"dejong", name:"de Jong attractor", from:"the de Jong attractor (x' = sin(a·y) − cos(b·x), y' = sin(c·x) − cos(d·y)), one of the randomness lab's Advanced models",
+   how:"4,000 orbits of 400 steps, each after 50 steps of warm-up, drawn as one figure in the middle of the tile. The seed picks a, b and d within the lab's dial ranges; a roll whose orbits settle into a few points or a thin loop instead of a strange attractor is passed over for the seed's next roll.",
+   shape:{label:"Shape: morph the figure", def:50, show:v=>`c = ${(.1+v/100*1.1).toFixed(2)}`}, seam:"figure"}
 ];
+const GEN_SEAM = {torus:"It is drawn on a torus, so it tiles with no seam",
+                  figure:"It sits in the middle of the tile with clear paper round it, so it repeats as a grid of figures with no seam"};
 const GEN_TILE = 640;                   /* px: a generated mask's size (sharp up to about 800 px wide on the page) */
 const GEN_LEVELS = 16;                  /* alpha steps kept in a generated mask: invisible at texture strengths, and it keeps the
                                            embedded picture to about 60-200 KB instead of 150-700 */
@@ -680,7 +692,7 @@ function genById(id){
     gen:{type:g.id, seed36:seed.toString(36), shape}, patent:null, inventor:null, granted:null, credit:null, url:null, mask:null, data,
     aspect:1, inkCoverage:+cover.toFixed(3), defaultSize:DEFAULT_SIZE,
     defaultOpacity:Math.min(.15,Math.max(.04,Math.round(.055*Math.pow(.5/Math.max(cover,.02),.35)*200)/200)),   /* lighter patterns get more strength, as the registry's defaults do */
-    note:`Generated in your browser from ${g.from}: ${g.how} Seed ${seed.toString(36)}, shape ${shape} (${g.shape.show(shape)}). It is drawn on a torus, so it tiles with no seam; about ${Math.round(cover*100)}% ink. The design link redraws it from the seed. Not a patent, so no credit is needed.`};
+    note:`Generated in your browser from ${g.from}: ${g.how} Seed ${seed.toString(36)}, shape ${shape} (${g.shape.show(shape)}). ${GEN_SEAM[g.seam||"torus"]}; about ${Math.round(cover*100)}% ink. The design link redraws it from the seed. Not a patent, so no credit is needed.`};
   genCache.set(key,p);
   if(genCache.size>24) for(const k of genCache.keys()){ if(genCache.size<=24) break; if(!state.layers.some(l=>l.pat.id===k)) genCache.delete(k); }
   return p;
@@ -743,8 +755,83 @@ const GEN_DRAW = {
       const x=((ox+i*a1)%1)*N, y=((oy+i*a2)%1)*N, r=(.4+4.2*Math.pow(wave(x/N,y/N),1.5))*scale;
       wrapDraw(N,[x-r,y-r,x+r,y+r],(dx,dy)=>{ ctx.beginPath(); ctx.arc(x+dx,y+dy,r,0,2*Math.PI); ctx.fill(); });
     }
+  },
+  lattice(ctx, N, rng, shape){                             /* x' = (a x + c) mod 2^bits: a = 1 mod 4 and c odd give the full cycle */
+    const bits=8+Math.min(3,Math.floor(shape/25)), m=2**bits;
+    const a=4*(1+Math.floor(rng()*(m/4-1)))+1, c=2*Math.floor(rng()*m/2)+1;   /* a/m stays about the same when the memory changes */
+    const xs=new Uint32Array(m); for(let i=0,v=0;i<m;i++){ xs[i]=v; v=(a*v+c)%m; }
+    const k=N/512*Math.pow(256/m,.25);                      /* more dots are drawn a little smaller */
+    ctx.fillStyle="#fff";
+    for(let i=0;i<m;i++){
+      const x=xs[i]/m*N, y=xs[(i+1)%m]/m*N, r=(xs[(i+2)%m]/m>=.5?3:1.6)*k;   /* the cycle repeats, so (i+1) and (i+2) wrap to its start */
+      wrapDraw(N,[x-r,y-r,x+r,y+r],(dx,dy)=>{ ctx.beginPath(); ctx.arc(x+dx,y+dy,r,0,2*Math.PI); ctx.fill(); });
+    }
+  },
+  clifford(ctx, N, rng, shape){ drawAttractor(ctx, N, rng, ()=>ATTRACTORS.clifford(rng, shape)); },
+  dejong(ctx, N, rng, shape){ drawAttractor(ctx, N, rng, ()=>ATTRACTORS.dejong(rng, shape)); }
+};
+/* The attractors: the seed's next three numbers pick a, b and d inside the randomness lab's dial ranges, the Shape dial sets c.
+   step(s) moves the point s = [x, y] one step; jac(s, v) multiplies the tangent vector v by the map's Jacobian at s.
+   The ranges, the ATT_ numbers and the probe's starts decide which figure a seed draws: changing them changes saved designs. */
+const ATTRACTORS = {
+  clifford(rng, shape){                                     /* x' = sin(a y) + c cos(a x), y' = sin(b x) + d cos(b y) */
+    const a=-1.85+rng()*.55, b=1.55+rng()*.55, c=.6+shape/100*.8, d=.3+rng()*.8;
+    return { step(s){ const x=s[0], y=s[1]; s[0]=Math.sin(a*y)+c*Math.cos(a*x); s[1]=Math.sin(b*x)+d*Math.cos(b*y); },
+             jac(s,v){ const x=s[0], y=s[1], u=v[0], w=v[1]; v[0]=-c*a*Math.sin(a*x)*u+a*Math.cos(a*y)*w; v[1]=b*Math.cos(b*x)*u-d*b*Math.sin(b*y)*w; } };
+  },
+  dejong(rng, shape){                                       /* x' = sin(a y) - cos(b x), y' = sin(c x) - cos(d y) */
+    const a=1.2+rng()*.8, b=1.5+rng()*.8, c=.1+shape/100*1.1, d=1.5+rng()*.4;
+    return { step(s){ const x=s[0], y=s[1]; s[0]=Math.sin(a*y)-Math.cos(b*x); s[1]=Math.sin(c*x)-Math.cos(d*y); },
+             jac(s,v){ const x=s[0], y=s[1], u=v[0], w=v[1]; v[0]=b*Math.sin(b*x)*u+a*Math.cos(a*y)*w; v[1]=c*Math.cos(c*x)*u+d*Math.sin(d*y)*w; } };
   }
 };
+const ATT_TRIES = 30, ATT_LYAP = .05, ATT_COVER = .06, ATT_MARGIN = .07;
+function attractorBounds(P, n){
+  let x0=Infinity, x1=-Infinity, y0=Infinity, y1=-Infinity;
+  for(let i=0;i<n;i+=2){ const x=P[i], y=P[i+1]; if(x<x0) x0=x; if(x>x1) x1=x; if(y<y0) y0=y; if(y>y1) y1=y; }
+  return {x0, x1, y0, y1, side:Math.max(x1-x0, y1-y0)||1e-9};
+}
+/* Is this roll a strange attractor? 200 short orbits from fixed starts give the mean largest Lyapunov exponent (above 0.05:
+   chaotic) and the share of a 64 x 64 grid over the figure that they light (6% or more: not a few points or a thin loop).
+   Averaged over many orbits, the answer does not hang on the last digit of a sine, which can differ between browsers. */
+function attractorProbe(map){
+  const r=mulberry32(99), s=new Float64Array(2), v=new Float64Array(2), P=new Float64Array(200*300*2); let L=0, n=0;
+  for(let o=0;o<200;o++){
+    s[0]=r()*.2-.1; s[1]=r()*.2-.1; for(let i=0;i<50;i++) map.step(s);
+    v[0]=1; v[1]=0;
+    for(let i=0;i<300;i++){ map.jac(s,v); const m=Math.hypot(v[0],v[1])||1e-300; L+=Math.log(m); v[0]/=m; v[1]/=m; map.step(s); P[n++]=s[0]; P[n++]=s[1]; }
+  }
+  const b=attractorBounds(P,n), G=64, occ=new Uint8Array(G*G); let lit=0;
+  for(let i=0;i<n;i+=2){ const k=Math.min(G-1,Math.floor((P[i]-b.x0)/b.side*G))*G+Math.min(G-1,Math.floor((P[i+1]-b.y0)/b.side*G)); if(!occ[k]){ occ[k]=1; lit++; } }
+  return {lyap:L/(200*300), cover:lit/(G*G)};
+}
+function drawAttractor(ctx, N, rng, roll){
+  let map=null, best=null;
+  for(let t=0;t<ATT_TRIES && !map;t++){                    /* a roll that fails is passed over for the seed's next one */
+    const m=roll(), q=attractorProbe(m);
+    if(q.lyap>ATT_LYAP && q.cover>=ATT_COVER) map=m;
+    else if(!best || q.lyap>best.lyap) best={m, lyap:q.lyap};
+  }
+  map=map||best.m;                                          /* 30 failed rolls in a row: keep the most chaotic one */
+  const M=4000, S=400, P=new Float32Array(M*S*2), s=new Float64Array(2); let n=0;
+  for(let o=0;o<M;o++){
+    s[0]=rng()*.2-.1; s[1]=rng()*.2-.1; for(let i=0;i<50;i++) map.step(s);
+    for(let i=0;i<S;i++){ map.step(s); P[n++]=s[0]; P[n++]=s[1]; }
+  }
+  const b=attractorBounds(P,n), k=N*(1-2*ATT_MARGIN)/b.side, cx=(b.x0+b.x1)/2, cy=(b.y0+b.y1)/2, d=new Float32Array(N*N);
+  for(let i=0;i<n;i+=2){                                    /* centred, the longer side 86% of the tile: spread each point over 4 pixels */
+    const x=(P[i]-cx)*k+N/2, y=(P[i+1]-cy)*k+N/2, x0=Math.floor(x), y0=Math.floor(y), fx=x-x0, fy=y-y0;
+    if(x0<0||y0<0||x0+1>=N||y0+1>=N) continue;
+    d[y0*N+x0]+=(1-fx)*(1-fy); d[y0*N+x0+1]+=fx*(1-fy); d[(y0+1)*N+x0]+=(1-fx)*fy; d[(y0+1)*N+x0+1]+=fx*fy;
+  }
+  let mx=0; for(let i=0;i<d.length;i++){ d[i]=Math.log1p(d[i]); if(d[i]>mx) mx=d[i]; }
+  const B=2048, h=new Uint32Array(B); let nz=0;             /* the 99.7th percentile of the lit pixels sets full ink */
+  for(let i=0;i<d.length;i++) if(d[i]>0){ h[Math.min(B-1,Math.floor(d[i]/mx*B))]++; nz++; }
+  let c=0, hi=mx; for(let i=0;i<B;i++){ c+=h[i]; if(c>=nz*.997){ hi=(i+1)/B*mx; break; } }
+  const img=ctx.createImageData(N,N), o=img.data;
+  for(let i=0;i<d.length;i++){ o[i*4]=o[i*4+1]=o[i*4+2]=255; o[i*4+3]=Math.round(255*Math.pow(Math.min(1,d[i]/hi),.7)); }
+  ctx.putImageData(img,0,0);
+}
 
 /* Change a layer's pattern. Its strength keeps the same proportion to the pattern's own default (see the comment on the
    pattern list's onchange); keepStrength leaves it as it is (a generated pattern's Shape dial). */
