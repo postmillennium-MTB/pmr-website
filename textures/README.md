@@ -69,11 +69,22 @@ text in each entry's `credit` field.
 
 1. Open `studio/index.html` in a browser (double-click is fine).
 2. Pick a color preset, or set your own ink and paper colors. **Random colors**
-   rolls a new ink and paper at random (always at least 4:1 contrast).
+   rolls a new ink and paper at random (always at least 4:1 contrast). **Random design**
+   (at the top) rolls the colors and the patterns; **Random patterns** (under the layers)
+   keeps your colors. A random pick has one or two layers: the second is always a light
+   pattern (under 30% ink), the switchback trail only appears over the contours, about one in
+   four gets a fade, and about a third of two-layer picks give layer 2 its own ink that meets
+   CLAUDE.md's 15 / 8 ΔE rule against the first. Strengths start at each pattern's default
+   (x 1.25 on dark paper) and are lowered until body text reads at 4.5:1. **Undo** (next to each
+   random button) steps back through the last 20 picks. The odds are in `RANDOM` in the data block.
 3. Pick a pattern for layer 1 and adjust ink strength until body text stays easy
-   to read. **Add a layer** stacks up to three patterns; each has its own
-   strength, size, and optionally its own ink color. A pattern that has an accent
-   ink (the moose's pink) shows a tick box for it on its layer.
+   to read. **Browse the patterns as pictures** opens thumbnails of every pattern in the
+   layer's ink and the paper, with a filter by kind (patents, generated, site artwork).
+   **Add a layer** stacks up to three patterns; each has its own
+   strength, size, and optionally its own ink color. **Shift across** and **Shift down** move a
+   layer's pattern by a share of one tile (0-100%), to move a motif off a headline or set two
+   layers against each other; it is written as `mask-position`, only when a layer is shifted. A
+   pattern that has an accent ink (the moose's pink) shows a tick box for it on its layer.
 4. Optional **fade** per layer: top to bottom, bottom to top, left to right or
    right to left, with a "full strength until" point and a "strength left at the
    far edge" floor. Fade one layer out while another fades in to blend patterns.
@@ -103,7 +114,7 @@ text in each entry's `credit` field.
     Winter and 2049 get the site's own carpet boost (x 7/5.5 and x 6.5/5.5). If the working
     colors are a preset, its boost is taken out first. Click a theme to work in it.
 11. **Keep or share a design.** The page address always holds the current design after `#`
-    (colors, layers, image size and scale, the text on the image; not a logo), so a bookmark
+    (colors, layers and their shifts, image size and scale, the text on the image; not a logo), so a bookmark
     reopens it. **Copy a link to this design** copies it (from a double-clicked file it copies a
     link to the hosted studio). A link with a pattern the studio does not have opens without that
     layer and says so. **Start over** clears it.
@@ -121,8 +132,9 @@ a double-clicked file too.
 
 - **Size:** pick a standard one or type your own (64 to 8192 px a side). The list has phones
   (iPhone 15 to 17 and Pro Max, Android), tablets (iPad), desktops (Full HD, QHD, 4K, 5K,
-  ultrawide, MacBooks) and social and web (Instagram post, portrait and story, YouTube banner
-  and thumbnail, Facebook cover, X header, LinkedIn banner, link preview). It lives in
+  ultrawide, MacBooks), social and web (Instagram post, portrait and story, YouTube banner
+  and thumbnail, Facebook cover, X header, LinkedIn banner, link preview) and print at 300 dpi
+  (4 x 6 and 5 x 7 in photos, 8 x 10 in, a 3 in sticker, US Letter, A4, an 11 x 14 in poster). It lives in
   `IMAGE_SIZES` in the data block of `tools/studio_template.html`. The iPhone 17 family and
   iPhone Air (1260 x 2736) were **checked online in December 2026**; the rest are the published
   pixel sizes as of mid-2026, typed in from memory and **not re-checked**. Devices and platforms
@@ -141,9 +153,23 @@ a double-clicked file too.
   profile-photo corner. These come from design guides checked in December 2026, not from the
   platforms, and they disagree with each other; no figure was found for LinkedIn or Facebook, so
   those have no guide.
-- **A zip of a whole group:** every phone, tablet, desktop or social size at once, at the same
-  pattern scale and file type, in one `.zip` (stored, not recompressed). A group of desktop PNGs
-  can reach 100 MB or more; JPEG is far smaller.
+- **A zip of a whole group:** every phone, tablet, desktop, social or print size at once, at the
+  same pattern scale and file type, in one `.zip` (stored, not recompressed). A group of desktop
+  PNGs can reach 100 MB or more; JPEG is far smaller.
+- **Print:** a print size (either way up, so a custom 1800 x 1200 counts as 6 x 4 in) is marked
+  300 dpi in the file: a PNG `pHYs` chunk, or the density in the JPEG's JFIF header. Without it,
+  photo and print software assumes 72 or 96 dpi and opens the file three or four times too big.
+  The info line gives the size in inches and the layer 1 tile in inches. Screen sizes are left as
+  the browser writes them.
+- **One repeat tile:** under "One repeat tile", a single tile that repeats with no seam, for a
+  design tool's pattern fill, a print shop or a CSS `background-image`, at the pattern scale set
+  above and with the layers' shifts. Either ink on paper at the strengths set, or ink alone at
+  full strength on a see-through background (set the strength in the other tool). With more than
+  one layer the tile is the smallest size every layer's repeat fits into (520 and 260 give 520);
+  layers that line up only far apart (520 and 216 line up every 14,040 px) give a tile of layer 1
+  alone, and the studio says so. A single generated (vector) pattern can also be saved as an SVG
+  that keeps the pattern's own drawing and paints the ink through it as a mask. Fades are left
+  out. A print size above also marks the tile 300 dpi.
 - **Pattern scale:** 1 draws each pattern at the pixel size set on its layer (a 520 px pattern
   is 520 px in the image), so the same pattern is relatively smaller on a 4K desktop than on a
   phone. Raise the scale to make it bigger. The studio warns when a picture is stretched past
@@ -153,9 +179,8 @@ a double-clicked file too.
 - **Strength:** the studio's defaults (4-7% for the carpets) are tuned to sit behind text. A
   wallpaper can take much more: 15-40% reads well (the slider stops at 40%). Raise the strength
   on each layer until it looks right.
-- **What it does not do:** it adds no text, logo or safe-area guides (a YouTube banner shows
-  only its middle on phones), "Show at full strength" is not applied to the image, and a fade
-  runs across the whole image.
+- **What it does not do:** "Show at full strength" is not applied to the image, and a fade runs
+  across the whole image (a tile leaves it out).
 - **Limits:** 16.8 megapixels (4096 x 4096), the largest canvas iPhone Safari will draw. A 4K
   or 5K PNG with several layers can be 10-20 MB; JPEG is much smaller and fine for social posts.
 - **Rights:** the patent patterns are public-domain source material, but the credit line the
@@ -168,6 +193,13 @@ a double-clicked file too.
   second ink color, a fractional scale), 2.3 for the very fine hatching of `crowe-1884-14685`
   (a different downscale filter, about 1% of tone). There is no seam at the tile edges at a
   fractional scale. Files open at exactly the size asked, from 1080 x 1350 to 5120 x 2880.
+  A shifted layer in the picture is the unshifted one moved by exactly the shift (no pixel
+  differs), in the same direction as the preview's `mask-position`. A 2 x 2 block of a downloaded
+  tile matches the picture drawn at that size pixel for pixel, and the SVG tile of the spoked
+  wheels matches its PNG tile to 0.2 levels on average (9 at most, at anti-aliased edges). The
+  picture now takes each tile's shape from `aspect` (written by `tools/build_studio.py`), since a
+  browser rounds the isometric cubes' 34.64 px width to 35: that pattern used to come out about
+  1% squashed in pictures, and now repeats every 145.5 px down like the CSS.
   **Not tested:** Safari (iPhone, iPad, Mac) and Firefox; on an iPhone the Download button may
   open the picture instead of saving it, so check it before relying on it there.
 
