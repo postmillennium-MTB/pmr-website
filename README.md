@@ -13,9 +13,8 @@ following the [PMR build standard](https://github.com/postmillennium-MTB) used
 across the org: single file, mobile-first CSS, a contiguous data block, and
 confidence-tiered sourcing for anything factual.
 
-> Note: an earlier `CLAUDE.md` in this repo described a Next.js/Tailwind/TypeScript
-> stack. That doesn't match what's actually here — this is plain static HTML.
-> Treat this README as the current source of truth until that file is updated.
+`CLAUDE.md` holds the working instructions for Claude Code sessions in this repo
+(conventions, the texture workflow, color and icon rules, the PR routine).
 
 ## Structure
 
@@ -26,12 +25,17 @@ confidence-tiered sourcing for anything factual.
   `headwaters-ledger/`, `weagle/`, `pump-track/`, `metric-clock/`,
   `sports-popularity/`, `singletrack-density/`, `mtb-weight-price/`,
   `MTB-inflation/`, `wheel-comparison-widget2/`, `maintenance/`, `bmx/`,
-  `dst/`, `1977/`, `autonomy-paradox/`, `studies/`, `stickers/`, `privacy/`),
+  `dst/`, `1977/`, `autonomy-paradox/`, `studies/`, `stickers/`, `privacy/`,
+  `JBike6/` (bicycle dynamics workbench), `dirt-bike/` (Red Dirt MX, a game),
+  `quill/` (The Quill and the Compass), `random/` (STOCHASTIC_OS)),
   each with its own `index.html`.
 - `images/` — shared site assets, including the carpet texture (below).
-- `textures/` — recolorable background patterns (carpet masks from 1880s design
-  patents) plus a studio page to recolor them and copy the CSS. See
-  `textures/README.md`. Not linked from the site or the sitemap.
+- `textures/` — twenty recolorable background patterns (carpets and a tire tread from
+  expired design patents, generated patterns, and the site's own artwork) plus the
+  Texture Studio (`textures/studio/`), which recolors them, copies the CSS and downloads
+  a wallpaper or social image. See `textures/README.md`. The studio is not linked from
+  the site or the sitemap, but the homepage loads one mask by URL
+  (`textures/masks/crowe-1882-13106.webp`), so do not rename or move a mask file.
 - `sitemap.xml` / `robots.txt` — SEO, kept in sync with the tool directory.
 - `CNAME` — GitHub Pages custom domain pin (`www.postmillenniumrenaissance.com`).
 

@@ -74,21 +74,65 @@ text in each entry's `credit` field.
    far edge" floor. Fade one layer out while another fades in to blend patterns.
 5. **Using it in a project with Claude Code:** copy the **Paste into Claude Code**
    block and paste it into the conversation. It holds the instructions, the CSS, the
-   `<div>`s, the per-theme variables and the credit line, and is about 4 KB with the
-   default **Short** form (the masks load from the hosted site). The
-   **Self-contained** tab gives the same block with the masks embedded (100 KB or
-   more), for single-file tools that must work offline or double-clicked.
+   `<div>`s, the per-theme variables and the credit line. With the default **Short**
+   form (the masks load from the hosted site) it is about 1.5 KB for one picture mask
+   and 3-4.5 KB for a vector tile, which is embedded either way. The **Self-contained**
+   tab gives the same block with every mask embedded: about 16 KB for the trail, 80-130 KB
+   for a carpet, for single-file tools that must work offline or double-clicked.
 6. **Doing it by hand:** copy the CSS from "CSS only", add the `<div>`s the studio
    lists (`texture`, then `texture-2`, `texture-3` for extra layers) as the first
    children of `<body>`, and give `<body>` `position:relative`. The "Put it on the
    page" box has the exact text.
 7. Put the credit line the studio generates in the page footer (procedural patterns
    need none).
+8. **Or download a picture instead of CSS:** a wallpaper, social post or banner at a
+   standard size. See "Download an image" below.
 
 To recolor for another color scheme later, change only the CSS variables,
 `--tex-ink` and `--tex-opacity` (plus `--tex-2-opacity` etc. for extra layers, and
 `--tex-2-ink` if a layer has its own ink), per theme. The "Per-theme colors" box gives the
 block to paste for each theme.
+
+## Download an image (wallpapers, social posts, banners)
+
+The **Download as an image** section draws your layers, colors and fades into a picture and
+saves it as a PNG or JPEG. It is made in the browser: nothing is uploaded, and it works from
+a double-clicked file too.
+
+- **Size:** pick a standard one or type your own (64 to 8192 px a side). The list has phones
+  (iPhone 15 to 17 and Pro Max, Android), tablets (iPad), desktops (Full HD, QHD, 4K, 5K,
+  ultrawide, MacBooks) and social and web (Instagram post, portrait and story, YouTube banner
+  and thumbnail, Facebook cover, X header, LinkedIn banner, link preview). It lives in
+  `IMAGE_SIZES` in the data block of `tools/studio_template.html`. These are the published
+  pixel sizes as of mid-2026, typed in from memory and **not re-checked online**; devices and
+  platforms change them, so check one that matters, edit the list and rebuild. A wallpaper is
+  cropped to fit the screen, so the shape matters more than the last pixel.
+- **Pattern scale:** 1 draws each pattern at the pixel size set on its layer (a 520 px pattern
+  is 520 px in the image), so the same pattern is relatively smaller on a 4K desktop than on a
+  phone. Raise the scale to make it bigger. The studio warns when a picture is stretched past
+  about 1.25 times its own width (the masks are 800 px, so a tile much bigger than 1000 px looks
+  soft); the vector tiles (carbon twill, graph paper, pile and grain) stay sharp at any scale.
+  Graph paper's 1 px lines stay sharp only at a whole-number scale (1 or 2).
+- **Strength:** the studio's defaults (4-7% for the carpets) are tuned to sit behind text. A
+  wallpaper can take much more: 15-40% reads well (the slider stops at 40%). Raise the strength
+  on each layer until it looks right.
+- **What it does not do:** it adds no text, logo or safe-area guides (a YouTube banner shows
+  only its middle on phones), "Show at full strength" is not applied to the image, and a fade
+  runs across the whole image.
+- **Limits:** 16.8 megapixels (4096 x 4096), the largest canvas iPhone Safari will draw. A 4K
+  or 5K PNG with several layers can be 10-20 MB; JPEG is much smaller and fine for social posts.
+- **Rights:** the patent patterns are public-domain source material, but the credit line the
+  studio generates is still recommended if you publish a picture made from one. The site's own
+  artwork (`moose-skulls`, `moose-train-glove-tree`) is not licensed by `LICENSE` (see the root
+  README), so what you do with a picture made from it is the owner's call.
+- **How it was checked:** in Chromium only. The picture was compared with the studio's own CSS
+  on a bare page at a whole-pixel position: the mean difference is 0.07-0.35 levels out of 255
+  for every case tried (one layer and three, fades in all four directions, an accent layer, a
+  second ink color, a fractional scale), 2.3 for the very fine hatching of `crowe-1884-14685`
+  (a different downscale filter, about 1% of tone). There is no seam at the tile edges at a
+  fractional scale. Files open at exactly the size asked, from 1080 x 1350 to 5120 x 2880.
+  **Not tested:** Safari (iPhone, iPad, Mac) and Firefox; on an iPhone the Download button may
+  open the picture instead of saving it, so check it before relying on it there.
 
 ## Which CSS form to use
 
@@ -102,9 +146,12 @@ self-contained form. That adds roughly 40-100 KB to `index.html` per pattern.
 
 ## Rules of thumb
 
-- **Strength:** 4-7% ink. These patterns are 49-66% ink at full strength, so they
-  look like heavy black print if shown near 100%. The studio's default per pattern
-  is in `patterns.json`.
+- **Strength:** the filled carpets are 42-66% ink at full strength, so they look like
+  heavy black print if shown near 100%; behind text they want 4.5-7%. Thin line art needs
+  more (8-15%) and the dashed trail 40%. The studio applies each pattern's default when you
+  pick it (`defaultOpacity` in `patterns.json`) and keeps your own adjustment in proportion.
+  The homepage runs its textured layer (`crowe-1882-13106`) at 11-16% (`--tex-opacity`) and
+  its page carpet at 5.5-7% (`--carpet-ink`).
 - **Dark themes:** a light ink on a dark ground needs slightly more strength
   (the PMR site uses 6.5-7% on its dark themes vs 5.5% on light ones).
 - **Layers:** one layer is the safe default. Two large patterns of similar scale can
@@ -125,16 +172,18 @@ self-contained form. That adds roughly 40-100 KB to `index.html` per pattern.
 - **Moose skulls (site artwork):** a continuous-tone mask (the antlers are full ink, the mid-grey ferns, mountains and sloths about 60%), so one ink color keeps the depth of the picture. Mean ink is 21% but the antlers reach 100%, so 6-10% strength (the studio's default is 8%). It is figurative: 400 px or larger (default 520). The original is light motifs on a dark ground, so a pale ink on a dark paper looks like it; on a light theme the antlers print darkest. The `postmillenniumrenaissance.com` mark is part of the picture and repeats with the tile. **Pink accents:** tick "Add the pink accents as their own ink" on its layer. They are a second mask (1% mean ink), written as a layer of their own just above it at the same size and fade, with their own ink color and strength (default `#FA6DAF` at 45%; the accents are thin, so they take far more strength than the pattern). It counts as one of the three layers.
 - **Moose, trains, gloves and trees (site artwork):** a continuous-tone mask of a color illustration, so its colors become tones of one ink (linework full ink, green and brown about 80%, grey skulls and antlers about 60%, gold petals about 35%), 38% mean ink. Dark ink on a light paper reads like the original (the Day preset is close to its own cream and brown). 6-10% strength (the studio's default is 8%), 400 px or larger (default 520). No accent ink: it has four colors, not one.
 - **Regenerating:** `python3 tools/make_procedural.py` rebuilds the contours, the guilloché, the twill tile and the trail; edit the numbers at the top of each function to change the design.
-- **Pattern size:** the PMR site uses 520 px. The fine-grid pattern (13,105)
-  blurs when shown smaller than about 400 px.
+- **Pattern size:** the homepage's page carpet is 520 px and its textured layer
+  (`crowe-1882-13106`) is 136 px. The fine-grid pattern (13,105) blurs when shown smaller
+  than about 400 px.
 
 ## What is real and what is adapted
 
-Only `crowe-1884-14685` is a patent's own drawing. The other four patents'
-drawings are single swatches that do not repeat, so they were redrawn with an AI
-image model and their edges repaired to wrap. They are labeled "adapted" in
-`patterns.json` and in the studio. **Never describe an adapted pattern as the
-patent's drawing.** See `PROVENANCE.md`.
+Two patterns are a patent's own drawing: `crowe-1884-14685` (US D 14,685) and
+`us-d268339` (the Comp III tire tread), each cropped to a repeat that wraps. The other nine
+patent patterns (eight carpets and the 1927 textile D 74,141) came from single swatches
+that do not repeat, so they were redrawn with an AI image model and their edges repaired to
+wrap. They are labeled "adapted" in `patterns.json` and in the studio. **Never describe an
+adapted pattern as the patent's drawing.** See `PROVENANCE.md`.
 
 ## Folder map
 
@@ -151,7 +200,7 @@ patent's drawing.** See `PROVENANCE.md`.
 | `masks/moose-pattern-tile.jpg` | Source tile for `moose-skulls`: a copy of the US guide's `moose-pattern-tile.jpg` (not served by the studio; kept to regenerate the mask) |
 | `masks/USD268339S.png` | Source scan for `us-d268339` (not served by the studio; kept to regenerate the mask) |
 | `patterns.json` | The registry: id, patent, status, ink coverage, default strength |
-| `studio/index.html` | The recolor-and-copy-CSS page (built; masks embedded) with layers, fades and a random-color button |
+| `studio/index.html` | The recolor-and-copy-CSS page (built; masks embedded) with layers, fades, a random-color button and a download-as-an-image section |
 | `ADD-A-PATTERN.md` | The step-by-step workflow for adding a pattern: what to provide, what to check, what to update |
 | `prompts/redraw-patent-as-tile.md` | The Gemini prompt used to redraw a single-swatch patent as a seamless tile, with notes and a revision log |
 | `tools/make_mask.py` | Black-on-white image to alpha mask (downscale, then Otsu with soft ramp). `--tone=GROUND,INK` makes a continuous-tone mask from artwork instead, and `--accent=FROM,TO` cuts a picture's one accent color from a colour image (both used for `moose-skulls`) |
