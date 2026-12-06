@@ -67,7 +67,12 @@ text in each entry's `credit` field.
 
 ## Use it (no code editing)
 
-1. Open `studio/index.html` in a browser (double-click is fine).
+1. Open `studio/index.html` in a browser (double-click is fine). On a wide screen (1100 px and
+   up) the controls sit on the left and the preview stays pinned on the right while you scroll, and
+   the image section does the same with its picture. On a narrower screen, a small preview slides
+   down from the top as soon as you adjust something while the full preview is out of view; it goes
+   when the full preview comes into view, **Hide** puts it away, and tapping it scrolls to the full
+   preview.
 2. Pick a color preset, or set your own ink and paper colors. **Random colors**
    rolls a new ink and paper at random (always at least 4:1 contrast). **Random design**
    (at the top) rolls the colors and the patterns; **Random patterns** (under the layers)
