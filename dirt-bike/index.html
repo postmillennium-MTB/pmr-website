@@ -263,6 +263,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <div class="ex">
       <button class="trk spin" data-act="spin" aria-label="Trick: 360 spin">360</button>
       <button class="trk wheelie" data-act="wheelie" aria-label="Wheelie, hold">WHEELIE</button>
+      <button class="trk wheelie" data-act="stoppie" aria-label="Stoppie, hold">STOPPIE</button>
       <button class="trk turbo" data-act="turbo" aria-label="Turbo, tap on or off">TURBO</button>
     </div>
     <div class="cluster">
@@ -322,7 +323,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Ride to the finish flag. Gas builds speed for the jumps; in the air, lean back or forward to rotate the bike and hold a trick button to throw a trick. Let go of the trick before you land, and land with both wheels on the dirt, or you crash and go back to the last checkpoint.</p>
     <p id="iosTip" style="display:none;margin-top:8px"><b>iPhone / iPad:</b> tap Share, then <b>Add to Home Screen</b>, and open the game from there to play full screen. If there's no sound, check the ring/silent switch.</p>
     <h3>Touch screen</h3>
-    <p>Left thumb: the two round arrows lean the bike back and forward; hold WHEELIE (next to 360) to pull a wheelie. Right thumb: GAS and BRAKE, with the six trick buttons just above. You can slide your thumb from GAS up to a trick and back without lifting it.</p>
+    <p>Left thumb: the two round arrows lean the bike back and forward; hold WHEELIE (next to 360) to pull a wheelie. Right thumb: GAS and BRAKE, with the nine trick buttons just above. You can slide your thumb from GAS up to a trick and back without lifting it.</p>
     <h3>Wheelies and stoppies</h3>
     <p>Hold the <b>wheelie</b> button (<kbd>Q</kbd>, Left Shift, clicking the left stick, or pulling the left stick back) and the bike lifts the front wheel and holds it there. It can't flip over backwards, and it adds gas for you. Lean back or forward to hold it a little higher or lower. Brake when you're going slowly and the bike does a <b>stoppie</b> by itself, back wheel up, and it can never go over the bars. Both score points.</p>
     <h3>Turbo</h3>
@@ -335,6 +336,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Tap <b>Difficulty</b> on the main menu for 100 levels. Levels 1 to 20 get harder one by one; 21 to 100 stay hard and get longer, with more drops and canyons. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Wheelies</h3>
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
+    <h3>Stoppies</h3>
+    <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
+    <h3>More tricks</h3>
+    <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
     <h3>Steep climbs</h3>
     <p>Front Range is the steepest track. Stay on the gas all the way up a climb. On Easy and Normal the bike won't flip over backwards; on Pro, lean forward to keep the front wheel down.</p>
     <h3>Canyons</h3>
@@ -487,7 +492,7 @@ const PHYS = {
   I: 1100,            // pitch inertia (per unit mass), px^2
   wr: 16,             // wheel radius
   rear: [-34, -22], front: [36, -22],   // axle offsets from centre of mass
-  airLean: 24, airMaxW: 10.5, airDamp: 1.6, groundLean: 9,
+  airLean: 21, airMaxW: 9.2, airDamp: 1.6, groundLean: 9,
   subSteps: 5            // at the 120 Hz game step: physics runs at 600 Hz
 };
 
@@ -509,6 +514,12 @@ const TRICKS = [
     pose: pose({ hip:[-8,22], sh:[4,42], head:[10,52], nk:[-24,23], nf:[-44,16] }) },
   { id:'cliff', name:'Cliffhanger', pts:400, rate:520,
     pose: pose({ hip:[2,36], sh:[0,58], head:[4,68], nk:[16,34], nf:[18,24], fk:[14,32], ff:[16,24], ne:[-4,68], nh:[-8,80], fe:[6,68], fh:[8,80] }) },
+  { id:'lazyboy', name:'Lazy Boy', pts:350, rate:460,   // lie back on the seat, feet up on the bars
+    pose: pose({ hip:[-14,26], sh:[-36,34], head:[-47,38], nk:[2,34], nf:[16,26], fk:[0,32], ff:[14,24], ne:[-30,24], nh:[-22,18], fe:[-32,26], fh:[-24,20] }) },
+  { id:'kiss', name:'Kiss of Death', pts:450, rate:560,   // handstand on the bars, legs straight up
+    pose: pose({ hip:[8,68], sh:[16,40], head:[22,32], nk:[2,90], nf:[-4,110], fk:[4,90], ff:[-2,110], ne:[16,32], nh:[16,22], fe:[14,32], fh:[14,22] }) },
+  { id:'saran', name:'Saran Wrap', pts:300, rate:380,   // swing a leg round the front of the bars, one hand off
+    pose: pose({ hip:[-6,24], sh:[4,44], head:[10,54], nk:[22,34], nf:[40,28], ne:[8,50], nh:[2,60] }) },
 ];
 const FLIP_PTS = { back: 1000, front: 1200 };
 /* 360: the bike turns flat, around the vertical axis (drawn as the side view squashing to edge-on and back).
@@ -695,16 +706,17 @@ const ACTIONS = [
   ['throttle','Gas'],['brake','Brake'],['leanBack','Lean back'],['leanFwd','Lean forward'],
   ['trick0','Trick: Superman'],['trick1','Trick: Can-Can'],['trick2','Trick: Heel Clicker'],
   ['trick3','Trick: No-Hander'],['trick4','Trick: Nac-Nac'],['trick5','Trick: Cliffhanger'],
-  ['spin','Trick: 360 spin'],['wheelie','Wheelie (hold)'],['turbo','Turbo (tap on/off)'],['respawn','Back to checkpoint'],['pause','Pause'],
+  ['trick6','Trick: Lazy Boy'],['trick7','Trick: Kiss of Death'],['trick8','Trick: Saran Wrap'],
+  ['spin','Trick: 360 spin'],['wheelie','Wheelie (hold)'],['stoppie','Stoppie (hold)'],['turbo','Turbo (tap on/off)'],['respawn','Back to checkpoint'],['pause','Pause'],
 ];
 const DEFAULT_KEYS = {
   throttle:['ArrowUp','KeyW'], brake:['ArrowDown','KeyS'], leanBack:['ArrowLeft','KeyA'], leanFwd:['ArrowRight','KeyD'],
   trick0:['KeyJ','Digit1'], trick1:['KeyK','Digit2'], trick2:['KeyL','Digit3'], trick3:['KeyU','Digit4'],
-  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], spin:['Space','KeyH'], wheelie:['KeyQ','ShiftLeft'], turbo:['KeyE','KeyT'], respawn:['KeyR',null], pause:['Escape','KeyP'],
+  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], trick6:['KeyN','Digit7'], trick7:['KeyM','Digit8'], trick8:['KeyB','Digit9'], stoppie:['KeyZ', null], spin:['Space','KeyH'], wheelie:['KeyQ','ShiftLeft'], turbo:['KeyE','KeyT'], respawn:['KeyR',null], pause:['Escape','KeyP'],
 };
 /* Standard Gamepad mapping: 0 A,1 B,2 X,3 Y,4 LB,5 RB,6 LT,7 RT,8 Back,9 Start,12-15 D-pad U D L R */
 const DEFAULT_PAD = { throttle:7, brake:6, leanBack:14, leanFwd:15, trick0:0, trick1:1, trick2:2, trick3:3,
-  trick4:4, trick5:5, spin:11, wheelie:10, turbo:12, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
+  trick4:4, trick5:5, trick6:null, trick7:null, trick8:null, stoppie:13, spin:11, wheelie:10, turbo:12, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
 const BIKE_COLORS = { orange:'#e8761c', red:'#d6312b', blue:'#2c64d8', green:'#3da33a', yellow:'#f2c218', purple:'#8a44c9',
   black:'#2e2f36', white:'#e9e7e1', pink:'#e0559a', teal:'#14a39a', gold:'#d4a92a', lime:'#86c232', navy:'#2b4384', sky:'#4fb0e6', brown:'#8a5a34', rainbow:'#e8761c' };
 const PAINT_COST = { black:200, white:200, pink:300, teal:300, gold:600, lime:250, navy:250, sky:250, brown:150, rainbow:1500 };   // the rest are free
@@ -730,7 +742,7 @@ const UPGRADES = [
   { id:'engine', name:'Engine',       what:'Top speed',    each:'+2 mph top speed per level',               cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000, 16100, 18520, 21300, 24490, 28160, 32380, 37240, 42830, 49250, 56640] },
   { id:'pipe',   name:'Exhaust pipe', what:'Acceleration', each:'+8% acceleration per level',               cost:[140, 250, 400, 600, 860, 1150, 1490, 1900, 2420, 3100, 3560, 4090, 4700, 5400, 6210, 7140, 8210, 9440, 10860, 12490, 14360, 16510, 18990, 21840, 25120, 28890, 33220, 38200, 43930, 50520] },
   { id:'tires',  name:'Knobby tires', what:'Grip',         each:'+6% grip on climbs and jump faces',         cost:[110, 210, 340, 520, 750, 1040, 1320, 1670, 2130, 2760, 3170, 3650, 4200, 4830, 5550, 6380, 7340, 8440, 9710, 11170, 12850, 14780, 17000, 19550, 22480, 25850, 29730, 34190, 39320, 45220] },
-  { id:'shocks', name:'Suspension',   what:'Air control',  each:'+7% faster flips and spins per level',      cost:[150, 280, 440, 640, 920, 1210, 1550, 1950, 2470, 3220, 3700, 4260, 4900, 5640, 6490, 7460, 8580, 9870, 11350, 13050, 15010, 17260, 19850, 22830, 26250, 30190, 34720, 39930, 45920, 52810] },
+  { id:'shocks', name:'Suspension',   what:'Air control',  each:'+4.5% faster flips and spins per level',      cost:[150, 280, 440, 640, 920, 1210, 1550, 1950, 2470, 3220, 3700, 4260, 4900, 5640, 6490, 7460, 8580, 9870, 11350, 13050, 15010, 17260, 19850, 22830, 26250, 30190, 34720, 39930, 45920, 52810] },
   { id:'bore',   name:'Big bore kit', what:'Engine size', each:'+25cc per level: +4% pulling power on climbs and take-offs', cost:[200, 360, 550, 830, 1180, 1510, 1930, 2480, 3170, 4140, 4760, 5480, 6310, 7260, 8350, 9600, 11040, 12700, 14600, 16800, 19320, 22220, 25550, 29380, 33790, 38860, 44690, 51390, 59100, 67960] },
   { id:'gears',  name:'Gearing',      what:'Speed',        each:'+1 mph top speed per level',                 cost:[150, 270, 410, 620, 880, 1130, 1450, 1860, 2380, 3100, 3570, 4110, 4730, 5440, 6260, 7200, 8280, 9520, 10950, 12600, 14490, 16660, 19160, 22030, 25330, 29130, 33500, 38520, 44300, 50940] },
   { id:'forks',  name:'Fork & shock valving', what:'Landings', each:'+5% softer landings (less bounce) per level', cost:[140, 260, 390, 590, 830, 1070, 1370, 1760, 2240, 2930, 3370, 3880, 4470, 5140, 5920, 6800, 7820, 8990, 10340, 11900, 13680, 15730, 18090, 20800, 23920, 27510, 31640, 36390, 41850, 48130] },
@@ -743,7 +755,7 @@ function bikeStats() {
   const L = {}; for (const k in G.lv) L[k] = lvEff(G.lv[k]);
   return { vmax: Math.min(1780, PHYS.vmax + 45 * L.engine + 22 * L.gears), drive: PHYS.drive * (1 + 0.08 * L.pipe) * (1 + 0.04 * L.bore), mu: PHYS.mu * (1 + 0.06 * L.tires),
     damp: PHYS.c * (1 + 0.05 * L.forks), brake: PHYS.brake * (1 + 0.08 * L.brakes),
-    air: 1 + 0.07 * L.shocks, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo };
+    air: 1 + 0.045 * L.shocks, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo };
 }
 /* Coins: every landed trick or combo pays total/40 (a clean backflip ~29); finishing pays 25, beating par 25 more. */
 const COINS = { per: 40, finish: 25, par: 25, endlessPerM: 20 };
@@ -1031,7 +1043,7 @@ const SND = {
    INPUT
    ===================================================================== */
 const keysDown = new Set(), touchDown = new Set();
-const IN = { throttle:0, brake:0, lean:0, wheelie:false, turbo:false, tricks:[false,false,false,false,false,false], spin:false, spinDir:1 };
+const IN = { throttle:0, brake:0, lean:0, wheelie:false, turbo:false, tricks:[false,false,false,false,false,false,false,false,false], stoppie:false, spin:false, spinDir:1 };
 let padPrev = [], padConnected = null, capture = null, rumbleOK = true;
 
 function actionKeyDown(a) { const k = S.keys[a]; return !!k && k.some(c => c && keysDown.has(c)); }
@@ -1058,7 +1070,8 @@ function pollInput() { if (window.__bot) return;   // test hook: headless bots d
   }
   if (S.invertLean) lean = -lean;
   IN.lean = Math.max(-1, Math.min(1, lean));
-  for (let i = 0; i < 6; i++) IN.tricks[i] = pressed('trick' + i);
+  for (let i = 0; i < TRICKS.length; i++) IN.tricks[i] = pressed('trick' + i);
+  IN.stoppie = pressed('stoppie');
   const rx = p && p.axes.length > 2 ? p.axes[2] : 0, flick = Math.abs(rx) > 0.7;
   IN.wheelie = pressed('wheelie') || !!(p && S.stickLean && p.axes.length > 1 && p.axes[1] > 0.6);   // or pull the left stick back
   IN.turbo = pressed('turbo');
@@ -1384,12 +1397,13 @@ function update(dt) {
   const tb = b.turbo, tIn = playing && IN.turbo;   // turbo: tap toggles; runs until the tank is dry or you brake
   if (tIn && !tb.prev) { if (tb.on) tb.on = false; else if (tb.fuel > 0.3) { tb.on = true; SND.burst(0.35, 500, 0.35); rumble(0.3, 0.2, 120); } }
   tb.prev = tIn;
-  if (tb.on && (!playing || IN.brake > 0.5)) tb.on = false;
+  if (tb.on && (!playing || IN.brake > 0.5 || IN.stoppie)) tb.on = false;
   if (tb.on) { tb.fuel -= dt; if (tb.fuel <= 0) { tb.fuel = 0; tb.on = false; } }
   else tb.fuel = Math.min(BK.tank, tb.fuel + BK.refill * dt);
   const inp = !playing ? { throttle: 0, brake: b.done ? 0.6 : 0, lean: 0, tricks: [] }
     : IN.wheelie || b.mode === 1 ? Object.assign({}, IN, { lean: 0, wlean: IN.wheelie ? IN.lean : 0 },   // in a wheelie (button or lean back), lean only trims the angle
         b.mode === 1 ? { throttle: Math.max(IN.throttle, WHEELIE.gas), brake: 0 } : {})
+    : IN.stoppie ? Object.assign({}, IN, { brake: 1, throttle: 0 })   // the STOPPIE button brakes for you
     : b.turbo.on ? Object.assign({}, IN, { throttle: 1 }) : IN;
   if (playing && !run.started && (IN.throttle > 0 || Math.abs(b.vx) > 30)) run.started = true;
   if (run.started && !b.done && state !== 'done') run.time += dt;
@@ -1488,7 +1502,7 @@ function groundTricks(b, playing, dt) {
   if (playing && (rT || fT)) {
     const leanW = !IN.wheelie && IN.lean > 0.5 && IN.brake < 0.5 && (IN.throttle > 0.2 || v > 120);   // leaning back on the ground pops a wheelie too
     if ((IN.wheelie || leanW) && rT && Math.abs(sl) < WHEELIE.maxSlope) m = 1;   // jump faces: ride them normally, pick it back up after
-    else if (!IN.wheelie && IN.brake > 0.5 && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
+    else if (!IN.wheelie && (IN.brake > 0.5 || IN.stoppie) && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
   }
   b.mode = m;
   const g = b.gt || (b.gt = { m: 0, t: 0 });
