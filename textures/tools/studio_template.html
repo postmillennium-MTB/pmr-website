@@ -77,7 +77,8 @@ details.ov{margin-top:12px;border:1px solid var(--rule);border-radius:10px;paddi
 details.ov summary{cursor:pointer;font-weight:600;font-size:.92rem}
 .cvdrow{margin-bottom:10px;align-items:center}
 .grid.dense{grid-auto-flow:row dense}
-details.browse{grid-column:1/-1}
+details.browse,.genrow{grid-column:1/-1}
+.genrow .field{flex-wrap:wrap}
 details.browse summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
 .pfilter{margin:10px 0 8px;gap:6px}
 .pfilter .chip{padding:4px 10px;font-size:.8rem}
@@ -383,6 +384,25 @@ const RANDOM = {twoLayers:.45, trailOverTopo:.6, ownInk:.35, accent:.5, fade:.25
 const MAX_UNDO = 20;                    /* how many random picks Undo can step back through */
 const MAX_TILE_SIDE = 4096;             /* a repeat tile larger than this (layers that line up only far apart) holds layer 1 alone */
 const THUMB_SCALE = .45, THUMB_TILE_MIN = 56, THUMB_TILE_MAX = 160;   /* thumbnail tile width: the pattern's default size x 0.45, kept within 56-160 px */
+/* "Generate a new pattern": three generators taken from the site's randomness lab (/random/). Each draws a mask that tiles
+   by itself (it is drawn on a torus: what leaves one edge comes back on the opposite one) from a seed and one Shape dial
+   (0-100). The pattern's id holds all three, g-<generator>-<seed in base 36>-<shape>, so a design link redraws it: links are
+   a public format, so do not change what a generator draws for a given seed and shape (add a new generator instead).
+   'shape' maps the dial onto the generator's one real parameter; 'def' is where the dial starts. */
+const GENERATORS = [
+  {id:"islands", name:"Island chains", from:"the Chirikov standard map (a kicked rotor from chaos theory, one of the randomness lab's Advanced models)",
+   how:"400 orbits of 1,200 steps, and only the ones that stay regular are drawn (finite-time Lyapunov exponent below 0.03), so the bands and island chains sit on clear paper where the chaotic sea would be.",
+   shape:{label:"Shape: bands or islands", def:35, show:v=>`kick strength K = ${(.55+v/100*.85).toFixed(2)}`}},
+  {id:"paths",   name:"Wandering paths", from:"correlated random walks (a heading that drifts a little at every step)",
+   how:"5 to 9 walkers of 1,400 steps each.",
+   shape:{label:"Shape: straighter or curlier", def:40, show:v=>`turns about ${(.05+v/100*.3).toFixed(2)} radians a step`}},
+  {id:"stipple", name:"Even stipple", from:"the R2 low-discrepancy sequence (the randomness lab's golden-ratio lattice), sized by a wave that repeats with the tile",
+   how:"each dot is placed by the sequence, so the dots never clump or leave holes.",
+   shape:{label:"Shape: fewer or more dots", def:40, show:v=>`${1500+v*30} dots`}}
+];
+const GEN_TILE = 640;                   /* px: a generated mask's size (sharp up to about 800 px wide on the page) */
+const GEN_LEVELS = 16;                  /* alpha steps kept in a generated mask: invisible at texture strengths, and it keeps the
+                                           embedded picture to about 60-200 KB instead of 150-700 */
 /* ===== END DATA BLOCK ===== */
 
 const $ = id => document.getElementById(id);
@@ -392,7 +412,7 @@ const toHex = a => "#"+a.map(v => Math.round(v).toString(16).padStart(2,"0")).jo
 const lum = h => { const [r,g,b]=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)}); return .2126*r+.7152*g+.0722*b; };
 const contrast = (a,b) => { const x=lum(a), y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
 const fmtOp = o => (Math.round(o*10)/1000).toString();           /* 5.5 -> 0.055 */
-const byId = id => PATTERNS.find(p => p.id===id);
+const byId = id => PATTERNS.find(p => p.id===id) || genById(id);   /* a g-... id is a generated pattern, drawn on demand */
 const kindLabel = k => k==="patent-drawing" ? "Patent drawing" : k==="procedural" ? "Procedural" : k==="artwork" ? "Artwork" : "Adapted";
 const kindClass = k => k==="patent-drawing" ? "real" : k==="procedural" ? "proc" : k==="artwork" ? "art" : "adapted";
 const patentRef = p => [p.patent, p.inventor, p.granted?("granted "+p.granted):null].filter(Boolean).join(", ");
@@ -536,6 +556,10 @@ function buildLayer(layer){
     <div class="grid two dense">
       <div><label for="pat${n}">Pattern</label><select id="pat${n}">${PATTERN_GROUPS.map(([g,f])=>`<optgroup label="${g}">${PATTERNS.filter(f).map(p=>`<option value="${p.id}">${p.title}</option>`).join("")}</optgroup>`).join("")}</select></div>
       <details class="browse"><summary>Browse the patterns as pictures</summary><div class="row pfilter" role="group" aria-label="Show patterns"></div><div class="pgrid"></div></details>
+      <div class="genrow"><label for="gen${n}">Or generate a new pattern</label>
+        <div class="field"><select id="gen${n}" style="width:auto"><option value="any">Any of the ${GENERATORS.length}</option>${GENERATORS.map(g=>`<option value="${g.id}">${g.name}</option>`).join("")}</select><button class="chip go" type="button" id="genGo${n}">Generate</button></div>
+        <div class="genshape" style="margin-top:10px" hidden><label for="gsh${n}"><span class="gshl"></span> <span class="val gshv"></span></label><input type="range" id="gsh${n}" min="0" max="100" step="1"></div>
+      </div>
       <div><label for="fade${n}">Fade</label><select id="fade${n}">${FADES.map(f=>`<option value="${f.id}">${f.label}</option>`).join("")}</select></div>
       <div><label for="op${n}">Ink strength <span class="val opv"></span></label><input type="range" id="op${n}" min="1" max="40" step="0.5"></div>
       <div><label for="sz${n}">Pattern size <span class="val szv"></span></label><input type="range" id="sz${n}" min="64" max="900" step="4"></div>
@@ -567,12 +591,21 @@ function buildLayer(layer){
             own:q("#own"+n), ownrow:q(".owninkrow"), ownfield:q(".owninkfield"), lci:q("#lci"+n), lch:q("#lch"+n), prov:q(".prov"),
             accrow:q(".accentrow"), acc:q("#acc"+n), acclabel:q(".acclabel"), accfield:q(".accentfield"), acci:q("#acci"+n), acch:q("#acch"+n),
             acco:q("#acco"+n), accov:q(".accov"), acchint:q(".acchint"),
-            ox:q("#ox"+n), oxv:q(".oxv"), oy:q("#oy"+n), oyv:q(".oyv"), browse:q(".browse"), filter:q(".pfilter"), grid:q(".pgrid")};
+            ox:q("#ox"+n), oxv:q(".oxv"), oy:q("#oy"+n), oyv:q(".oyv"), browse:q(".browse"), filter:q(".pfilter"), grid:q(".pgrid"),
+            gen:q("#gen"+n), genGo:q("#genGo"+n), gshape:q(".genshape"), gsh:q("#gsh"+n), gshl:q(".gshl"), gshv:q(".gshv")};
   const u=layer.ui;
   u.ox.oninput=()=>{ layer.ox=+u.ox.value; sync(); };
   u.oy.oninput=()=>{ layer.oy=+u.oy.value; sync(); };
   u.browse.ontoggle=()=>{ if(u.browse.open) buildBrowse(layer); };
-  u.pat.onchange=()=>{ const prev=layer.pat; layer.pat=byId(u.pat.value); layer.accent=false; seedAccent(layer); layer.opacity=Math.max(1,Math.min(40,Math.round(layer.opacity*layer.pat.defaultOpacity/prev.defaultOpacity*2)/2)); if(layer.pat.snapSize) layer.size=layer.pat.defaultSize; else if(prev.snapSize) layer.size=layer.pat.defaultSize||DEFAULT_SIZE; sync(); };  /* the pattern changes and so does its strength, which keeps the same proportion to the pattern's own default (a layer set to twice the old pattern's default becomes twice the new one's, so a carpet's 5% and the trail's 40% each stay usable; the color presets scale strengths the same way); size, fade and ink are kept, except that a pattern with snapSize (a tile that only makes sense at its own size: the graph paper's 1 px lines, the carbon twill's 64 px weave, the switchback trail that must line up with the contours' 520 px tile) jumps to that size when picked, and the size goes back to the next pattern's default when you pick a different pattern after it */
+  u.pat.onchange=()=>setLayerPattern(layer, byId(u.pat.value));  /* the pattern changes and so does its strength, which keeps the same proportion to the pattern's own default (a layer set to twice the old pattern's default becomes twice the new one's, so a carpet's 5% and the trail's 40% each stay usable; the color presets scale strengths the same way); size, fade and ink are kept, except that a pattern with snapSize (a tile that only makes sense at its own size: the graph paper's 1 px lines, the carbon twill's 64 px weave, the switchback trail that must line up with the contours' 520 px tile) jumps to that size when picked, and the size goes back to the next pattern's default when you pick a different pattern after it */
+  u.genGo.onclick=()=>{                                   /* a new seed, with the generator picked (or any), at that generator's current shape */
+    const g=u.gen.value==='any'?pick(GENERATORS):GENERATORS.find(x=>x.id===u.gen.value), cur=layer.pat.gen;
+    const shape=cur&&cur.type===g.id?cur.shape:g.shape.def, seed=(Math.random()*4294967296)>>>0;
+    remember(); setLayerPattern(layer, genById(`g-${g.id}-${seed.toString(36)}-${shape}`));
+    say(`Generated ${g.name}. Undo (under the layers) brings back the pattern before.`);
+  };
+  u.gsh.oninput=()=>{ const q=layer.pat.gen; if(!q) return; u.gshv.textContent=GENERATORS.find(x=>x.id===q.type).shape.show(+u.gsh.value);
+    clearTimeout(layer.gshTimer); layer.gshTimer=setTimeout(()=>setLayerPattern(layer, genById(`g-${q.type}-${q.seed36}-${+u.gsh.value}`), true),120); };
   u.fade.onchange=()=>{ layer.fade=u.fade.value; sync(); };
   u.op.oninput=()=>{ layer.opacity=+u.op.value; sync(); };
   u.sz.oninput=()=>{ layer.size=+u.sz.value; sync(); };
@@ -622,6 +655,105 @@ function buildBrowse(layer){
   u.grid.querySelectorAll(".pthumb").forEach(t=>t.onclick=()=>{ if(t.dataset.id===layer.pat.id) return; u.pat.value=t.dataset.id; u.pat.onchange(); });
   const i=state.layers.indexOf(layer);
   u.grid.style.setProperty("--pt-ink",inkOf(layer,i)); u.grid.style.setProperty("--pt-paper",state.paper);
+}
+/* ---------- generated patterns ----------
+   genById("g-islands-1a2b3c-35") draws the mask on a canvas (white ink with alpha, as the other masks are), keeps it as a
+   WebP data URI (PNG where the browser cannot write WebP) and returns a pattern object like the registry's. It is drawn
+   once per id and kept; the same id always draws the same picture in the same browser. mulberry32 is the seeded generator
+   the randomness lab uses. */
+function mulberry32(a){ return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const genCache = new Map();
+function genById(id){
+  const m=/^g-([a-z]+)-([0-9a-z]{1,7})-(\d{1,3})$/.exec(id||""), g=m&&GENERATORS.find(x=>x.id===m[1]);
+  if(!g) return null;
+  const seed=parseInt(m[2],36)>>>0, shape=Math.min(100,+m[3]), key=`g-${g.id}-${seed.toString(36)}-${shape}`;
+  if(genCache.has(key)) return genCache.get(key);
+  const N=GEN_TILE, cv=document.createElement("canvas"); cv.width=cv.height=N;
+  const ctx=cv.getContext("2d"), rng=mulberry32(seed);
+  GEN_DRAW[g.id](ctx, N, rng, shape);
+  const im=ctx.getImageData(0,0,N,N), a=im.data, q=GEN_LEVELS-1; let sum=0;
+  for(let i=3;i<a.length;i+=4){ a[i-3]=a[i-2]=a[i-1]=255; a[i]=Math.round(Math.round(a[i]/255*q)*255/q); sum+=a[i]; }
+  ctx.putImageData(im,0,0);
+  const cover=sum/255/(N*N);
+  let data=cv.toDataURL("image/webp",.92); if(!data.startsWith("data:image/webp")) data=cv.toDataURL("image/png");
+  const p={id:key, title:`${g.name} (generated, seed ${seed.toString(36)})`, kind:"procedural", generated:true,
+    gen:{type:g.id, seed36:seed.toString(36), shape}, patent:null, inventor:null, granted:null, credit:null, url:null, mask:null, data,
+    aspect:1, inkCoverage:+cover.toFixed(3), defaultSize:DEFAULT_SIZE,
+    defaultOpacity:Math.min(.15,Math.max(.04,Math.round(.055*Math.pow(.5/Math.max(cover,.02),.35)*200)/200)),   /* lighter patterns get more strength, as the registry's defaults do */
+    note:`Generated in your browser from ${g.from}: ${g.how} Seed ${seed.toString(36)}, shape ${shape} (${g.shape.show(shape)}). It is drawn on a torus, so it tiles with no seam; about ${Math.round(cover*100)}% ink. The design link redraws it from the seed. Not a patent, so no credit is needed.`};
+  genCache.set(key,p);
+  if(genCache.size>24) for(const k of genCache.keys()){ if(genCache.size<=24) break; if(!state.layers.some(l=>l.pat.id===k)) genCache.delete(k); }
+  return p;
+}
+/* Each generator draws in white on a clear N x N canvas, wrapping around the edges. */
+function wrapDraw(N, box, draw){                           /* draw at every offset where the box [x0,y0,x1,y1] shows in the tile */
+  for(const dx of [-N,0,N]) for(const dy of [-N,0,N])
+    if(box[2]+dx>=0 && box[0]+dx<=N && box[3]+dy>=0 && box[1]+dy<=N) draw(dx,dy);
+}
+const GEN_DRAW = {
+  islands(ctx, N, rng, shape){                             /* p' = p + K sin(theta), theta' = theta + p', both modulo 2 pi */
+    const K=.55+shape/100*.85, TAU=2*Math.PI, d=new Float32Array(N*N), xs=new Float32Array(1200), ys=new Float32Array(1200);
+    for(let s=0;s<400;s++){
+      let th=rng()*TAU, p=rng()*TAU, vt=1, vp=0, grow=0;    /* (vt, vp): a tangent vector carried along, to tell regular orbits from chaotic ones */
+      for(let k=0;k<1200;k++){
+        vp+=K*Math.cos(th)*vt; vt+=vp; const m=Math.hypot(vt,vp); grow+=Math.log(m); vt/=m; vp/=m;
+        p=(p+K*Math.sin(th))%TAU; if(p<0) p+=TAU; th=(th+p)%TAU; xs[k]=th/TAU*N; ys[k]=p/TAU*N;
+      }
+      if(grow/1200>.03) continue;                         /* chaotic: nearby orbits fly apart, so it would only add speckle */
+      for(let k=0;k<1200;k++){
+        const x=xs[k], y=ys[k], x0=Math.floor(x), y0=Math.floor(y), fx=x-x0, fy=y-y0, X0=x0%N, Y0=y0%N, X1=(x0+1)%N, Y1=(y0+1)%N;
+        d[Y0*N+X0]+=(1-fx)*(1-fy); d[Y0*N+X1]+=fx*(1-fy); d[Y1*N+X0]+=(1-fx)*fy; d[Y1*N+X1]+=fx*fy;   /* spread each point over 4 pixels */
+      }
+    }
+    let mx=0; for(let i=0;i<d.length;i++){ d[i]=Math.log1p(d[i]); if(d[i]>mx) mx=d[i]; }
+    const B=2048, h=new Uint32Array(B); let nz=0;           /* the 99th percentile of the lit pixels sets full ink */
+    for(let i=0;i<d.length;i++) if(d[i]>0){ h[Math.min(B-1,Math.floor(d[i]/mx*B))]++; nz++; }
+    let c=0, hi=mx; for(let b=0;b<B;b++){ c+=h[b]; if(c>=nz*.99){ hi=(b+1)/B*mx; break; } }
+    const img=ctx.createImageData(N,N), o=img.data;
+    for(let i=0;i<d.length;i++){ o[i*4]=o[i*4+1]=o[i*4+2]=255; o[i*4+3]=Math.round(255*Math.min(1,d[i]/hi)); }
+    ctx.putImageData(img,0,0);
+  },
+  paths(ctx, N, rng, shape){                               /* a heading that turns by a small random amount each step */
+    const turn=.05+shape/100*.3, step=.004*N, walkers=5+Math.floor(rng()*5);
+    const gauss=()=>{ const u=1-rng(), v=rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
+    ctx.strokeStyle="#fff"; ctx.lineWidth=1.4/512*N; ctx.lineJoin="round"; ctx.lineCap="round";
+    const stroke=pts=>{ if(pts.length<2) return; const xs=pts.map(q=>q[0]), ys=pts.map(q=>q[1]), w=ctx.lineWidth;
+      wrapDraw(N,[Math.min(...xs)-w,Math.min(...ys)-w,Math.max(...xs)+w,Math.max(...ys)+w],(dx,dy)=>{
+        ctx.beginPath(); ctx.moveTo(pts[0][0]+dx,pts[0][1]+dy); for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0]+dx,pts[i][1]+dy); ctx.stroke(); }); };
+    for(let w=0;w<walkers;w++){
+      let x=rng()*N, y=rng()*N, ang=rng()*2*Math.PI, seg=[[x,y]];
+      for(let k=0;k<1400;k++){
+        ang+=gauss()*turn; const nx=x+step*Math.cos(ang), ny=y+step*Math.sin(ang);
+        if(nx<0||nx>=N||ny<0||ny>=N){                      /* crossing an edge: end this stroke past the edge, start the next one before the opposite edge */
+          seg.push([nx,ny]); stroke(seg);
+          const sx=nx<0?N:nx>=N?-N:0, sy=ny<0?N:ny>=N?-N:0;
+          seg=[[x+sx,y+sy],[nx+sx,ny+sy]]; x=nx+sx; y=ny+sy;
+        } else { x=nx; y=ny; seg.push([x,y]); }
+      }
+      stroke(seg);
+    }
+  },
+  stipple(ctx, N, rng, shape){                             /* point i at (i/g, i/g^2) mod 1, g the plastic number */
+    const g=1.32471795724474602596, a1=1/g, a2=1/(g*g), n=1500+shape*30, ox=rng(), oy=rng();
+    const terms=[]; for(let k=0;k<3;k++){ const fx=(1+Math.floor(rng()*3))*(rng()<.5?-1:1), fy=Math.floor(rng()*4); terms.push([fx,fy,rng()*2*Math.PI]); }
+    const wave=(x,y)=>(terms.reduce((t,[fx,fy,ph])=>t+Math.cos(2*Math.PI*(fx*x+fy*y)+ph),0)/terms.length+1)/2;   /* whole-number frequencies, so it repeats with the tile */
+    const scale=N/512*Math.sqrt(2200/n);                    /* more dots are drawn smaller, so the ink stays about the same */
+    ctx.fillStyle="#fff";
+    for(let i=1;i<=n;i++){
+      const x=((ox+i*a1)%1)*N, y=((oy+i*a2)%1)*N, r=(.4+4.2*Math.pow(wave(x/N,y/N),1.5))*scale;
+      wrapDraw(N,[x-r,y-r,x+r,y+r],(dx,dy)=>{ ctx.beginPath(); ctx.arc(x+dx,y+dy,r,0,2*Math.PI); ctx.fill(); });
+    }
+  }
+};
+
+/* Change a layer's pattern. Its strength keeps the same proportion to the pattern's own default (see the comment on the
+   pattern list's onchange); keepStrength leaves it as it is (a generated pattern's Shape dial). */
+function setLayerPattern(layer, p, keepStrength){
+  if(!p) return;
+  const prev=layer.pat; layer.pat=p; layer.accent=false; seedAccent(layer);
+  if(!keepStrength) layer.opacity=Math.max(1,Math.min(40,Math.round(layer.opacity*p.defaultOpacity/prev.defaultOpacity*2)/2));
+  if(p.snapSize) layer.size=p.defaultSize; else if(prev.snapSize) layer.size=p.defaultSize||DEFAULT_SIZE;
+  sync();
 }
 function addLayer(){
   if(layerCount()>=MAX_LAYERS) return;
@@ -676,7 +808,12 @@ function sync(){
     const u=l.ui, p=l.pat;
     u.name.textContent="Layer "+(i+1)+(i===0?" (bottom)":"");
     u.rm.hidden=L.length<2; u.rm.setAttribute("aria-label","Remove layer "+(i+1));
+    let og=u.pat.querySelector("optgroup.genopt");           /* a generated pattern gets an option of its own, kept after you pick another */
+    if(p.generated){ if(!og){ og=document.createElement("optgroup"); og.className="genopt"; og.label="Generated here"; u.pat.appendChild(og); }
+      if(!og.firstChild||og.firstChild.value!==p.id){ og.innerHTML=""; const o=document.createElement("option"); o.value=p.id; o.textContent=p.title; og.appendChild(o); } }
     u.pat.value=p.id; u.fade.value=l.fade;
+    u.gshape.hidden=!p.generated;
+    if(p.generated){ const g=GENERATORS.find(x=>x.id===p.gen.type); u.gshl.textContent=g.shape.label; if(document.activeElement!==u.gsh){ u.gsh.value=p.gen.shape; } u.gshv.textContent=g.shape.show(+u.gsh.value); }
     u.op.value=l.opacity; u.opv.textContent=l.opacity.toFixed(1)+"%";
     u.sz.value=l.size; u.szv.textContent=l.size+" px";
     u.ox.value=l.ox; u.oxv.textContent=l.ox+"% of a tile"; u.oy.value=l.oy; u.oyv.textContent=l.oy+"% of a tile";
@@ -736,8 +873,8 @@ function sync(){
   $("cssUrl").textContent=cssShort;
   const kb=n=>n<1024?`${n} bytes`:`${Math.round(n/1024)} KB`;
   const files=uniq.filter(p=>p.mask).map(p=>p.mask);
-  const emb=uniq.filter(p=>!p.mask);
-  $("urlHint").textContent=`About ${kb(cssShort.length)}. Loads ${files.length?files.join(", ")+" from "+HOSTED_BASE:"nothing from the site (these patterns are generated)"}. Works on any web page (GitHub Pages sends the CORS header mask images need), but not offline or from a double-clicked file: use the self-contained tab for those. A new pattern only loads once it is on the live site.${emb.length?` ${emb.map(p=>p.title).join(", ")} ${emb.length>1?"are":"is"} generated as a small vector tile and stay${emb.length>1?"":"s"} embedded in the CSS (${kb(emb.reduce((n,p)=>n+p.data.length,0))}).`:""}`;
+  const emb=uniq.filter(p=>!p.mask&&!p.generated), made=uniq.filter(p=>p.generated);
+  $("urlHint").textContent=`About ${kb(cssShort.length)}. Loads ${files.length?files.join(", ")+" from "+HOSTED_BASE:"nothing from the site (these patterns are generated)"}. Works on any web page (GitHub Pages sends the CORS header mask images need), but not offline or from a double-clicked file: use the self-contained tab for those. A new pattern only loads once it is on the live site.${emb.length?` ${emb.map(p=>p.title).join(", ")} ${emb.length>1?"are":"is"} generated as a small vector tile and stay${emb.length>1?"":"s"} embedded in the CSS (${kb(emb.reduce((n,p)=>n+p.data.length,0))}).`:""}${made.length?` ${made.map(p=>p.title).join(", ")} ${made.length>1?"were":"was"} generated in this page, not a file on the site, so ${made.length>1?"they are":"it is"} embedded in the CSS as a picture (${kb(made.reduce((n,p)=>n+p.data.length,0))}).`:""}`;
   const divs=R.map((l,i)=>`  <div class="${layerClass(i)}" aria-hidden="true"></div>`).join("\n");
   $("usage").textContent=`<!-- The page needs a positioned parent; the texture${R.length>1?" layers sit":" sits"} behind everything in it${R.length>1?", layer 1 lowest":""}. -->\n<body style="position:relative">\n${divs}\n  ...your page...\n</body>\n\n/* Background color: set it on <body> or <html> (not only on an inner wrapper), or the\n   texture will be hidden behind it. Prefer position:absolute over position:fixed if the\n   page will be embedded in an iframe (e.g. Pinkbike). Keep ink strength low behind body text.${anyFade?"\n   A fade runs across the whole element the texture sits on (the full page height on <body>).":""} */`;
   const credited=uniq.filter(p=>p.credit);
