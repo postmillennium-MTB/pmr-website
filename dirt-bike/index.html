@@ -328,7 +328,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Practice</h3>
     <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also at the end of the Tracks list.</p>
     <h3>Difficulty levels</h3>
-    <p>Tap <b>Difficulty</b> on the main menu for 50 levels. Levels 1 to 20 get harder one by one; 21 to 50 stay hard and get longer, with more drops and canyons. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
+    <p>Tap <b>Difficulty</b> on the main menu for 100 levels. Levels 1 to 20 get harder one by one; 21 to 100 stay hard and get longer, with more drops and canyons. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Steep climbs</h3>
     <p>Front Range is the steepest track. Stay on the gas all the way up a climb. On Easy and Normal the bike won't flip over backwards; on Pro, lean forward to keep the front wheel down.</p>
     <h3>Canyons</h3>
@@ -1093,10 +1093,10 @@ const ALL_THEMES = ['farm','redrock','sunset','canyon','creek','storm','night','
 const DIFF_LABEL = { rollers:'rollers', table:'tabletops', double:'doubles', climb:'steep climbs', stepup:'step-ups', whoops:'whoops', rocks:'rock gardens',
   stepdown:'drops', gapup:'gap step-ups', gap:'gaps', stairs:'stair steps', canyon:'a canyon jump' };
 function makeDiff(n) {
-  // 1-20 ramp from easy to hard; 21-50 stay hard and get longer, with more drops and canyons
+  // 1-20 ramp from easy to hard; 21-100 stay hard and get longer (up to 8 sections), with more drops and canyons
   const d = n <= 20 ? (n - 1) / 19 : Math.min(1, 0.65 + (n - 21) / 29 * 0.35), r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
   const f = [['flat', 520]], used = [];
-  const sections = n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : 4 + Math.floor((n - 21) / 10), per = 3 + Math.round(d * 2);
+  const sections = n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(8, 4 + Math.floor((n - 21) / 10)), per = 3 + Math.round(d * 2);
   let canyons = 0, prev = '';
   for (let sc = 0; sc < sections; sc++) {
     if (sc) f.push(['cp']);
@@ -1106,13 +1106,15 @@ function makeDiff(n) {
       if (d > 0.15) opts.push('rocks', 'stepdown', 'climb', 'stepdown');
       if (d > 0.2) opts.push('gapup', 'gapup');
       if (d > 0.3) opts.push('gap', 'stairs', 'double');
-      if (d > 0.45 && canyons < (n > 30 ? 3 : d > 0.8 ? 2 : 1) && k === per - 1) opts.push('canyon', 'canyon', 'canyon');
+      if (d > 0.45 && canyons < (n > 60 ? 4 : n > 30 ? 3 : d > 0.8 ? 2 : 1) && k === per - 1) opts.push('canyon', 'canyon', 'canyon');
       let t; do t = opts[Math.floor(r() * opts.length)]; while (t === prev && opts.length > 1);
       const prev0 = prev;
       const slow = (['stepup', 'stairs', 'rocks', 'whoops'].includes(prev) || (k === 0 && sc > 0)) && ['table', 'double', 'gap', 'climb', 'gapup'].includes(t);   // lost speed (or a restart at the checkpoint): longer run-up
       prev = t; if (!used.includes(t)) used.push(t);
-      const fast = ['stepdown', 'canyon'].includes(prev0) && ['table', 'double', 'gap', 'gapup', 'stepup'].includes(t);   // coming in hot off a drop: room to land first
-      f.push(['flat', R(280, 380) + (slow ? 380 : 0) + (fast ? 400 : 0)]);
+      // coming in hot (off a drop, a descent or a big jump): room to land before the next kicker or climb
+      const next = ['table', 'double', 'gap', 'gapup', 'stepup', 'climb'].includes(t);
+      const fast = next ? (['stepdown', 'canyon', 'climb'].includes(prev0) ? 400 : ['table', 'gap', 'double', 'gapup'].includes(prev0) && d > 0.5 ? 250 : 0) : 0;
+      f.push(['flat', R(280, 380) + (slow ? 380 : 0) + fast]);
       const j = () => R(0.94, 1.06);
       switch (t) {
         case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
@@ -1138,7 +1140,7 @@ function makeDiff(n) {
   def.par = Math.ceil(new Track(def).finish / 620);   // about the time a clean, fast run takes
   return def;
 }
-const DIFF = Array.from({ length: 50 }, (_, i) => makeDiff(i + 1)), NDIFF = DIFF.length;
+const DIFF = Array.from({ length: 100 }, (_, i) => makeDiff(i + 1)), NDIFF = DIFF.length;
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
 let wakeLock = null;
 function keepAwake(on) {
