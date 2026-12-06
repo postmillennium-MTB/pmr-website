@@ -871,15 +871,20 @@ class Track {
         const x0 = this.len; this.seg(gap, () => -depth); this.pits.push({ x0, x1: this.len, y: this.b - depth, top: this.b + Math.max(h, lh) });
         this.seg(36, t => -depth + (lh + depth) * cosUp(t)); this.seg(24, () => lh);
         this.seg(land, t => lh * (1 - cosUp(t))); break; }
-      case 'stairs': { const [n, h, face, top] = p;   // a staircase of step-ups
-        for (let k = 0; k < n; k++) { this.apply(['stepup', h, face]); this.seg(top, () => 0); } break; }
-      case 'gapup': { const [h, face, gap, rise, depth = 110] = p, b0 = this.b;   // a real step-up: dirt kicker, a gap, land up on a wooden deck
+      case 'stairs': { const [n, h, face, top] = p;   // a staircase of ledges: dirt lips running straight onto wooden decks
+        for (let k = 0; k < n; k++) { this.apply(['ledge', h, face]); this.seg(top, () => 0); } break; }
+      case 'ledge': { const [h, face] = p, b0 = this.b;   // a dirt lip that runs straight into a wooden deck up top (no gap)
+        this.seg(face, t => (h + 18) * kick(t)); this.seg(48, t => h + 18 - 18 * cosUp(t), h);
+        const x0 = this.len; this.seg(220, () => 0); this.woods.push({ x0, x1: this.len, b0: b0 + h * 0.3, b1: b0 + h }); break; }
+      case 'gapup': { const [h, face, gap, rise0, depth = 110] = p, b0 = this.b, rise = Math.max(rise0, h * 1.15);   // a real step-up: dirt kicker, a gap, land up on a wooden deck higher than the lip
         this.seg(face, t => h * kick(t)); this.seg(40, t => h + (-depth - h) * cosUp(t));
         this.seg(gap, () => -depth); const x0 = this.len; this.seg(46, t => -depth + (rise + depth) * cosUp(t)); this.seg(300, () => rise, rise);   // a curved plank landing ramp, then the deck
         this.woods.push({ x0, x1: this.len, b0: b0 - depth, b1: b0 + rise }); break; }
-      case 'stepup': { const [h, face] = p, b0 = this.b;   // a dirt lip that runs into a wooden deck up top
-        this.seg(face, t => (h + 18) * kick(t)); this.seg(48, t => h + 18 - 18 * cosUp(t), h);
-        const x0 = this.len; this.seg(220, () => 0); this.woods.push({ x0, x1: this.len, b0: b0 + h * 0.3, b1: b0 + h }); break; }
+      case 'stepup': { const [h, face] = p, b0 = this.b, lip = Math.max(28, h * 0.78), depth = 40, gap = 60 + 0.7 * h;   // step-up: a low dirt lip, a gap, and a higher wooden deck to land on
+        this.seg(300, () => 0);   // run-in: room to land the jump before and set up
+        this.seg(Math.min(face, Math.max(80, lip * 2.8)), t => lip * kick(t)); this.seg(30, t => lip + (-depth - lip) * cosUp(t));
+        this.seg(gap, () => -depth); const x0 = this.len; this.seg(46, t => -depth + (h + depth) * cosUp(t)); this.seg(320, () => h, h);
+        this.woods.push({ x0, x1: this.len, b0: b0 - depth, b1: b0 + h }); this.seg(250, () => 0); break; }   // dirt run-out after the deck: room for a fast bike to land
       case 'stepdown': { const [lip, drop, land] = p, Hd = lip + 45, b0 = this.b, x0 = this.len;   // a wooden drop: plank ramp up to a deck, off the square edge, onto a dirt landing
         this.seg(150 + Hd, t => Hd * cosUp(t)); this.seg(140, () => Hd); this.woods.push({ x0, x1: this.len, b0, b1: b0 });
         this.seg(DX, () => 0); this.seg(land, t => -drop * Math.sin(Math.PI * t / 2), -drop); break; }
@@ -1207,6 +1212,9 @@ function makeDiff(n) {
   // 1-20 ramp from easy to hard; 21-100 stay hard and get longer (up to 8 sections), with more drops and canyons
   const d = n <= 20 ? (n - 1) / 19 : Math.min(1, 0.65 + (n - 21) / 29 * 0.35), r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
   const f = [['flat', 520]], used = [];
+  // past level 20 the jumps keep growing: gaps up to twice as long and kickers up to 40% taller by level 400.
+  // A stock bike runs out of speed for them somewhere past level 100; the mod bench (engine, gearing, pipe, big bore, turbo) gets you over.
+  const B = n <= 20 ? 1 : 1 + 1.0 * Math.min(1, (n - 20) / 380), Bh = 1 + (B - 1) * 0.4;
   const sections = n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 350 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10)), per = 3 + Math.round(d * 2);
   let canyons = 0, prev = '';
   for (let sc = 0; sc < sections; sc++) {
@@ -1224,21 +1232,21 @@ function makeDiff(n) {
       prev = t; if (!used.includes(t)) used.push(t);
       // coming in hot (off a drop, a descent or a big jump): room to land before the next kicker or climb
       const next = ['table', 'double', 'gap', 'gapup', 'stepup', 'climb'].includes(t) || (n > 40 && t === 'stepdown');
-      const fast = next ? (['stepdown', 'canyon', 'climb'].includes(prev0) ? 400 + (n > 40 ? 150 : 0) : ['table', 'gap', 'double', 'gapup'].includes(prev0) && d > 0.5 ? (n > 40 ? 600 : 250) : n > 40 && prev0 === 'stepup' ? 300 : 0) : 0;   // a maxed bike flies a long way
+      const fast = next ? (['stepdown', 'canyon', 'climb'].includes(prev0) ? 400 + (n > 40 ? 150 : 0) : ['table', 'gap', 'double', 'gapup'].includes(prev0) && d > 0.5 ? (n > 40 ? 600 * B : 250) : n > 40 && prev0 === 'stepup' ? 300 : 0) : 0;   // a maxed bike flies a long way
       f.push(['flat', R(280, 380) + (slow ? 380 : 0) + fast]);
       const j = () => R(0.94, 1.06);
       switch (t) {
         case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
         case 'whoops': f.push(['whoops', 6 + Math.round(6 * d), L(10, 14), R(95, 110)]); break;
-        case 'table': { const h = L(55, 130) * j(); f.push(['table', h, 150 + 1.05 * h, L(160, 320), 240 + 1.1 * h]); break; }
-        case 'double': { const h = L(55, 108) * j(); f.push(['flat', 220], ['double', h, 150 + 1.1 * h, L(140, 245), h * 0.96, 250 + h]); break; }
+        case 'table': { const h = L(55, 130) * j() * Bh; f.push(['table', h, 150 + 1.05 * h, L(160, 320) * B, 240 + 1.1 * h]); break; }
+        case 'double': { const h = L(55, 108) * j() * Bh; f.push(['flat', 220], ['double', h, 150 + 1.1 * h, L(140, 245) * B, h * 0.96, 250 + h]); break; }
         case 'climb': { const h = L(150, 520) * j(), g = L(0.6, 1.3) * R(0.92, 1.03);
           f.push(['climb', h, h * 1.57 / g], ['flat', 200], ['slope', R(550, 800), -h * R(0.75, 1)]); break; }
         case 'stepup': f.push(['stepup', L(50, 95) * j(), 150 + 1.5 * L(50, 95)]); break;
         case 'stepdown': { const dr = L(100, 320) * j(); f.push(['stepdown', L(35, 60), dr, 380 + dr]); break; }
         case 'rocks': f.push(['rocks', R(350, 550), Math.min(L(8, 18), n > 100 ? 14 : 99)]); break;
-        case 'gapup': { const h = L(60, 110) * j(); f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240), h * R(0.6, 0.95)], ['flat', 200]); break; }
-        case 'gap': { const h = L(80, 125) * j(); f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250), L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
+        case 'gapup': { const h = L(60, 110) * j() * Bh; f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240) * B, h * R(1.15, 1.3)], ['flat', 200]); break; }
+        case 'gap': { const h = L(80, 125) * j() * Bh; f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250) * B, L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
         case 'stairs': f.push(['stairs', 2 + Math.round(2 * d), L(45, 65), 230, 250]); break;
         case 'canyon': { canyons++; const gap = Math.min(740, L(160, 760) * j()), q = (gap - 300) / 440;
           f.push(['slope', 700 + 300 * q, -(160 + 240 * q)], ['flat', 250], ['canyon', 90 + 30 * q, 260 + 40 * q, gap, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q], ['flat', 300]); break; }
@@ -2532,7 +2540,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-06d';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-06e';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
