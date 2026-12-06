@@ -1,29 +1,55 @@
-# Postmillennium MTB Website (PMR) - Claude Instructions
+# Postmillennium Renaissance (PMR) website - Claude instructions
 
-## Project Context
-This is the repository for `pmr-website` (Postmillennium MTB). Claude should prioritize mobile-first responsiveness, fast load times for media (MTB photos/videos), and accessible navigation when generating UI components.
+## Project context
+This is `pmr-website`, the source of [postmillenniumrenaissance.com](https://www.postmillenniumrenaissance.com):
+Jon Lontai's hub of interactive mountain bike engineering and trail-economics tools.
+Prioritize mobile-first responsiveness, fast loading for media (MTB photos and video), and
+accessible navigation. The root `README.md` describes the site; this file says how to work in it.
 
-## Development & Build Commands
-* **Install dependencies:** `npm install` (or `pnpm install` / `yarn`)
-* **Local development server:** `npm run dev`
-* **Production build:** `npm run build`
-* **Linting:** `npm run lint`
-* **Format code:** `npm run format`
+## Stack: plain static HTML, no build step
+* Static HTML, CSS and JavaScript, served by GitHub Pages from the repo root (`CNAME` pins the
+  domain). There is no `package.json`, framework, bundler, linter or CI: **what is committed is
+  what ships.** Do not add npm, Tailwind, TypeScript or a framework, and do not report running
+  `npm` commands: none exist.
+* One folder per tool or page, each with its own `index.html`. Tools are single self-contained files
+  (styles and script inline or in the same folder, data in one contiguous block at the top of the
+  script, mobile-first CSS). The PMR build standard (the `pmr-build-standard` skill, where it is
+  installed) covers the structure, the registry pattern, confidence-tiering for anything factual,
+  and the audit.
+* A new public tool also needs a card on the homepage (`index.html`) and an entry in
+  `sitemap.xml`. An unlisted page (for example `dirt-bike/`, `JBike6/`) gets neither.
+* Shared assets live in `images/`. Prefer WebP for new photos and artwork.
+* Match the style of the file you are editing. Folder and file names are `kebab-case` for new work
+  (older ones such as `MTB-inflation/` and `JBike6/` keep their names, since the URLs are public).
+  Colors come from CSS variables per theme (`--bg`, `--accent`, ...): day, spring, autumn, winter, 2049.
+* Wrap async operations (fetch, image decode, clipboard) in `try/catch` and show a plain fallback
+  message instead of failing silently.
 
-## Tech Stack & Architecture
-* **Framework:** Next.js / React (Update if using Astro, Vue, etc.)
-* **Styling:** Tailwind CSS
-* **Language:** TypeScript (Strict mode enabled)
-* **Assets:** Store all media (images, icons) in the `/public` directory. Optimize MTB imagery using WebP format where possible.
+## Running and checking
+* Open `index.html` directly, or serve the folder: `python3 -m http.server 8000`.
+* There is no test suite. Check a change in a browser at phone width (about 390 px) and at desktop
+  width: no sideways scroll, no console errors, controls reachable by keyboard. Say what you could
+  not test (Safari and iPhone are the usual gap) instead of implying it was checked.
 
-## Code Style & Conventions
-* **Types:** Use TypeScript interfaces for object definitions. Avoid `any`.
-* **Components:** Use functional components and React Hooks. Keep components small, modular, and in the `/components` folder.
-* **Naming:** 
-  * Files/Folders: `kebab-case` (e.g., `hero-section.tsx`)
-  * Components: `PascalCase` (e.g., `HeroSection`)
-  * Variables/Functions: `camelCase` (e.g., `fetchRaceResults`)
-* **Styling Rules:** Utilize Tailwind utility classes directly in the markup. Extract complex, repeated UI elements into separate components rather than writing custom CSS classes.
+## Textures (`textures/`)
+Read `textures/README.md` first; `textures/ADD-A-PATTERN.md` is the step-by-step for a new pattern.
+* **The studio is built.** `textures/patterns.json` (the registry) plus `textures/masks/` plus
+  `textures/tools/studio_template.html` are the sources; `python3 textures/tools/build_studio.py`
+  writes `textures/studio/index.html` with every mask embedded. Edit the template or the registry,
+  never the built file, and **rebuild and commit `studio/index.html` after any such edit**.
+  The tools need Python 3 with Pillow and numpy. `tools/make_procedural.py` regenerates the
+  generated masks and is deterministic.
+* **Mask file names are a public contract.** The homepage loads
+  `textures/masks/crowe-1882-13106.webp` by its full URL (`index.html`, the `.texture` rule), and
+  the studio's Short CSS links to `masks/<id>.webp` on the live site. Never rename, move or delete
+  a mask file; add new ones.
+* **Provenance.** `kind` is `patent-drawing` only for a patent's own drawing (2 of 11 patent
+  patterns). A drawing redrawn with an AI model is `adapted`: never describe it as the patent's
+  drawing. Procedural patterns have no patent and need no credit. The site's own artwork (the moose
+  tiles) is `artwork` and is not licensed by the repo `LICENSE`.
+* The studio's image export (Download as an image) and its copied CSS read the same layers; a layer's
+  ink goes through `inkOf()` in the template so the preview, the image and the CSS cannot disagree.
+
 
 ## Icons
 
@@ -98,13 +124,18 @@ the default one.
   pair in that theme and put the results (pairs and ΔE values) in the PR
   description.
 
-## Git & PR Guidelines
-* Write concise, descriptive commit messages (e.g., `feat: add race registration form`, `fix: mobile menu toggle`).
-* Before suggesting a PR, ensure `npm run build` completes without errors and all TypeScript types are resolved.
-
-## Error Handling
-* Wrap async operations in `try/catch` blocks.
-* Provide user-friendly fallback UI for data fetching errors (e.g., when failing to load schedule data).
+## Git and PR guidelines
+* Claude's work goes on a `claude/<topic>` branch and reaches `main` through a PR (merged with a merge
+  commit or squashed; both appear in the history). Open a PR when Jon asks for one.
+* Commit messages are concise and descriptive with a type prefix, for example `feat: add race
+  registration form`, `fix: mobile menu toggle`, `docs: correct the texture README`.
+* Before suggesting a PR: open every page you changed in a browser (see "Running and checking"), rebuild
+  `textures/studio/index.html` if you touched the registry, a mask or the studio template, and keep
+  `sitemap.xml` and the homepage directory in step with any new public page.
+* In the PR description say what changed, how it was checked, and what was not (and, for a theme or
+  palette change, the pairs and their numbers: see the color section).
+* A change that renames or removes a public URL (a page, a mask, an image the homepage uses) needs
+  Jon's explicit go-ahead.
 
 ## License and notice (do not remove)
 
