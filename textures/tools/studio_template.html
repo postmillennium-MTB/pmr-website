@@ -89,6 +89,29 @@ details.browse summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
 .pt-img{display:block;position:relative;height:64px;background:var(--pt-paper,#ECEAE4);overflow:hidden}
 .pt-img i{position:absolute;inset:0;background:var(--pt-ink,#7A3828);opacity:.75;-webkit-mask-repeat:repeat;mask-repeat:repeat}
 .pt-name{display:block;padding:4px 6px;font-size:.74rem;line-height:1.25}
+/* Keep the effect of a control in sight. Wide screens: the controls on the left, the preview pinned on the right (and the
+   same for the image section). Narrower screens: a small preview slides down from the top while you adjust (see dockCheck). */
+@media(min-width:1100px){
+  .workbench{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start;
+    margin-inline:calc((100% - min(1240px, 100vw - 48px)) / 2)}
+  .workbench .preview{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+  .img-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+  .img-view{position:sticky;top:12px}
+  .img-view #imgPrev{margin-top:0}
+}
+.dock{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;justify-content:center;padding:0 16px;pointer-events:none;
+  transform:translateY(-110%);visibility:hidden;transition:transform .18s ease,visibility 0s linear .18s}
+.dock.on{transform:none;visibility:visible;transition:transform .18s ease}
+.dock-in{pointer-events:auto;position:relative;width:100%;max-width:948px;border:1px solid var(--rule);border-top:0;border-radius:0 0 12px 12px;
+  overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.2);background:var(--card)}
+.dock-go{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.dock-stage{position:relative;display:block;height:clamp(96px,16vh,150px);overflow:hidden;isolation:isolate}
+.dock-text{position:absolute;left:12px;right:52px;bottom:10px;font-size:15px;line-height:1.3}
+.dock canvas{display:block;margin:0 auto;height:clamp(96px,16vh,150px);width:auto;max-width:100%}
+.dock-x{position:absolute;top:6px;right:6px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;padding:0;
+  border:1px solid var(--rule);border-radius:999px;background:rgba(255,255,255,.9);color:var(--text);cursor:pointer}
+.dock-x svg{width:18px;height:18px}
+@media(prefers-reduced-motion:reduce){.dock,.dock.on{transition:none}}
 </style>
 </head>
 <body>
@@ -104,7 +127,9 @@ details.browse summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
     <span class="meta" id="shareStatus" role="status" aria-live="polite">The page address always holds the current design, so a bookmark reopens it.</span>
   </div>
 
-  <section aria-labelledby="h-color">
+  <div class="workbench">
+  <div class="wb-controls">
+  <section aria-labelledby="h-color" id="secColors">
     <h2 id="h-color">Colors</h2>
     <div class="row" id="presets" style="margin-bottom:10px"></div>
     <div class="row" style="margin-bottom:14px;align-items:center">
@@ -136,8 +161,9 @@ details.browse summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
     <p class="hint">Random patterns keeps your colors and picks one or two layers, sometimes with a fade or a second ink; Random design at the top picks the colors too.</p>
     <p class="hint">Layers stack in order, so layer 2 sits on top of layer 1. Two large patterns of similar scale can moire against each other: fade one across the other, or pair a large pattern with a fine one (the procedural pile and grain).</p>
   </section>
+  </div>
 
-  <section aria-labelledby="h-prev">
+  <section aria-labelledby="h-prev" class="preview">
     <h2 id="h-prev">Preview</h2>
     <div class="row cvdrow" role="group" aria-label="See the preview as">
       <span class="meta">See it as:</span>
@@ -153,6 +179,7 @@ details.browse summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
     <p class="hint" id="readout"></p>
     <p class="hint">A fade runs across the whole element the texture sits on: the full page height for a page background, or just a hero band if you put the texture inside one.</p>
   </section>
+  </div>
 
   <section aria-labelledby="h-themes">
     <h2 id="h-themes">On every site theme</h2>
@@ -163,6 +190,8 @@ details.browse summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
   <section aria-labelledby="h-img">
     <h2 id="h-img">Download as an image</h2>
     <p class="meta" style="margin-top:0">A wallpaper, social post or banner: your layers, colors and fades drawn into a picture at the size you pick. It is made in your browser and nothing is uploaded.</p>
+    <div class="img-split">
+    <div class="img-ctl">
     <div class="grid two">
       <div><label for="imgSize">Size</label><select id="imgSize"></select></div>
       <div><label for="imgFmt">File type</label><select id="imgFmt"><option value="png">PNG (sharpest)</option><option value="jpeg">JPEG (smaller file)</option></select></div>
@@ -187,10 +216,14 @@ details.browse summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
     </details>
     <label class="check" style="margin-top:10px"><input type="checkbox" id="imgGuides" checked> Show the area the platform keeps visible (on the preview only, never in the file)</label>
     <p class="hint" id="imgInfo"></p>
+    </div>
+    <div class="img-view">
     <canvas id="imgPrev" role="img" aria-label="Preview of the image that will be downloaded" width="320" height="180"></canvas>
     <div class="row" style="align-items:center;gap:12px">
       <button class="dl" id="imgGo" type="button">Download image</button>
       <span class="meta" id="imgStatus" role="status" aria-live="polite"></span>
+    </div>
+    </div>
     </div>
     <div class="row" style="align-items:center;gap:10px;margin-top:12px">
       <label for="zipGroup" class="meta" style="margin:0">Or every size in a group, as one .zip:</label>
@@ -240,6 +273,15 @@ details.browse summary{cursor:pointer;font-size:.88rem;color:var(--muted)}
     <ul id="creditList" class="meta" style="padding-left:20px;margin:8px 0"></ul>
     <p class="meta">Patterns marked <span class="badge adapted">Adapted</span> are not the patent's own drawing: the drawing was redrawn with an AI image model (Google Gemini) and its edges repaired so it tiles. Only patterns marked <span class="badge real">Patent drawing</span> are the original drawing. Patterns marked <span class="badge proc">Procedural</span> are generated (noise, ruled lines, contour lines, rosettes, a woven weave, a dashed trail, geometric tiles or bike parts), not drawn from any patent, and need no credit. Patterns marked <span class="badge art">Artwork</span> are pictures made for the site (the guide headers, a pattern the owner drew), converted to a mask: not patents and not generated by code, so no patent credit applies. They are the site's own images (both moose tiles were made by the site owner with Google Gemini's Nano Banana image model) and are not licensed by the repo's LICENSE. Where a picture has one accent color, it is offered as a setting on that pattern's layer.</p>
   </section>
+</div>
+<div class="dock" id="dock" role="region" aria-label="Small preview while you adjust">
+  <div class="dock-in">
+    <button type="button" class="dock-go" id="dockGo" aria-label="Go to the full preview">
+      <span class="dock-stage" id="dockStage" aria-hidden="true"><span class="dock-text" id="dockText">Body text reads like this over your texture.</span></span>
+      <canvas id="dockCanvas" aria-hidden="true" width="320" height="180" hidden></canvas>
+    </button>
+    <button type="button" class="dock-x" id="dockX" aria-label="Hide the small preview"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  </div>
 </div>
 <script>
 /* ===== DATA BLOCK ===== */
@@ -723,6 +765,7 @@ function sync(){
   $("out-self").hidden=state.tab!=="self"; $("out-url").hidden=state.tab!=="url";
   scheduleImg();                                           /* the image preview follows every change */
   syncOv(); scheduleThemes(); readout(); scheduleHash();
+  if(dock.mode==="tex") drawDock(); scheduleDock();         /* the layers' height can change, so check where things are */
 }
 
 /* ---------- download as an image ----------
@@ -807,6 +850,7 @@ async function refreshImg(){
     if(my!==imgState.token) return;                        /* a newer change replaced this one */
     prev.width=pw; prev.height=ph; prev.getContext("2d").drawImage(off,0,0);
     if(s.ref.safe && $("imgGuides").checked) drawGuides(prev.getContext("2d"),pw,ph,s.ref);
+    if(dock.mode==="img") drawDock();
     const first=state.layers[0], tile=Math.round(first.size*s.k);
     $("imgInfo").textContent=`${s.W} × ${s.H} px, ${(s.W*s.H/1e6).toFixed(1)} megapixels${s.dpi?`, ${inches(s.W,s.dpi)} × ${inches(s.H,s.dpi)} in at ${s.dpi} dpi`:""}. Layer 1 is drawn ${tile} px wide${s.dpi?` (${inches(tile,s.dpi)} in)`:""}. `+notes.join(" ")
       +(s.ref.safe?" "+s.ref.safe.note:"")+ovContrastNote();
@@ -923,7 +967,7 @@ function buildCvd(){
   document.body.appendChild(d);
   document.querySelectorAll(".cvd").forEach(b=>b.onclick=()=>{
     document.querySelectorAll(".cvd").forEach(x=>x.setAttribute("aria-pressed",x===b));
-    ["stage","themes","imgPrev"].forEach(id=>$(id).style.filter=b.dataset.cvd?`url(#cvd-${b.dataset.cvd})`:"");
+    ["stage","themes","imgPrev","dock"].forEach(id=>$(id).style.filter=b.dataset.cvd?`url(#cvd-${b.dataset.cvd})`:"");
   });
 }
 
@@ -1244,7 +1288,59 @@ function buildOv(){
   $("ovPos").innerHTML=OV_POSITIONS.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
   $("zipGroup").innerHTML=IMAGE_SIZES.map(g=>`<option value="${g.group}">${g.group} (${g.items.length} images)</option>`).join("");
 }
-buildPresets(); buildCredits(); buildImgSizes(); buildOv(); buildThemes(); buildCvd(); bind(); buildLayer(state.layers[0]);
+/* ---------- the small preview that follows you ----------
+   On screens narrower than the two-column layout, the full preview is often scrolled out of sight while you work the
+   controls. Once you adjust something (in Colors or the layers, or in the image settings) and its preview is not in view,
+   a small copy slides down from the top: the texture on the paper with a line of body text, or the image preview. It
+   goes away when the full preview comes into view or you scroll away from those controls, and Hide puts it away until
+   you adjust something again. Tapping it scrolls to the full preview. */
+const dock = {armedTex:false, armedImg:false, mode:"", raf:0, els:[]};
+const wideMQ = matchMedia("(min-width:1100px)");
+const visiblePx = (el, top) => { const r=el.getBoundingClientRect(); return Math.max(0, Math.min(r.bottom, innerHeight)-Math.max(r.top, top)); };
+const scheduleDock = () => { if(!dock.raf) dock.raf=requestAnimationFrame(dockCheck); };
+function dockCheck(){
+  dock.raf=0;
+  const H=$("dock").offsetHeight||130, stage=$("stage"), prev=$("imgPrev");
+  const tTop=$("secColors").getBoundingClientRect().top, tBot=$("layers").closest("section").getBoundingClientRect().bottom;
+  const ic=document.querySelector(".img-ctl").getBoundingClientRect();
+  const inTex=tBot>H+40 && tTop<innerHeight-40, inImg=ic.bottom>H+40 && ic.top<innerHeight-40;
+  const stageSeen=visiblePx(stage,H)>=Math.min(140, stage.offsetHeight*.35);
+  const imgSeen=!prev.hidden && visiblePx(prev,H)>=Math.min(90, prev.offsetHeight*.5);
+  if(stageSeen) dock.armedTex=false;                       /* you looked at the full preview: wait for the next adjustment */
+  if(imgSeen) dock.armedImg=false;
+  setDock(wideMQ.matches ? "" : dock.armedTex&&inTex&&!stageSeen ? "tex" : dock.armedImg&&inImg&&!imgSeen&&!prev.hidden ? "img" : "");
+}
+function setDock(m){
+  if(m===dock.mode) return;
+  dock.mode=m; const d=$("dock");
+  $("dockStage").hidden=m!=="tex"; $("dockCanvas").hidden=m!=="img"; d.classList.toggle("on",!!m);
+  document.documentElement.style.scrollPaddingTop=m?(d.offsetHeight+8)+"px":"";   /* keyboard focus is not left under it */
+  drawDock();
+}
+function drawDock(){
+  if(dock.mode==="tex"){
+    const s=$("dockStage"), R=renderLayers();
+    s.style.background=state.paper; $("dockText").style.color=lum(state.paper)<.2?"#E8E2D4":"#1A1814";
+    while(dock.els.length<R.length){ const t=document.createElement("span"); t.className="tex"; s.insertBefore(t,$("dockText")); dock.els.push(t); }
+    while(dock.els.length>R.length) dock.els.pop().remove();
+    R.forEach((l,i)=>{ dock.els[i].style.cssText=l.el.style.cssText; });   /* the same styles as the full preview's layers */
+  } else if(dock.mode==="img"){
+    const c=$("dockCanvas"), p=$("imgPrev"); c.width=p.width; c.height=p.height; c.getContext("2d").drawImage(p,0,0);
+  }
+}
+function bindDock(){
+  const arm=k=>()=>{ dock[k]=true; scheduleDock(); };
+  [$("secColors"), $("layers").closest("section")].forEach(sec=>["input","change","click"].forEach(t=>sec.addEventListener(t,arm("armedTex"))));
+  $("randomAll").addEventListener("click",arm("armedTex"));
+  ["input","change","click"].forEach(t=>document.querySelector(".img-ctl").addEventListener(t,arm("armedImg")));
+  addEventListener("scroll",scheduleDock,{passive:true}); addEventListener("resize",scheduleDock);
+  if(wideMQ.addEventListener) wideMQ.addEventListener("change",scheduleDock);
+  $("dockX").onclick=()=>{ dock.armedTex=dock.armedImg=false; setDock(""); };
+  $("dockGo").onclick=()=>{ const target=dock.mode==="img"?$("imgPrev"):$("stage");
+    target.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth", block:"center"}); };
+}
+
+buildPresets(); buildCredits(); buildImgSizes(); buildOv(); buildThemes(); buildCvd(); bind(); bindDock(); buildLayer(state.layers[0]);
 { const d=readDesign(location.hash); if(d) applyDesign(d); else sync(); }
 state.ready=true;
 </script>
