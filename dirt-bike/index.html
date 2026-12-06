@@ -312,7 +312,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
         <svg class="lucide lucide-maximize" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg>
         Full screen</button>
     </div>
-    <p class="license">&copy; 2026 Post Millennium Renaissance &middot; <a href="https://www.postmillenniumrenaissance.com/" target="_top">postmillenniumrenaissance.com</a> &middot; Free for noncommercial use under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" target="_blank" rel="license noopener noreferrer">PolyForm Noncommercial 1.0.0</a>. The site name and branding are not licensed for reuse. Icons: Lucide (ISC).</p>
+    <p class="license"><span id="verTxt"></span> &middot; &copy; 2026 Post Millennium Renaissance &middot; <a href="https://www.postmillenniumrenaissance.com/" target="_top">postmillenniumrenaissance.com</a> &middot; Free for noncommercial use under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" target="_blank" rel="license noopener noreferrer">PolyForm Noncommercial 1.0.0</a>. The site name and branding are not licensed for reuse. Icons: Lucide (ISC).</p>
   </div>
 </div>
 
@@ -2528,6 +2528,27 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && sta
 resize(); if (S.fps) $('fps').style.display = 'block';
 renderLevels(); padConnected = getPad(); updatePadStatus(); stack.push('scrMenu');
 requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
+
+/* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
+   server for the current page (skipping every cache) when it opens or comes back to the front. If the
+   build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
+const BUILD = '2026-12-06d';   // bump this on every change, or phones on the old copy won't update
+let newBuild = null;
+async function checkUpdate() {
+  try {
+    const r = await fetch(location.pathname + '?check=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const m = (await r.text()).match(/const BUILD = '([^']+)'/); if (m && m[1] !== BUILD) { newBuild = m[1]; applyUpdate(); }
+  } catch (e) { /* offline or blocked: keep playing the copy we have */ }
+}
+function applyUpdate() {
+  if (!newBuild || state !== 'menu' || stack.some(id => id !== 'scrMenu')) return;   // only from the main menu itself
+  save(); toast('Updating to the newest version…');
+  setTimeout(() => location.replace(location.pathname + '?v=' + encodeURIComponent(newBuild)), 600);
+}
+$('verTxt').textContent = 'Version ' + BUILD;
+checkUpdate();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+setInterval(applyUpdate, 2000);   // found mid-ride: update the next time you're on the main menu
 </script>
 </body>
 </html>
