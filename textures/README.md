@@ -74,10 +74,11 @@ text in each entry's `credit` field.
    far edge" floor. Fade one layer out while another fades in to blend patterns.
 5. **Using it in a project with Claude Code:** copy the **Paste into Claude Code**
    block and paste it into the conversation. It holds the instructions, the CSS, the
-   `<div>`s, the per-theme variables and the credit line, and is about 4 KB with the
-   default **Short** form (the masks load from the hosted site). The
-   **Self-contained** tab gives the same block with the masks embedded (100 KB or
-   more), for single-file tools that must work offline or double-clicked.
+   `<div>`s, the per-theme variables and the credit line. With the default **Short**
+   form (the masks load from the hosted site) it is about 1.5 KB for one picture mask
+   and 3-4.5 KB for a vector tile, which is embedded either way. The **Self-contained**
+   tab gives the same block with every mask embedded: about 16 KB for the trail, 80-130 KB
+   for a carpet, for single-file tools that must work offline or double-clicked.
 6. **Doing it by hand:** copy the CSS from "CSS only", add the `<div>`s the studio
    lists (`texture`, then `texture-2`, `texture-3` for extra layers) as the first
    children of `<body>`, and give `<body>` `position:relative`. The "Put it on the
@@ -145,9 +146,12 @@ self-contained form. That adds roughly 40-100 KB to `index.html` per pattern.
 
 ## Rules of thumb
 
-- **Strength:** 4-7% ink. These patterns are 49-66% ink at full strength, so they
-  look like heavy black print if shown near 100%. The studio's default per pattern
-  is in `patterns.json`.
+- **Strength:** the filled carpets are 42-66% ink at full strength, so they look like
+  heavy black print if shown near 100%; behind text they want 4.5-7%. Thin line art needs
+  more (8-15%) and the dashed trail 40%. The studio applies each pattern's default when you
+  pick it (`defaultOpacity` in `patterns.json`) and keeps your own adjustment in proportion.
+  The homepage runs its textured layer (`crowe-1882-13106`) at 11-16% (`--tex-opacity`) and
+  its page carpet at 5.5-7% (`--carpet-ink`).
 - **Dark themes:** a light ink on a dark ground needs slightly more strength
   (the PMR site uses 6.5-7% on its dark themes vs 5.5% on light ones).
 - **Layers:** one layer is the safe default. Two large patterns of similar scale can
@@ -168,16 +172,18 @@ self-contained form. That adds roughly 40-100 KB to `index.html` per pattern.
 - **Moose skulls (site artwork):** a continuous-tone mask (the antlers are full ink, the mid-grey ferns, mountains and sloths about 60%), so one ink color keeps the depth of the picture. Mean ink is 21% but the antlers reach 100%, so 6-10% strength (the studio's default is 8%). It is figurative: 400 px or larger (default 520). The original is light motifs on a dark ground, so a pale ink on a dark paper looks like it; on a light theme the antlers print darkest. The `postmillenniumrenaissance.com` mark is part of the picture and repeats with the tile. **Pink accents:** tick "Add the pink accents as their own ink" on its layer. They are a second mask (1% mean ink), written as a layer of their own just above it at the same size and fade, with their own ink color and strength (default `#FA6DAF` at 45%; the accents are thin, so they take far more strength than the pattern). It counts as one of the three layers.
 - **Moose, trains, gloves and trees (site artwork):** a continuous-tone mask of a color illustration, so its colors become tones of one ink (linework full ink, green and brown about 80%, grey skulls and antlers about 60%, gold petals about 35%), 38% mean ink. Dark ink on a light paper reads like the original (the Day preset is close to its own cream and brown). 6-10% strength (the studio's default is 8%), 400 px or larger (default 520). No accent ink: it has four colors, not one.
 - **Regenerating:** `python3 tools/make_procedural.py` rebuilds the contours, the guilloché, the twill tile and the trail; edit the numbers at the top of each function to change the design.
-- **Pattern size:** the PMR site uses 520 px. The fine-grid pattern (13,105)
-  blurs when shown smaller than about 400 px.
+- **Pattern size:** the homepage's page carpet is 520 px and its textured layer
+  (`crowe-1882-13106`) is 136 px. The fine-grid pattern (13,105) blurs when shown smaller
+  than about 400 px.
 
 ## What is real and what is adapted
 
-Only `crowe-1884-14685` is a patent's own drawing. The other four patents'
-drawings are single swatches that do not repeat, so they were redrawn with an AI
-image model and their edges repaired to wrap. They are labeled "adapted" in
-`patterns.json` and in the studio. **Never describe an adapted pattern as the
-patent's drawing.** See `PROVENANCE.md`.
+Two patterns are a patent's own drawing: `crowe-1884-14685` (US D 14,685) and
+`us-d268339` (the Comp III tire tread), each cropped to a repeat that wraps. The other nine
+patent patterns (eight carpets and the 1927 textile D 74,141) came from single swatches
+that do not repeat, so they were redrawn with an AI image model and their edges repaired to
+wrap. They are labeled "adapted" in `patterns.json` and in the studio. **Never describe an
+adapted pattern as the patent's drawing.** See `PROVENANCE.md`.
 
 ## Folder map
 

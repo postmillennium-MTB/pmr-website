@@ -1,7 +1,10 @@
 # Adding a pattern to the Texture Studio
 
-The workflow used for US D 13,106 through 13,110. One patent at a time. Written so
-Jon can start it, and so Claude (or anyone with Python) can finish it.
+The workflow for adding a patent pattern, first used for US D 13,106 through 13,110 and
+since for the other carpets, D 74,141 and the Comp III tread. One patent at a time. Written so
+Jon can start it, and so Claude (or anyone with Python) can finish it. The same file also covers
+**Procedural patterns** (no patent, made by code) and **Artwork** (a picture made for the site);
+jump to those sections if that is what you are adding.
 
 ## What you provide (three things per patent)
 

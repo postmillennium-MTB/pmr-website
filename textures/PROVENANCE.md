@@ -112,7 +112,8 @@ added the assignee and the application dates. The 12,657 sheet is stamped "Best 
 | Application filed | Nov 23, 1883 | July 9, 1927 (Serial No. 22,710) |
 | Dated / patented | Feb 19, 1884 | Dec 27, 1927 |
 
-14,685 is the only pattern that is a patent's own drawing. Its sheet is a strip of two
-repeats side by side, and the studio mask shows the same motifs, so the registry entry
+14,685 is one of two patterns that are a patent's own drawing (the other is the Comp III
+tread, US D 268,339); the rest of the patent patterns are adapted. Its sheet is a strip of
+two repeats side by side, and the studio mask shows the same motifs, so the registry entry
 (inventor, date) was already right. The 74,141 sheet is a mirrored 2:1 damask unit that
 does not wrap by translation, so it was redrawn like the carpets.
