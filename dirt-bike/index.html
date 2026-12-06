@@ -202,6 +202,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 #scrResults .stack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #scrResults .stack>.primary,#scrResults .stack>.row{grid-column:1 / -1}
 #scrResults .stack .row.tight .btn{flex:1}
+#scrResults .practice-grid{grid-column:1 / -1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #scrResults .practice-label{grid-column:1 / -1;margin:2px 0 -6px;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
 @media (max-height:520px){ #resStats{grid-template-columns:auto auto auto auto;gap:4px 14px;font-size:.9rem} #scrResults h2{margin:0} #scrResults .medal{font-size:.95rem} }
 .row.tight{margin-top:0} .row.tight .btn{flex:1;justify-content:center}
@@ -325,9 +326,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Coins, the Store and the Mod Bench</h3>
     <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade the engine, exhaust, tyres, suspension and turbo tank, up to level 5 each, or buy new paint. Your coins and mods are saved on this device.</p>
     <h3>Practice</h3>
-    <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo) and <b>Jump Practice</b> (only clean jumps, no bumps). Both go on forever: pause and quit when you are done. They are also at the end of the Tracks list.</p>
+    <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also at the end of the Tracks list.</p>
     <h3>Difficulty levels</h3>
-    <p>Tap <b>Difficulty</b> on the main menu for 20 levels that get harder one by one, each with its own scenery. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
+    <p>Tap <b>Difficulty</b> on the main menu for 50 levels. Levels 1 to 20 get harder one by one; 21 to 50 stay hard and get longer, with more drops and canyons. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Steep climbs</h3>
     <p>Front Range is the steepest track. Stay on the gas all the way up a climb. On Easy and Normal the bike won't flip over backwards; on Pro, lean forward to keep the front wheel down.</p>
     <h3>Canyons</h3>
@@ -385,10 +386,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
         <button class="btn" data-open="scrSettings"><svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg> Settings</button>
       </div>
       <p class="practice-label">Practice</p>
-      <div class="row tight">
-        <button class="btn" id="btnStraight"><svg class="lucide lucide-move-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 8 4 4-4 4" /><path d="M2 12h20" /></svg> Try Straight Run</button>
-        <button class="btn" id="btnJumps"><svg class="lucide lucide-mountain" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 3 4 8 5-5 5 15H2z" /></svg> Jump Practice</button>
-      </div>
+      <div class="practice-grid" id="practiceBtns"></div>
     </div>
   </div>
 </div>
@@ -539,12 +537,12 @@ const TRACKS = [
     ['flat',500],['rollers',3,24,240],['flat',300],['table',50,170,150,240],['flat',320],
     ['table',70,200,190,260],['cp'],['hill',80,700],['flat',220],['rollers',4,30,220],['flat',400],
     ['double',55,180,150,56,260],['cp'],['table',90,230,240,300],['flat',260],['whoops',6,12,100],['flat',400],
-    ['table',100,240,240,320],['flat',300],['stepup',55,230],['flat',380],['finish'] ]},
+    ['table',100,240,240,320],['flat',300],['stepup',55,230],['flat',380],['flat',450],['gapup',55,216,110,40],['flat',450],['stepdown',40,120,420],['flat',300],['finish'] ]},
   { id:'redrock', theme:'redrock', name:'Red Rock MX', blurb:'Doubles, whoops and a big send at the end.', par:26, seed:7, f:[
     ['flat',500],['table',60,180,170,240],['flat',360],['double',70,200,190,70,280],['flat',300],
     ['whoops',8,13,96],['cp'],['double',80,220,210,80,300],['flat',260],['rollers',3,36,240],['flat',360],
     ['stepup',60,220],['flat',520],['double',75,210,170,72,300],['cp'],['slope',300,-60],['flat',300],
-    ['double',100,260,250,96,340],['flat',300],['whoops',10,12,96],['flat',360],['table',90,230,230,300],['flat',300],['finish'] ]},
+    ['double',100,260,250,96,340],['flat',300],['whoops',10,12,96],['flat',360],['table',90,230,230,300],['flat',300],['flat',450],['gapup',75,240,160,60],['flat',450],['stepdown',50,200,520],['flat',300],['finish'] ]},
   { id:'mesa', theme:'sunset', name:'Mesa Top', blurb:'Step-ups, step-downs and a cliff drop.', par:27, seed:12, f:[
     ['flat',500],['stepup',70,260],['flat',360],['stepup',80,280],['flat',300],['stepdown',40,120,420],['flat',200],
     ['cp'],['hill',120,800],['flat',400],['double',80,220,210,80,300],['flat',300],['stepup',90,300],['flat',300],
@@ -559,16 +557,16 @@ const TRACKS = [
   { id:'cottonwood', theme:'creek', name:'Cottonwood Wash', blurb:'Rhythm doubles and rollers down a dry creek bed.', par:34, seed:31, f:[
     ['flat',500],['rollers',4,28,230],['flat',300],['double',60,190,170,60,260],['flat',280],['double',65,200,180,64,270],['flat',300],
     ['whoops',8,12,96],['cp'],['rollers',5,32,220],['flat',300],['double',70,210,190,70,280],['flat',240],['double',70,210,190,70,280],['flat',300],
-    ['table',80,220,220,280],['cp'],['stairs',2,50,220,260],['whoops',10,12,96],['flat',480],['double',85,230,190,82,300],['flat',300],['rollers',3,30,260],['flat',300],['finish'] ]},
+    ['table',80,220,220,280],['cp'],['stairs',2,50,220,260],['whoops',10,12,96],['flat',480],['double',85,230,190,82,300],['flat',300],['rollers',3,30,260],['flat',300],['flat',450],['gapup',70,234,150,55],['flat',450],['stepdown',45,180,480],['flat',300],['finish'] ]},
   { id:'sunriver', theme:'oregon', name:'Sun River', blurb:'Oregon pine forest, rolling singletrack and a jump over the river.', par:27, seed:97, f:[
     ['flat',500],['rollers',4,26,230],['flat',300],['table',60,190,180,250],['flat',320],['stepup',55,230],['flat',520],
     ['double',65,200,150,64,270],['cp'],['whoops',8,12,96],['flat',360],['hill',110,800],['flat',260],['table',80,220,220,280],['flat',300],
     ['cp'],['slope',700,-160],['flat',250],['canyon',90,260,300,260,50,520],['flat',380],['rollers',3,30,250],['flat',300],
-    ['stairs',2,50,220,260],['table',90,230,230,300],['flat',300],['finish'] ]},
+    ['stairs',2,50,220,260],['table',90,230,230,300],['flat',300],['flat',450],['gapup',70,234,150,60],['flat',450],['stepdown',50,200,520],['flat',300],['finish'] ]},
   { id:'thunder', theme:'storm', name:'Thunder Ridge', blurb:'Long climbs, step-ups and big hills. Keep it pinned.', par:22, seed:44, f:[
     ['flat',500],['slope',500,80],['flat',200],['stepup',70,260],['flat',300],['hill',140,900],['flat',300],['stepup',80,280],['flat',320],
     ['cp'],['climb',260,420],['flat',260],['double',80,220,210,80,300],['flat',300],['hill',160,1000],['flat',300],['stepup',90,300],['flat',300],
-    ['cp'],['stepdown',60,220,560],['flat',300],['slope',600,-200],['flat',400],['table',100,240,240,320],['flat',300],['finish'] ]},
+    ['cp'],['stepdown',60,220,560],['flat',300],['slope',600,-200],['flat',400],['table',100,240,240,320],['flat',300],['flat',450],['gapup',85,252,180,70],['flat',450],['stepdown',55,240,560],['flat',300],['finish'] ]},
   { id:'park', theme:'night', name:'Trick Park', blurb:'Huge tabletops and drops. Long hang time for flips and 720s.', par:22, seed:57, f:[
     ['flat',600],['stepup',80,280],['flat',320],['table',110,250,260,330],['flat',420],['table',130,270,300,360],['cp'],['flat',300],['stepdown',70,280,640],['flat',400],
     ['table',140,280,320,380],['flat',400],['cp'],['stepup',100,300],['flat',300],['stepdown',80,320,700],['flat',400],
@@ -580,7 +578,7 @@ const TRACKS = [
   { id:'stairs', theme:'alpine', name:'Stair Steps', blurb:'Climb a mountain one step-up at a time, then drop off the top.', par:24, seed:88, f:[
     ['flat',500],['stairs',3,55,230,280],['flat',200],['stepdown',50,240,560],['flat',300],
     ['cp'],['stairs',4,60,240,240],['flat',300],['double',80,220,200,80,300],['flat',300],
-    ['cp'],['stairs',3,70,260,260],['stepdown',60,320,640],['flat',400],['finish'] ]},
+    ['cp'],['stairs',3,70,260,260],['stepdown',60,320,640],['flat',400],['flat',450],['gapup',90,258,190,80],['flat',450],['stepdown',60,280,600],['flat',300],['finish'] ]},
   { id:'grand', theme:'dusk', name:'Grand Send', blurb:'The big one: deep gaps, whoops and a monster double. Experts only.', par:30, seed:68, f:[
     ['flat',650],['gap',100,250,200,120,90,340],['flat',420],['whoops',10,14,96],['flat',560],['double',110,270,200,104,350],
     ['cp'],['gap',120,290,240,150,110,370],['flat',350],['stepup',100,300],['flat',500],['stepdown',60,240,560],['flat',300],['whoops',12,14,92],['flat',500],
@@ -589,19 +587,19 @@ const TRACKS = [
   { id:'dunerun', theme:'dunes', name:'Dune Run', blurb:'Huge rolling sand dunes. Float over the crests.', par:21, seed:133, f:[
     ['flat',500],['hill',120,700],['flat',200],['hill',160,900],['flat',300],['table',80,220,220,280],['flat',300],
     ['cp'],['rollers',3,50,320],['flat',300],['climb',240,480],['flat',200],['slope',700,-240],['flat',300],['double',80,220,200,78,300],['flat',300],
-    ['cp'],['hill',200,1000],['flat',300],['stepdown',50,240,560],['flat',400],['finish'] ]},
+    ['cp'],['hill',200,1000],['flat',300],['stepdown',50,240,560],['flat',400],['flat',450],['gapup',75,240,160,60],['flat',450],['stepdown',50,220,540],['flat',300],['finish'] ]},
   { id:'aspen', theme:'autumn', name:'Aspen Gold', blurb:'Fall colors, rock gardens and rooty singletrack climbs.', par:23, seed:144, f:[
     ['flat',500],['rollers',4,26,220],['flat',300],['rocks',500,12],['flat',300],['climb',220,420],['flat',300],['table',70,210,200,270],['flat',300],
     ['cp'],['slope',600,-220],['flat',300],['double',70,210,180,68,290],['flat',300],['stairs',2,55,230,260],['rocks',400,14],['flat',300],
-    ['cp'],['climb',300,480],['flat',260],['stepdown',50,280,600],['flat',400],['finish'] ]},
+    ['cp'],['climb',300,480],['flat',260],['stepdown',50,280,600],['flat',400],['flat',450],['gapup',70,234,150,55],['flat',450],['stepdown',50,200,520],['flat',300],['finish'] ]},
   { id:'coast', theme:'coast', name:'Coast Road', blurb:'Fast doubles along the cliffs and a jump over a sea inlet.', par:23, seed:155, f:[
     ['flat',600],['table',70,210,220,270],['flat',360],['double',80,220,200,78,300],['flat',300],['whoops',8,12,96],
     ['cp'],['rollers',3,30,260],['flat',300],['stepup',60,240],['flat',700],['double',90,240,220,86,320],
-    ['cp'],['slope',800,-240],['flat',250],['canyon',100,280,360,300,50,560],['flat',400],['climb',200,400],['flat',300],['table',90,230,240,300],['flat',300],['finish'] ]},
+    ['cp'],['slope',800,-240],['flat',250],['canyon',100,280,360,300,50,560],['flat',400],['climb',200,400],['flat',300],['table',90,230,240,300],['flat',300],['flat',450],['gapup',80,246,170,65],['flat',450],['stepdown',55,240,560],['flat',300],['finish'] ]},
   { id:'powder', theme:'snow', name:'Powder Day', blurb:'Snowy moguls, icy doubles and a steep climb.', par:24, seed:121, f:[
     ['flat',500],['whoops',8,14,110],['flat',300],['table',70,210,200,270],['flat',320],['slope',700,-200],['flat',260],['double',75,220,190,72,300],
     ['cp'],['rocks',400,10],['flat',300],['stepdown',50,180,480],['flat',300],['climb',260,440],['flat',300],['table',90,230,240,300],['flat',300],
-    ['cp'],['whoops',10,13,100],['flat',400],['double',90,240,210,86,320],['flat',300],['slope',600,-200],['flat',300],['finish'] ]},
+    ['cp'],['whoops',10,13,100],['flat',400],['double',90,240,210,86,320],['flat',300],['slope',600,-200],['flat',300],['flat',450],['gapup',75,240,160,60],['flat',450],['stepdown',50,220,540],['flat',300],['finish'] ]},
   { id:'badlands', theme:'badlands', name:'Badlands', blurb:'Striped clay ridges: step-ups, drops and a stair climb.', par:22, seed:177, f:[
     ['flat',500],['stepup',60,240],['flat',300],['stepdown',40,160,460],['flat',300],['climb',260,440],['flat',200],['slope',600,-260],['flat',300],
     ['cp'],['rocks',500,12],['flat',300],['double',80,220,200,78,300],['flat',300],['stairs',3,50,230,240],['stepdown',50,260,600],['flat',300],
@@ -613,11 +611,11 @@ const TRACKS = [
   { id:'moon', theme:'moon', name:'Moon Base', blurb:'Big tabletops and crater gaps, with the Earth hanging in the sky.', par:24, seed:211, f:[
     ['flat',500],['table',80,220,220,280],['flat',400],['gap',90,240,170,100,84,330],['flat',400],['rollers',3,30,260],['flat',300],
     ['cp'],['flat',300],['table',110,250,280,330],['flat',400],['stepup',70,260],['flat',650],['gap',110,280,200,130,100,360],['flat',400],
-    ['cp'],['flat',300],['double',100,260,230,96,340],['flat',400],['stepdown',60,240,560],['flat',300],['table',130,270,300,360],['flat',400],['finish'] ]},
+    ['cp'],['flat',300],['double',100,260,230,96,340],['flat',400],['stepdown',60,240,560],['flat',300],['table',130,270,300,360],['flat',400],['flat',450],['gapup',100,270,210,85],['flat',450],['stepdown',60,300,620],['flat',300],['finish'] ]},
   { id:'jungle', theme:'jungle', name:'Jungle Run', blurb:'Palm trees, muddy rock gardens and a jump over a jungle river.', par:22, seed:222, f:[
     ['flat',500],['rollers',4,28,220],['flat',300],['rocks',400,12],['flat',300],['climb',240,440],['flat',300],['slope',600,-240],['flat',300],
     ['cp'],['flat',300],['double',75,220,190,72,300],['flat',300],['whoops',8,12,96],['flat',450],['table',90,230,240,300],['flat',300],
-    ['cp'],['slope',700,-160],['flat',250],['canyon',90,260,300,260,50,520],['flat',400],['rocks',400,14],['flat',300],['finish'] ]},
+    ['cp'],['slope',700,-160],['flat',250],['canyon',90,260,300,260,50,520],['flat',400],['rocks',400,14],['flat',300],['flat',450],['gapup',80,246,170,65],['flat',450],['stepdown',50,220,540],['flat',300],['finish'] ]},
   { id:'saltflats', theme:'saltflats', name:'Salt Flats', blurb:'The fastest track: long straights into huge doubles. Use your turbo.', par:19, seed:233, f:[
     ['flat',900],['double',90,240,230,86,320],['flat',900],['table',100,240,260,320],['flat',900],
     ['cp'],['flat',400],['double',110,270,280,104,360],['flat',1000],['gap',110,280,240,120,100,360],['flat',900],
@@ -629,11 +627,11 @@ const TRACKS = [
   { id:'cherry', theme:'cherry', name:'Cherry Blossom', blurb:'An easy, flowy spring ride under pink trees. Great for tricks.', par:20, seed:255, f:[
     ['flat',500],['rollers',4,26,240],['flat',300],['table',55,180,170,240],['flat',350],['hill',100,700],['flat',300],
     ['cp'],['rollers',5,24,230],['flat',300],['double',60,190,160,58,260],['flat',350],['table',70,200,200,270],['flat',300],
-    ['cp'],['whoops',6,10,100],['flat',450],['table',80,220,220,280],['flat',400],['finish'] ]},
+    ['cp'],['whoops',6,10,100],['flat',450],['table',80,220,220,280],['flat',400],['flat',450],['gapup',60,222,120,45],['flat',450],['stepdown',40,140,440],['flat',300],['finish'] ]},
   { id:'city', theme:'city', name:'City Lights', blurb:'Night supercross in the city: whoops, rhythm doubles and a big step-up.', par:27, seed:266, f:[
     ['flat',500],['whoops',10,13,96],['flat',450],['double',70,210,180,68,290],['flat',300],['double',75,220,190,72,300],['flat',300],
     ['cp'],['flat',300],['stepup',70,260],['flat',550],['table',100,240,260,320],['flat',300],['whoops',12,13,92],['flat',550],
-    ['cp'],['flat',300],['double',90,240,220,86,320],['flat',300],['stepdown',60,200,520],['flat',300],['table',110,250,280,330],['flat',400],['finish'] ]},
+    ['cp'],['flat',300],['double',90,240,220,86,320],['flat',300],['stepdown',60,200,520],['flat',300],['table',110,250,280,330],['flat',400],['flat',450],['gapup',90,258,190,80],['flat',450],['stepdown',60,260,580],['flat',300],['finish'] ]},
   { id:'frontrange', theme:'frontrange', name:'Front Range', blurb:'The steepest track: big Colorado foothill climbs below the Flatirons.', par:36, seed:112, f:[
     ['flat',500],['rollers',3,26,230],['flat',300],['climb',260,420],['flat',300],['table',70,210,200,270],['flat',260],['slope',600,-260],['flat',300],
     ['cp'],['flat',400],['climb',420,520],['rocks',500,14],['flat',300],['stepup',70,260],['flat',300],['climb',380,460],['flat',260],['double',70,210,170,68,290],['flat',200],['slope',900,-500],['flat',300],
@@ -641,8 +639,12 @@ const TRACKS = [
 ];
 /* Practice: no par, no finish coins. Straight Run is dead flat (wheelies, stoppies, turbo); Jump Practice is only clean jumps on smooth ground. */
 const PRACTICE = [
-  { id:'straight', theme:'prairie', name:'Straight Run', blurb:'Dead flat forever, no jumps. Practice wheelies, stoppies and turbo.', practice:true, gen:'straight', smooth:true, seed:1 },
-  { id:'jumps', theme:'farm', name:'Jump Practice', blurb:'Jumps forever, no bumps: tabletops, doubles, step-ups and gaps, small to big.', practice:true, gen:'jumps', smooth:true, seed:2 },
+  { id:'straight', theme:'prairie', name:'Straight Run', icon:'straight', blurb:'Dead flat forever, no jumps. Practice wheelies, stoppies and turbo.', practice:true, gen:'straight', smooth:true, seed:1 },
+  { id:'jumps', theme:'farm', name:'Jump Practice', icon:'jumps', blurb:'Jumps forever, no bumps: tabletops, doubles, step-ups and gaps, small to big.', practice:true, gen:'jumps', smooth:true, seed:2 },
+  { id:'drops', theme:'quarry', name:'Drop Run', icon:'drops', blurb:'Drops and step-ups forever: fly off ledges, then jump a gap up to the next one.', practice:true, gen:'drops', smooth:true, seed:3 },
+  { id:'climbs', theme:'frontrange', name:'Hill Climb', icon:'climbs', blurb:'Steep climbs and fast descents forever. Stay on the gas.', practice:true, gen:'climbs', smooth:true, seed:4 },
+  { id:'canyons', theme:'gorge', name:'Canyon Practice', icon:'canyons', blurb:'Canyon jumps forever, from small creeks to monster gaps.', practice:true, gen:'canyons', smooth:true, seed:5 },
+  { id:'rhythm', theme:'city', name:'Rhythm Section', icon:'rhythm', blurb:'Whoops, rollers and rhythm doubles forever. Find the flow.', practice:true, gen:'rhythm', smooth:true, seed:6 },
 ];
 const ENDLESS = { id:'endless', name:'Endless Freeride', blurb:'Random jumps forever. Three lives. How far can you go?', seed:0, endless:true };
 
@@ -698,6 +700,13 @@ function bikeStats() {
 /* Coins: every landed trick or combo pays total/40 (a clean backflip ~29); finishing pays 25, beating par 25 more. */
 const COINS = { per: 40, finish: 25, par: 25, endlessPerM: 20 };
 const ICON = {
+  straight: '<svg class="lucide lucide-move-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 8 4 4-4 4" /><path d="M2 12h20" /></svg>',
+  jumps: '<svg class="lucide lucide-mountain" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 3 4 8 5-5 5 15H2z" /></svg>',
+  drops: '<svg class="lucide lucide-trending-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 17h6v-6" /><path d="m22 17-8.5-8.5-5 5L2 7" /></svg>',
+  climbs: '<svg class="lucide lucide-trending-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></svg>',
+  canyons: '<svg class="lucide lucide-mountain-snow" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 3 4 8 5-5 5 15H2z" /><path d="M4.14 15.08q3.93-2.355 7.86.42c2.74 1.94 5.49 2 8.23.19" /></svg>',
+  rhythm: '<svg class="lucide lucide-waves" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></svg>',
+
   coins: '<svg class="lucide lucide-coins" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></svg>',
   lock: '<svg class="lucide lucide-lock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>',
   check: '<svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>',
@@ -795,6 +804,9 @@ class Track {
         this.seg(land, t => lh * (1 - cosUp(t))); break; }
       case 'stairs': { const [n, h, face, top] = p;   // a staircase of step-ups
         for (let k = 0; k < n; k++) { this.apply(['stepup', h, face]); this.seg(top, () => 0); } break; }
+      case 'gapup': { const [h, face, gap, rise, depth = 110] = p;   // a real step-up: kicker, a gap, land up on a higher ledge
+        this.seg(face, t => h * kick(t)); this.seg(40, t => h + (-depth - h) * cosUp(t));
+        this.seg(gap, () => -depth); this.seg(46, t => -depth + (rise + depth) * cosUp(t)); this.seg(60, () => rise, rise); break; }
       case 'stepup': { const [h, face] = p; this.seg(face, t => (h + 18) * kick(t)); this.seg(48, t => h + 18 - 18 * cosUp(t), h); break; }
       case 'stepdown': { const [lip, drop, land] = p; this.seg(130, t => lip * kick(t)); this.seg(land, t => lip + (-drop - lip) * cosUp(t), -drop); break; }
       case 'cp': this.cps.push(this.len); this.seg(480, () => 0); break;   // respawn point always gets a run-up
@@ -830,6 +842,24 @@ class Track {
       if (this.len - (this.cps[this.cps.length - 1] || 0) > 4000) this.apply(['cp']);
       if (this.def.gen === 'straight') { this.apply(['flat', 1000]); continue; }
       const r = this.rng, R = (a, b) => a + (b - a) * r(), k = this.n % 24 / 24;   // k: size ramps up, then resets
+      const g = this.def.gen, q = (this.reps = (this.reps || 0) + 1) % 10 / 9;    // q: 0 -> 1 over ten features, then small again
+      if (g === 'drops') {   // drops down, then real step-ups (jump a gap up onto a higher ledge), keeping the ground near its start height
+        this.apply(['flat', R(450, 560) + (this.lastDrop ? 500 : 0)]);   // a fast bike flies far off a drop: room before the next kicker
+        this.lastDrop = this.b > -100 && (this.b > 200 || r() < 0.55);
+        if (this.lastDrop) this.apply(['stepdown', 40 + 20 * q, 100 + 220 * q, 380 + 220 * q]);
+        else { const h = 60 + 50 * q; this.apply(['gapup', h, 150 + 1.2 * h, 120 + 120 * q, h * R(0.6, 0.95)]); this.apply(['flat', 200]); }
+        continue; }
+      if (g === 'climbs') { const h = 150 + 330 * q, gr = 0.6 + 0.6 * q;
+        this.apply(['flat', R(400, 520)]); this.apply(['climb', h, h * 1.57 / gr]); this.apply(['flat', 200]); this.apply(['slope', R(600, 800), -h]); continue; }
+      if (g === 'canyons') { const gap = 240 + 500 * q, w = Math.max(0, (gap - 300) / 440);
+        this.apply(['flat', 300]); this.apply(['slope', 700 + 300 * w, -(160 + 240 * w)]); this.apply(['flat', 250]);
+        this.apply(['canyon', 90 + 30 * w, 260 + 40 * w, gap, 260 + 500 * w, 50 + 10 * w, 520 + 120 * w]); this.apply(['flat', 400]);
+        this.apply(['slope', 1400 + 400 * w, 110 + 230 * w]); continue; }   // climb back up so the ground doesn't sink forever
+      if (g === 'rhythm') { this.apply(['flat', R(350, 450)]); const p2 = r();
+        if (p2 < 0.3) this.apply(['whoops', 8 + (r() * 6 | 0), 11 + 3 * q, R(92, 105)]);
+        else if (p2 < 0.55) this.apply(['rollers', 4 + (r() * 3 | 0), 24 + 12 * q, R(220, 250)]);
+        else { const h = 60 + 30 * q; for (let n = 0; n < 3; n++) { this.apply(['double', h, 150 + 1.1 * h, 150 + 50 * q, h * 0.96, 250 + h]); this.apply(['flat', 120]); } }
+        continue; }
       this.apply(['flat', R(420, 560)]);
       const pick = r(), h = 55 + 90 * k * R(0.85, 1.1);
       if (pick < 0.32) this.apply(['table', h, 150 + 1.05 * h, 160 + 160 * k, 240 + 1.1 * h]);
@@ -1058,25 +1088,31 @@ function rotateHint() {
 }
 /* Difficulty: 20 generated levels, each a little harder; finish one to unlock the next. Same seed = same level every time. */
 const DIFF_THEMES = ['farm','prairie','creek','autumn','redrock','coast','dunes','sunset','oregon','badlands','canyon','alpine','night','snow','storm','gorge','dusk','frontrange','aurora','lava'];
+const ALL_THEMES = ['farm','redrock','sunset','canyon','creek','storm','night','gorge','alpine','oregon','dusk','frontrange','snow','dunes','autumn','coast',
+  'lava','aurora','prairie','badlands','moon','jungle','saltflats','quarry','cherry','city'];
 const DIFF_LABEL = { rollers:'rollers', table:'tabletops', double:'doubles', climb:'steep climbs', stepup:'step-ups', whoops:'whoops', rocks:'rock gardens',
-  stepdown:'drops', gap:'gaps', stairs:'stair steps', canyon:'a canyon jump' };
+  stepdown:'drops', gapup:'gap step-ups', gap:'gaps', stairs:'stair steps', canyon:'a canyon jump' };
 function makeDiff(n) {
-  const d = (n - 1) / 19, r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
+  // 1-20 ramp from easy to hard; 21-50 stay hard and get longer, with more drops and canyons
+  const d = n <= 20 ? (n - 1) / 19 : Math.min(1, 0.65 + (n - 21) / 29 * 0.35), r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
   const f = [['flat', 520]], used = [];
-  const sections = 3 + (d > 0.6 ? 1 : 0), per = 3 + Math.round(d * 2);
+  const sections = n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : 4 + Math.floor((n - 21) / 10), per = 3 + Math.round(d * 2);
   let canyons = 0, prev = '';
   for (let sc = 0; sc < sections; sc++) {
     if (sc) f.push(['cp']);
     for (let k = 0; k < per; k++) {
       const opts = ['rollers', 'table', 'double', 'climb', 'stepup', 'table', 'double'];
       if (n > 1) opts.push('whoops', 'climb');
-      if (d > 0.15) opts.push('rocks', 'stepdown', 'climb');
+      if (d > 0.15) opts.push('rocks', 'stepdown', 'climb', 'stepdown');
+      if (d > 0.2) opts.push('gapup', 'gapup');
       if (d > 0.3) opts.push('gap', 'stairs', 'double');
-      if (d > 0.45 && canyons < (d > 0.8 ? 2 : 1) && k === per - 1) opts.push('canyon', 'canyon', 'canyon');
+      if (d > 0.45 && canyons < (n > 30 ? 3 : d > 0.8 ? 2 : 1) && k === per - 1) opts.push('canyon', 'canyon', 'canyon');
       let t; do t = opts[Math.floor(r() * opts.length)]; while (t === prev && opts.length > 1);
-      const slow = (['stepup', 'stairs', 'rocks', 'whoops'].includes(prev) || (k === 0 && sc > 0)) && ['table', 'double', 'gap', 'climb'].includes(t);   // lost speed (or a restart at the checkpoint): longer run-up
+      const prev0 = prev;
+      const slow = (['stepup', 'stairs', 'rocks', 'whoops'].includes(prev) || (k === 0 && sc > 0)) && ['table', 'double', 'gap', 'climb', 'gapup'].includes(t);   // lost speed (or a restart at the checkpoint): longer run-up
       prev = t; if (!used.includes(t)) used.push(t);
-      f.push(['flat', R(280, 380) + (slow ? 380 : 0)]);
+      const fast = ['stepdown', 'canyon'].includes(prev0) && ['table', 'double', 'gap', 'gapup', 'stepup'].includes(t);   // coming in hot off a drop: room to land first
+      f.push(['flat', R(280, 380) + (slow ? 380 : 0) + (fast ? 400 : 0)]);
       const j = () => R(0.94, 1.06);
       switch (t) {
         case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
@@ -1088,6 +1124,7 @@ function makeDiff(n) {
         case 'stepup': f.push(['stepup', L(50, 95) * j(), 150 + 1.5 * L(50, 95)]); break;
         case 'stepdown': { const dr = L(100, 320) * j(); f.push(['stepdown', L(35, 60), dr, 380 + dr]); break; }
         case 'rocks': f.push(['rocks', R(350, 550), L(8, 18)]); break;
+        case 'gapup': { const h = L(60, 110) * j(); f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240), h * R(0.6, 0.95)], ['flat', 200]); break; }
         case 'gap': { const h = L(80, 125) * j(); f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250), L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
         case 'stairs': f.push(['stairs', 2 + Math.round(2 * d), L(45, 65), 230, 250]); break;
         case 'canyon': { canyons++; const gap = Math.min(740, L(160, 760) * j()), q = (gap - 300) / 440;
@@ -1097,11 +1134,11 @@ function makeDiff(n) {
   }
   f.push(['flat', 400], ['finish']);
   const list = used.slice(0, 3).map(u => DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
-  const def = { id: 'd' + n, diff: n, theme: DIFF_THEMES[n - 1], name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
+  const def = { id: 'd' + n, diff: n, theme: n <= 20 ? DIFF_THEMES[n - 1] : ALL_THEMES[(n * 7) % ALL_THEMES.length], name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
   def.par = Math.ceil(new Track(def).finish / 620);   // about the time a clean, fast run takes
   return def;
 }
-const DIFF = Array.from({ length: 20 }, (_, i) => makeDiff(i + 1));
+const DIFF = Array.from({ length: 50 }, (_, i) => makeDiff(i + 1)), NDIFF = DIFF.length;
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
 let wakeLock = null;
 function keepAwake(on) {
@@ -1925,7 +1962,7 @@ let menuTab = 'tracks';
 function renderLevels() {
   $('menuCoins').textContent = G.coins.toLocaleString();
   $('tabTracks').setAttribute('aria-selected', menuTab === 'tracks'); $('tabDiff').setAttribute('aria-selected', menuTab === 'diff');
-  $('diffCount').textContent = (G.diffDone || 0) + '/20';
+  $('diffCount').textContent = (G.diffDone || 0) + '/' + NDIFF;
   const el = $('levelList'); el.innerHTML = '';
   if (menuTab === 'diff') {
     DIFF.forEach(d => {
@@ -1961,8 +1998,8 @@ $('btnRestart').addEventListener('click', () => startTrack(trackDef));
 $('btnCheckpoint').addEventListener('click', () => { showScreen(null); toCheckpoint(); });
 $('btnQuit').addEventListener('click', toMenu);
 $('btnMenu2').addEventListener('click', toMenu);
-$('btnStraight').addEventListener('click', () => startTrack(PRACTICE[0]));
-$('btnJumps').addEventListener('click', () => startTrack(PRACTICE[1]));
+PRACTICE.forEach(d => { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = ICON[d.icon] + ' ' + (d.id === 'straight' ? 'Try Straight Run' : d.name);
+  b.addEventListener('click', () => startTrack(d)); $('practiceBtns').appendChild(b); });
 $('btnRetry').addEventListener('click', () => startTrack(trackDef));
 $('btnPause').addEventListener('click', pauseGame);
 if (!canFull) $('btnFull').style.display = 'none';   // iPhone Safari has no element full screen
@@ -1971,7 +2008,7 @@ $('btnFull').addEventListener('click', () => { const d = document.documentElemen
 $('btnNext').addEventListener('click', () => {
   if (trackDef.practice) { toMenu(); return; }
   if (run.failed) { startTrack(trackDef); return; }
-  if (trackDef.diff) { if (trackDef.diff < 20 && diffOpen(trackDef.diff + 1)) startTrack(DIFF[trackDef.diff]); else if (trackDef.diff < 20) startTrack(trackDef); else { menuTab = 'diff'; toMenu(); } return; }
+  if (trackDef.diff) { if (trackDef.diff < NDIFF && diffOpen(trackDef.diff + 1)) startTrack(DIFF[trackDef.diff]); else if (trackDef.diff < NDIFF) startTrack(trackDef); else { menuTab = 'diff'; toMenu(); } return; }
   const i = TRACKS.indexOf(trackDef); startTrack(i >= 0 && i < TRACKS.length - 1 ? TRACKS[i + 1] : ENDLESS); });
 function toMenu() { theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
@@ -2001,8 +2038,8 @@ function showResults() {
     : [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Best time', fmtTime(BEST[d.id].time)]];
   rows.push(['Coins', '+' + run.coins.toLocaleString()], ['Coin total', G.coins.toLocaleString()]);
   $('resStats').innerHTML = rows.map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
-  $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < 20 ? 'Level ' + (d.diff + 1) : 'All 20 done!') : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
-  if (d.diff) $('resTitle').textContent = d.diff < 20 ? 'Level ' + d.diff + ' complete · Level ' + (d.diff + 1) + ' unlocked' : 'Level 20 complete · You beat Difficulty!';
+  $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < NDIFF ? 'Level ' + (d.diff + 1) : 'All ' + NDIFF + ' done!') : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
+  if (d.diff) $('resTitle').textContent = d.diff < NDIFF ? 'Level ' + d.diff + ' complete · Level ' + (d.diff + 1) + ' unlocked' : 'Level ' + NDIFF + ' complete · You beat Difficulty!';
   if (d.endless) $('btnNext').onclick = null;
   SND.engine(0, 0, false);
   showScreen('scrResults');
