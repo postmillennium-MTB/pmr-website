@@ -85,16 +85,24 @@ text in each entry's `credit` field.
 3. Pick a pattern for layer 1 and adjust ink strength until body text stays easy
    to read. **Browse the patterns as pictures** opens thumbnails of every pattern in the
    layer's ink and the paper, with a filter by kind (patents, generated, site artwork).
-   **Or generate a new pattern** draws a brand-new one in the browser from a seed, using three
+   **Or generate a new pattern** draws a brand-new one in the browser from a seed, using six
    generators from the site's randomness lab (`/random/`): **Island chains** (the Chirikov standard
    map, drawing only its regular orbits as bands and island chains), **Wandering paths**
-   (correlated random walks) and **Even stipple** (dots placed by the R2 low-discrepancy sequence,
-   sized by a wave). Each is drawn on a torus, so it tiles with no seam. **Generate** rolls a new
-   seed (Undo under the layers brings back the pattern before), and a **Shape** dial moves the
+   (correlated random walks), **Even stipple** (dots placed by the R2 low-discrepancy sequence,
+   sized by a wave), **Weak-generator lattice** (a deliberately small linear congruential
+   generator, the lab's Algorithmic Forge, whose outputs plotted in pairs fall on a slanted grid),
+   and the **Clifford** and **de Jong attractors** (4,000 orbits of each map, drawn as one figure).
+   The first four are drawn on a torus, so they tile with no seam; an attractor sits in the middle
+   of the tile with clear paper round it, so it repeats as a grid of figures. **Generate** rolls a
+   new seed (Undo under the layers brings back the pattern before), and a **Shape** dial moves the
    generator's one real parameter (the kick strength K from 0.55 to 1.40, how sharply the paths
-   turn, or 1,500 to 4,500 dots). The pattern's id, `g-<generator>-<seed>-<shape>`, is in the
+   turn, 1,500 to 4,500 dots, the lattice generator's memory from 8 to 11 bits, or the
+   attractor's *c* across the lab's dial range). An attractor's seed picks *a*, *b* and *d*; a roll
+   whose orbits settle into a few points or a thin loop is passed over for the seed's next roll
+   (checked over 200 short orbits, so the choice does not hang on the last digit of a sine, which
+   can differ between browsers). The pattern's id, `g-<generator>-<seed>-<shape>`, is in the
    design link, so a link redraws the same pattern. It is a 640 px mask with 16 alpha steps,
-   embedded in the CSS as a WebP picture (about 55-195 KB; not a file on the site), and needs no
+   embedded in the CSS as a WebP picture (about 10-195 KB; not a file on the site), and needs no
    credit. **Add a layer** stacks up to three patterns; each has its own
    strength, size, and optionally its own ink color. **Shift across** and **Shift down** move a
    layer's pattern by a share of one tile (0-100%), to move a motif off a headline or set two
