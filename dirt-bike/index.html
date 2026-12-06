@@ -137,6 +137,8 @@ p{line-height:1.5;color:var(--ink-dim)}
 .tab{flex:1;border:2px solid var(--line);background:var(--panel-2);border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}
 .tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#1d130c}
 .tab small{font-weight:600;opacity:.85}
+.diffPages{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.diffPages .tab{flex:0 0 auto;min-height:40px;padding:6px 10px;font-size:.85rem} .diffPages .tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#1d130c}
 .lvl b{display:block;font-size:1rem;margin-bottom:4px}
 .lvl small{display:block;color:var(--ink-dim);font-size:.78rem;line-height:1.35}
 .lvl em{display:block;margin-top:6px;font-style:normal;font-size:.75rem;color:#ffd9a3}
@@ -218,6 +220,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 .pips i.f{background:#ffd34d}
 .pips{flex-wrap:wrap} .pips i{width:9px;height:9px} .pips i.pro{border-color:#ff9a3c} .pips i.pro.f{background:#ff9a3c}
 .pips i.elite{border-color:#ff6f9e;border-radius:50%} .pips i.elite.f{background:#ff6f9e}
+.pips i.legend{border-color:#5fd4e8;border-radius:1px;transform:rotate(45deg) scale(.85)} .pips i.legend.f{background:#5fd4e8}
 .mod .btn{justify-content:center;min-height:40px;padding:6px 10px}
 .mod .btn[disabled]{opacity:.55;cursor:default}
 .paints{display:flex;flex-wrap:wrap;gap:12px}
@@ -260,6 +263,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <div class="ex">
       <button class="trk spin" data-act="spin" aria-label="Trick: 360 spin">360</button>
       <button class="trk wheelie" data-act="wheelie" aria-label="Wheelie, hold">WHEELIE</button>
+      <button class="trk wheelie" data-act="stoppie" aria-label="Stoppie, hold">STOPPIE</button>
       <button class="trk turbo" data-act="turbo" aria-label="Turbo, tap on or off">TURBO</button>
     </div>
     <div class="cluster">
@@ -319,7 +323,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Ride to the finish flag. Gas builds speed for the jumps; in the air, lean back or forward to rotate the bike and hold a trick button to throw a trick. Let go of the trick before you land, and land with both wheels on the dirt, or you crash and go back to the last checkpoint.</p>
     <p id="iosTip" style="display:none;margin-top:8px"><b>iPhone / iPad:</b> tap Share, then <b>Add to Home Screen</b>, and open the game from there to play full screen. If there's no sound, check the ring/silent switch.</p>
     <h3>Touch screen</h3>
-    <p>Left thumb: the two round arrows lean the bike back and forward; hold WHEELIE (next to 360) to pull a wheelie. Right thumb: GAS and BRAKE, with the six trick buttons just above. You can slide your thumb from GAS up to a trick and back without lifting it.</p>
+    <p>Left thumb: the two round arrows lean the bike back and forward; hold WHEELIE (next to 360) to pull a wheelie. Right thumb: GAS and BRAKE, with the nine trick buttons just above. You can slide your thumb from GAS up to a trick and back without lifting it.</p>
     <h3>Wheelies and stoppies</h3>
     <p>Hold the <b>wheelie</b> button (<kbd>Q</kbd>, Left Shift, clicking the left stick, or pulling the left stick back) and the bike lifts the front wheel and holds it there. It can't flip over backwards, and it adds gas for you. Lean back or forward to hold it a little higher or lower. Brake when you're going slowly and the bike does a <b>stoppie</b> by itself, back wheel up, and it can never go over the bars. Both score points.</p>
     <h3>Turbo</h3>
@@ -332,6 +336,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Tap <b>Difficulty</b> on the main menu for 100 levels. Levels 1 to 20 get harder one by one; 21 to 100 stay hard and get longer, with more drops and canyons. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Wheelies</h3>
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
+    <h3>Stoppies</h3>
+    <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
+    <h3>More tricks</h3>
+    <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
     <h3>Steep climbs</h3>
     <p>Front Range is the steepest track. Stay on the gas all the way up a climb. On Easy and Normal the bike won't flip over backwards; on Pro, lean forward to keep the front wheel down.</p>
     <h3>Canyons</h3>
@@ -399,7 +407,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   <div class="card">
     <div class="storehead"><h2>Store &amp; Mod Bench</h2><div class="coinbal"><svg class="lucide lucide-coins" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></svg><b id="storeCoins">0</b>&nbsp;coins</div></div>
     <canvas id="bikePreview" aria-label="Your bike with its current paint and mods"></canvas>
-    <p class="hint">Earn coins by landing tricks. Bigger combos pay more, and finishing a track (and beating par) adds a bonus. Levels 6 to 10 are Pro levels (half as much each) and 11 to 20 are Elite levels (round pips, a quarter as much each).</p>
+    <p class="hint">Earn coins by landing tricks. Bigger combos pay more, and finishing a track (and beating par) adds a bonus. Levels 6 to 10 are Pro levels (half as much each), 11 to 20 are Elite levels (round pips, a quarter as much) and 21 to 30 are Legend levels (diamond pips, a tenth as much).</p>
     <h3>Mods</h3>
     <div class="mods" id="modList"></div>
     <h3>Paint</h3>
@@ -484,7 +492,7 @@ const PHYS = {
   I: 1100,            // pitch inertia (per unit mass), px^2
   wr: 16,             // wheel radius
   rear: [-34, -22], front: [36, -22],   // axle offsets from centre of mass
-  airLean: 24, airMaxW: 10.5, airDamp: 1.6, groundLean: 9,
+  airLean: 21, airMaxW: 9.2, airDamp: 1.6, groundLean: 9,
   subSteps: 5            // at the 120 Hz game step: physics runs at 600 Hz
 };
 
@@ -506,6 +514,12 @@ const TRICKS = [
     pose: pose({ hip:[-8,22], sh:[4,42], head:[10,52], nk:[-24,23], nf:[-44,16] }) },
   { id:'cliff', name:'Cliffhanger', pts:400, rate:520,
     pose: pose({ hip:[2,36], sh:[0,58], head:[4,68], nk:[16,34], nf:[18,24], fk:[14,32], ff:[16,24], ne:[-4,68], nh:[-8,80], fe:[6,68], fh:[8,80] }) },
+  { id:'lazyboy', name:'Lazy Boy', pts:350, rate:460,   // lie back on the seat, feet up on the bars
+    pose: pose({ hip:[-14,26], sh:[-36,34], head:[-47,38], nk:[2,34], nf:[16,26], fk:[0,32], ff:[14,24], ne:[-30,24], nh:[-22,18], fe:[-32,26], fh:[-24,20] }) },
+  { id:'kiss', name:'Kiss of Death', pts:450, rate:560,   // handstand on the bars, legs straight up
+    pose: pose({ hip:[8,68], sh:[16,40], head:[22,32], nk:[2,90], nf:[-4,110], fk:[4,90], ff:[-2,110], ne:[16,32], nh:[16,22], fe:[14,32], fh:[14,22] }) },
+  { id:'saran', name:'Saran Wrap', pts:300, rate:380,   // swing a leg round the front of the bars, one hand off
+    pose: pose({ hip:[-6,24], sh:[4,44], head:[10,54], nk:[22,34], nf:[40,28], ne:[8,50], nh:[2,60] }) },
 ];
 const FLIP_PTS = { back: 1000, front: 1200 };
 /* 360: the bike turns flat, around the vertical axis (drawn as the side view squashing to edge-on and back).
@@ -635,6 +649,38 @@ const TRACKS = [
     ['flat',500],['whoops',10,13,96],['flat',450],['double',70,210,180,68,290],['flat',300],['double',75,220,190,72,300],['flat',300],
     ['cp'],['flat',300],['stepup',70,260],['flat',550],['table',100,240,260,320],['flat',300],['whoops',12,13,92],['flat',550],
     ['cp'],['flat',300],['double',90,240,220,86,320],['flat',300],['stepdown',60,200,520],['flat',300],['table',110,250,280,330],['flat',400],['flat',450],['gapup',90,258,190,80],['flat',450],['stepdown',60,260,580],['flat',300],['finish'] ]},
+  { id:'bayou', theme:'swamp', name:'Bayou Boardwalk', blurb:'Wooden drops and step-ups on the boardwalks through the swamp.', seed:301, f:[
+    ['flat',500],['stepup',60,240],['flat',400],['stepdown',45,160,480],['flat',350],['rollers',3,26,240],['flat',300],
+    ['cp'],['flat',300],['gapup',70,234,140,50],['flat',450],['stepdown',50,200,520],['flat',350],['table',80,220,220,280],['flat',400],
+    ['cp'],['flat',300],['stairs',2,55,230,260],['flat',400],['stepdown',55,260,600],['flat',450],['double',75,220,190,72,300],['flat',400],['finish'] ]},
+  { id:'safari', theme:'savanna', name:'Savanna Sprint', blurb:'Fast open plains: long berms, rollers and big tabletops.', seed:312, f:[
+    ['flat',700],['rollers',4,28,240],['flat',700],['table',90,240,240,300],['flat',650],['double',80,230,200,77,310],['flat',400],
+    ['cp'],['flat',700],['whoops',8,12,100],['flat',650],['table',110,250,280,330],['flat',700],['hill',110,800],['flat',400],
+    ['cp'],['flat',700],['double',95,250,230,91,330],['flat',650],['rollers',4,30,240],['flat',700],['finish'] ]},
+  { id:'icefall', theme:'glacier', name:'Glacier Gap', blurb:'Icy step-ups and drops, then a jump over a glacier river.', seed:323, f:[
+    ['flat',500],['table',70,210,200,270],['flat',400],['stepup',70,260],['flat',400],['stepdown',50,200,520],['flat',350],
+    ['cp'],['flat',400],['slope',760,-205],['flat',250],['canyon',95,267,380,350,52,542],['flat',400],['slope',1000,250],['flat',300],
+    ['cp'],['flat',400],['gapup',80,246,170,60],['flat',450],['stepdown',55,240,560],['flat',400],['finish'] ]},
+  { id:'ghosttown', theme:'ghosttown', name:'Ghost Town', blurb:'Dusty main street: rock gardens, stair steps and a drop off the saloon deck.', seed:334, f:[
+    ['flat',500],['rocks',450,14],['flat',350],['stairs',2,55,230,260],['flat',400],['stepdown',55,220,560],['flat',400],
+    ['cp'],['flat',400],['double',80,230,200,77,310],['flat',350],['climb',300,480],['flat',200],['slope',700,-300],['flat',350],
+    ['cp'],['flat',400],['gapup',85,252,180,70],['flat',450],['rocks',450,16],['flat',350],['stepdown',50,180,500],['flat',400],['finish'] ]},
+  { id:'island', theme:'tropics', name:'Island Hop', blurb:'Beach doubles and a jump across a turquoise lagoon.', seed:345, f:[
+    ['flat',500],['rollers',4,26,240],['flat',350],['double',70,210,180,68,290],['flat',400],['table',85,230,230,290],['flat',400],
+    ['cp'],['flat',400],['slope',850,-280],['flat',250],['canyon',105,280,520,510,55,580],['flat',400],['slope',1100,300],['flat',300],
+    ['cp'],['flat',400],['whoops',8,12,100],['flat',450],['stepdown',45,160,460],['flat',400],['double',90,240,220,86,320],['flat',400],['finish'] ]},
+  { id:'redplanet', theme:'mars', name:'Red Planet', blurb:'Red dust, crater gaps and rover-sized step-ups.', seed:356, f:[
+    ['flat',500],['hill',90,700],['flat',350],['gap',90,245,180,100,83,326],['flat',450],['stepup',75,270],['flat',400],
+    ['cp'],['flat',400],['table',100,255,260,320],['flat',450],['rocks',500,14],['flat',350],['gapup',80,246,170,60],['flat',450],
+    ['cp'],['flat',400],['stepdown',60,280,620],['flat',450],['double',95,250,230,91,330],['flat',400],['finish'] ]},
+  { id:'neon', theme:'synthwave', name:'Neon Night', blurb:'Glowing supercross: rhythm doubles, whoops and a huge tabletop.', seed:367, f:[
+    ['flat',500],['whoops',10,12,98],['flat',450],['double',70,210,180,68,290],['flat',250],['double',72,215,185,70,295],['flat',400],
+    ['cp'],['flat',400],['table',120,270,300,340],['flat',450],['stepup',70,260],['flat',400],['stepdown',50,200,520],['flat',400],
+    ['cp'],['flat',400],['rollers',5,28,230],['flat',350],['double',95,250,230,91,330],['flat',400],['finish'] ]},
+  { id:'pumpkin', theme:'harvest', name:'Pumpkin Patch', blurb:'An easy autumn farm ride: berms, hay-bale tables and small drops.', seed:378, f:[
+    ['flat',700],['table',55,180,170,240],['flat',650],['rollers',4,24,240],['flat',400],['stepdown',35,110,420],['flat',650],
+    ['cp'],['flat',700],['double',60,190,160,58,260],['flat',650],['stepup',55,230],['flat',400],['table',70,200,200,270],['flat',400],
+    ['cp'],['flat',700],['whoops',6,10,100],['flat',650],['table',80,220,220,280],['flat',700],['finish'] ]},
   { id:'frontrange', theme:'frontrange', name:'Front Range', blurb:'The steepest track: big Colorado foothill climbs below the Flatirons.', par:36, seed:112, f:[
     ['flat',500],['rollers',3,26,230],['flat',300],['climb',260,420],['flat',300],['table',70,210,200,270],['flat',260],['slope',600,-260],['flat',300],
     ['cp'],['flat',400],['climb',420,520],['rocks',500,14],['flat',300],['stepup',70,260],['flat',300],['climb',380,460],['flat',260],['double',70,210,170,68,290],['flat',200],['slope',900,-500],['flat',300],
@@ -648,6 +694,11 @@ const PRACTICE = [
   { id:'climbs', theme:'frontrange', name:'Hill Climb', icon:'climbs', blurb:'Steep climbs and fast descents forever. Stay on the gas.', practice:true, gen:'climbs', smooth:true, seed:4 },
   { id:'canyons', theme:'gorge', name:'Canyon Practice', icon:'canyons', blurb:'Canyon jumps forever, from small creeks to monster gaps.', practice:true, gen:'canyons', smooth:true, seed:5 },
   { id:'rhythm', theme:'city', name:'Rhythm Section', icon:'rhythm', blurb:'Whoops, rollers and rhythm doubles forever. Find the flow.', practice:true, gen:'rhythm', smooth:true, seed:6 },
+  { id:'woodpark', theme:'swamp', name:'Wood Park', icon:'wood', blurb:'Wooden drops and step-ups forever: roll off the decks, launch the lips.', practice:true, gen:'wood', smooth:true, seed:7 },
+  { id:'flow', theme:'harvest', name:'Flow Trail', icon:'flow', blurb:'Berms, rollers and small tabletops forever. Smooth and fast.', practice:true, gen:'flow', smooth:true, seed:8 },
+  { id:'mega', theme:'synthwave', name:'Mega Air', icon:'mega', blurb:'Only big tabletops and doubles forever. Huge air for big tricks.', practice:true, gen:'mega', smooth:true, seed:9 },
+  { id:'rockgarden', theme:'mars', name:'Rock Garden', icon:'rockpick', blurb:'Rock gardens, stair steps and climbs forever. Keep your balance.', practice:true, gen:'rocks', smooth:true, seed:10 },
+  { id:'mix', theme:'tropics', name:'Everything Mix', icon:'mix', blurb:'A random mix of every feature forever. Never the same twice.', practice:true, gen:'mix', smooth:true, random:true, seed:11 },
 ];
 const ENDLESS = { id:'endless', name:'Endless Freeride', blurb:'Random jumps forever. Three lives. How far can you go?', seed:0, endless:true };
 
@@ -655,16 +706,17 @@ const ACTIONS = [
   ['throttle','Gas'],['brake','Brake'],['leanBack','Lean back'],['leanFwd','Lean forward'],
   ['trick0','Trick: Superman'],['trick1','Trick: Can-Can'],['trick2','Trick: Heel Clicker'],
   ['trick3','Trick: No-Hander'],['trick4','Trick: Nac-Nac'],['trick5','Trick: Cliffhanger'],
-  ['spin','Trick: 360 spin'],['wheelie','Wheelie (hold)'],['turbo','Turbo (tap on/off)'],['respawn','Back to checkpoint'],['pause','Pause'],
+  ['trick6','Trick: Lazy Boy'],['trick7','Trick: Kiss of Death'],['trick8','Trick: Saran Wrap'],
+  ['spin','Trick: 360 spin'],['wheelie','Wheelie (hold)'],['stoppie','Stoppie (hold)'],['turbo','Turbo (tap on/off)'],['respawn','Back to checkpoint'],['pause','Pause'],
 ];
 const DEFAULT_KEYS = {
   throttle:['ArrowUp','KeyW'], brake:['ArrowDown','KeyS'], leanBack:['ArrowLeft','KeyA'], leanFwd:['ArrowRight','KeyD'],
   trick0:['KeyJ','Digit1'], trick1:['KeyK','Digit2'], trick2:['KeyL','Digit3'], trick3:['KeyU','Digit4'],
-  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], spin:['Space','KeyH'], wheelie:['KeyQ','ShiftLeft'], turbo:['KeyE','KeyT'], respawn:['KeyR',null], pause:['Escape','KeyP'],
+  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], trick6:['KeyN','Digit7'], trick7:['KeyM','Digit8'], trick8:['KeyB','Digit9'], stoppie:['KeyZ', null], spin:['Space','KeyH'], wheelie:['KeyQ','ShiftLeft'], turbo:['KeyE','KeyT'], respawn:['KeyR',null], pause:['Escape','KeyP'],
 };
 /* Standard Gamepad mapping: 0 A,1 B,2 X,3 Y,4 LB,5 RB,6 LT,7 RT,8 Back,9 Start,12-15 D-pad U D L R */
 const DEFAULT_PAD = { throttle:7, brake:6, leanBack:14, leanFwd:15, trick0:0, trick1:1, trick2:2, trick3:3,
-  trick4:4, trick5:5, spin:11, wheelie:10, turbo:12, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
+  trick4:4, trick5:5, trick6:null, trick7:null, trick8:null, stoppie:13, spin:11, wheelie:10, turbo:12, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
 const BIKE_COLORS = { orange:'#e8761c', red:'#d6312b', blue:'#2c64d8', green:'#3da33a', yellow:'#f2c218', purple:'#8a44c9',
   black:'#2e2f36', white:'#e9e7e1', pink:'#e0559a', teal:'#14a39a', gold:'#d4a92a', lime:'#86c232', navy:'#2b4384', sky:'#4fb0e6', brown:'#8a5a34', rainbow:'#e8761c' };
 const PAINT_COST = { black:200, white:200, pink:300, teal:300, gold:600, lime:250, navy:250, sky:250, brown:150, rainbow:1500 };   // the rest are free
@@ -687,18 +739,23 @@ function flameCols() { const f = SHOP[2].items[S.flame]; const c = f ? f[0] : SH
 const TURBO = { boost: 201, drive: 1.4, tank: 3, refill: 0.22 };
 /* Mod bench. Each upgrade has 5 levels; cost[i] buys level i+1. fx(lv) returns what it changes. */
 const UPGRADES = [
-  { id:'engine', name:'Engine',       what:'Top speed',    each:'+2 mph top speed per level',               cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000] },
-  { id:'pipe',   name:'Exhaust pipe', what:'Acceleration', each:'+8% acceleration per level',               cost:[140, 250, 400, 600, 860, 1150, 1490, 1900, 2420, 3100, 3560, 4090, 4700, 5400, 6210, 7140, 8210, 9440, 10860, 12490] },
-  { id:'tires',  name:'Knobby tires', what:'Grip',         each:'+6% grip on climbs and jump faces',         cost:[110, 210, 340, 520, 750, 1040, 1320, 1670, 2130, 2760, 3170, 3650, 4200, 4830, 5550, 6380, 7340, 8440, 9710, 11170] },
-  { id:'shocks', name:'Suspension',   what:'Air control',  each:'+7% faster flips and spins per level',      cost:[150, 280, 440, 640, 920, 1210, 1550, 1950, 2470, 3220, 3700, 4260, 4900, 5640, 6490, 7460, 8580, 9870, 11350, 13050] },
-  { id:'turbo',  name:'Turbo tank',   what:'Turbo',        each:'+0.8 s of turbo and faster refill per level', cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000] },
+  { id:'engine', name:'Engine',       what:'Top speed',    each:'+2 mph top speed per level',               cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000, 16100, 18520, 21300, 24490, 28160, 32380, 37240, 42830, 49250, 56640] },
+  { id:'pipe',   name:'Exhaust pipe', what:'Acceleration', each:'+8% acceleration per level',               cost:[140, 250, 400, 600, 860, 1150, 1490, 1900, 2420, 3100, 3560, 4090, 4700, 5400, 6210, 7140, 8210, 9440, 10860, 12490, 14360, 16510, 18990, 21840, 25120, 28890, 33220, 38200, 43930, 50520] },
+  { id:'tires',  name:'Knobby tires', what:'Grip',         each:'+6% grip on climbs and jump faces',         cost:[110, 210, 340, 520, 750, 1040, 1320, 1670, 2130, 2760, 3170, 3650, 4200, 4830, 5550, 6380, 7340, 8440, 9710, 11170, 12850, 14780, 17000, 19550, 22480, 25850, 29730, 34190, 39320, 45220] },
+  { id:'shocks', name:'Suspension',   what:'Air control',  each:'+4.5% faster flips and spins per level',      cost:[150, 280, 440, 640, 920, 1210, 1550, 1950, 2470, 3220, 3700, 4260, 4900, 5640, 6490, 7460, 8580, 9870, 11350, 13050, 15010, 17260, 19850, 22830, 26250, 30190, 34720, 39930, 45920, 52810] },
+  { id:'bore',   name:'Big bore kit', what:'Engine size', each:'+25cc per level: +4% pulling power on climbs and take-offs', cost:[200, 360, 550, 830, 1180, 1510, 1930, 2480, 3170, 4140, 4760, 5480, 6310, 7260, 8350, 9600, 11040, 12700, 14600, 16800, 19320, 22220, 25550, 29380, 33790, 38860, 44690, 51390, 59100, 67960] },
+  { id:'gears',  name:'Gearing',      what:'Speed',        each:'+1 mph top speed per level',                 cost:[150, 270, 410, 620, 880, 1130, 1450, 1860, 2380, 3100, 3570, 4110, 4730, 5440, 6260, 7200, 8280, 9520, 10950, 12600, 14490, 16660, 19160, 22030, 25330, 29130, 33500, 38520, 44300, 50940] },
+  { id:'forks',  name:'Fork & shock valving', what:'Landings', each:'+5% softer landings (less bounce) per level', cost:[140, 260, 390, 590, 830, 1070, 1370, 1760, 2240, 2930, 3370, 3880, 4470, 5140, 5920, 6800, 7820, 8990, 10340, 11900, 13680, 15730, 18090, 20800, 23920, 27510, 31640, 36390, 41850, 48130] },
+  { id:'brakes', name:'Brakes',       what:'Stopping',     each:'+8% stopping power per level',              cost:[100, 180, 280, 410, 590, 760, 970, 1240, 1580, 2070, 2380, 2740, 3160, 3630, 4180, 4800, 5520, 6350, 7300, 8400, 9660, 11110, 12780, 14700, 16900, 19440, 22360, 25710, 29570, 34010] },
+  { id:'turbo',  name:'Turbo tank',   what:'Turbo',        each:'+0.8 s of turbo and faster refill per level', cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000, 16100, 18520, 21300, 24490, 28160, 32380, 37240, 42830, 49250, 56640] },
 ];
-const PRO_LV = 5, ELITE_LV = 10;   // 6-10 Pro levels add half as much, 11-20 Elite levels a quarter (keeps a maxed bike rideable)
-const lvEff = n => Math.min(n, PRO_LV) + 0.5 * Math.max(0, Math.min(n, ELITE_LV) - PRO_LV) + 0.25 * Math.max(0, n - ELITE_LV);
+const PRO_LV = 5, ELITE_LV = 10, LEGEND_LV = 20;   // 6-10 Pro levels add half as much, 11-20 Elite a quarter, 21-30 Legend a tenth (keeps a maxed bike rideable)
+const lvEff = n => Math.min(n, PRO_LV) + 0.5 * Math.max(0, Math.min(n, ELITE_LV) - PRO_LV) + 0.25 * Math.max(0, Math.min(n, LEGEND_LV) - ELITE_LV) + 0.1 * Math.max(0, n - LEGEND_LV);
 function bikeStats() {
   const L = {}; for (const k in G.lv) L[k] = lvEff(G.lv[k]);
-  return { vmax: PHYS.vmax + 45 * L.engine, drive: PHYS.drive * (1 + 0.08 * L.pipe), mu: PHYS.mu * (1 + 0.06 * L.tires),
-    air: 1 + 0.07 * L.shocks, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo };
+  return { vmax: Math.min(1780, PHYS.vmax + 45 * L.engine + 22 * L.gears), drive: PHYS.drive * (1 + 0.08 * L.pipe) * (1 + 0.04 * L.bore), mu: PHYS.mu * (1 + 0.06 * L.tires),
+    damp: PHYS.c * (1 + 0.05 * L.forks), brake: PHYS.brake * (1 + 0.08 * L.brakes),
+    air: 1 + 0.045 * L.shocks, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo };
 }
 /* Coins: every landed trick or combo pays total/40 (a clean backflip ~29); finishing pays 25, beating par 25 more. */
 const COINS = { per: 40, finish: 25, par: 25, endlessPerM: 20 };
@@ -709,6 +766,11 @@ const ICON = {
   climbs: '<svg class="lucide lucide-trending-up" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></svg>',
   canyons: '<svg class="lucide lucide-mountain-snow" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 3 4 8 5-5 5 15H2z" /><path d="M4.14 15.08q3.93-2.355 7.86.42c2.74 1.94 5.49 2 8.23.19" /></svg>',
   rhythm: '<svg class="lucide lucide-waves" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0" /><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0" /></svg>',
+  wood: '<svg class="lucide lucide-fence" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3 2 5v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z"/> <path d="M6 8h4"/> <path d="M6 18h4"/> <path d="m12 3-2 2v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z"/> <path d="M14 8h4"/> <path d="M14 18h4"/> <path d="m20 3-2 2v15c0 .6.4 1 1 1h2c.6 0 1-.4 1-1V5Z"/> </svg>',
+  flow: '<svg class="lucide lucide-route" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/> <circle cx="18" cy="19" r="3"/> <circle cx="6" cy="5" r="3"/> </svg>',
+  mega: '<svg class="lucide lucide-rocket" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/> <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09"/> <path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z"/> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05"/> </svg>',
+  mix: '<svg class="lucide lucide-shuffle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 14 4 4-4 4"/> <path d="m18 2 4 4-4 4"/> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/> </svg>',
+  rockpick: '<svg class="lucide lucide-pickaxe" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3L11 9.999"/> <path d="M15.973 4.027A13 13 0 0 0 5.902 2.373c-1.398.342-1.092 2.158.277 2.601a19.9 19.9 0 0 1 5.822 3.024"/> <path d="M16.001 11.999a19.9 19.9 0 0 1 3.024 5.824c.444 1.369 2.26 1.676 2.603.278A13 13 0 0 0 20 8.069"/> <path d="M18.352 3.352a1.205 1.205 0 0 0-1.704 0l-5.296 5.296a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l5.296-5.296a1.205 1.205 0 0 0 0-1.704z"/> </svg>',
 
   coins: '<svg class="lucide lucide-coins" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></svg>',
   lock: '<svg class="lucide lucide-lock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>',
@@ -724,7 +786,7 @@ const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, 
    ===================================================================== */
 const STORE = 'pmr-redDirtMX-v1';
 const clone = o => JSON.parse(JSON.stringify(o));
-let S = clone(DEFAULTS), BEST = {}, G = { coins: 0, lv: { engine: 0, pipe: 0, tires: 0, shocks: 0, turbo: 0 }, paints: [], diffDone: 0, owned: {} };
+let S = clone(DEFAULTS), BEST = {}, G = { coins: 0, lv: { engine: 0, pipe: 0, tires: 0, shocks: 0, turbo: 0, bore: 0, gears: 0, forks: 0, brakes: 0 }, paints: [], diffDone: 0, owned: {} };
 try {
   const raw = JSON.parse(localStorage.getItem(STORE) || '{}');
   if (raw.settings) S = Object.assign(clone(DEFAULTS), raw.settings,
@@ -766,8 +828,8 @@ const kick = t => 1 - Math.cos(Math.PI * t / 2);                // 0 -> 1, steep
 
 class Track {
   constructor(def) {
-    this.def = def; this.ys = [0]; this.b = 0; this.cps = []; this.finish = null; this.pits = []; this.berms = [];
-    this.rng = mulberry32(def.endless ? (Date.now() & 0xffff) : def.seed); this.n = 0;
+    this.def = def; this.ys = [0]; this.b = 0; this.cps = []; this.finish = null; this.pits = []; this.berms = []; this.woods = [];
+    this.rng = mulberry32(def.endless || def.random ? (Date.now() & 0xffff) : def.seed); this.n = 0;
     this.seg(420, () => 0);
     if (def.endless || def.gen) this.ensure(3000);
     else def.f.forEach(f => this.apply(f));
@@ -811,11 +873,17 @@ class Track {
         this.seg(land, t => lh * (1 - cosUp(t))); break; }
       case 'stairs': { const [n, h, face, top] = p;   // a staircase of step-ups
         for (let k = 0; k < n; k++) { this.apply(['stepup', h, face]); this.seg(top, () => 0); } break; }
-      case 'gapup': { const [h, face, gap, rise, depth = 110] = p;   // a real step-up: kicker, a gap, land up on a higher ledge
+      case 'gapup': { const [h, face, gap, rise, depth = 110] = p, b0 = this.b;   // a real step-up: dirt kicker, a gap, land up on a wooden deck
         this.seg(face, t => h * kick(t)); this.seg(40, t => h + (-depth - h) * cosUp(t));
-        this.seg(gap, () => -depth); this.seg(46, t => -depth + (rise + depth) * cosUp(t)); this.seg(60, () => rise, rise); break; }
-      case 'stepup': { const [h, face] = p; this.seg(face, t => (h + 18) * kick(t)); this.seg(48, t => h + 18 - 18 * cosUp(t), h); break; }
-      case 'stepdown': { const [lip, drop, land] = p; this.seg(130, t => lip * kick(t)); this.seg(land, t => lip + (-drop - lip) * cosUp(t), -drop); break; }
+        this.seg(gap, () => -depth); const x0 = this.len; this.seg(46, t => -depth + (rise + depth) * cosUp(t)); this.seg(300, () => rise, rise);   // a curved plank landing ramp, then the deck
+        this.woods.push({ x0, x1: this.len, b0: b0 - depth, b1: b0 + rise }); break; }
+      case 'stepup': { const [h, face] = p, b0 = this.b;   // a dirt lip that runs into a wooden deck up top
+        this.seg(face, t => (h + 18) * kick(t)); this.seg(48, t => h + 18 - 18 * cosUp(t), h);
+        const x0 = this.len; this.seg(220, () => 0); this.woods.push({ x0, x1: this.len, b0: b0 + h * 0.3, b1: b0 + h }); break; }
+      case 'stepdown': { const [lip, drop, land] = p, Hd = lip + 45, b0 = this.b, x0 = this.len;   // a wooden drop: plank ramp up to a deck, off the square edge, onto a dirt landing
+        this.seg(150 + Hd, t => Hd * cosUp(t)); this.seg(140, () => Hd); this.woods.push({ x0, x1: this.len, b0, b1: b0 });
+        this.seg(DX, () => 0); this.seg(land, t => -drop * Math.sin(Math.PI * t / 2), -drop); break; }
+      case 'berm': { const x0 = this.len; this.seg(360, t => -14 * Math.sin(Math.PI * t)); this.berms.push([x0, this.len]); break; }
       case 'cp': this.cps.push(this.len); this.seg(480, () => 0); break;   // respawn point always gets a run-up
       case 'finish': this.finish = this.len; this.seg(1800, () => 0); break;
     }
@@ -855,6 +923,39 @@ class Track {
         this.lastDrop = this.b > -100 && (this.b > 200 || r() < 0.55);
         if (this.lastDrop) this.apply(['stepdown', 40 + 20 * q, 100 + 220 * q, 380 + 220 * q]);
         else { const h = 60 + 50 * q; this.apply(['gapup', h, 150 + 1.2 * h, 120 + 120 * q, h * R(0.6, 0.95)]); this.apply(['flat', 200]); }
+        continue; }
+      if (g === 'wood') {   // wooden decks: drop off them, launch dirt lips up onto them; ground kept near its start height
+        this.apply(['flat', R(450, 560) + (this.lastDrop ? 450 : 0)]); const p2 = r(); this.lastDrop = false;
+        if (this.b > 120 || (this.b > -120 && p2 < 0.45)) { this.lastDrop = true; this.apply(['stepdown', 40 + 20 * q, 100 + 160 * q, 400 + 200 * q]); }
+        else if (p2 < 0.75) { this.apply(['stepup', 50 + 40 * q, 230 + 60 * q]); this.apply(['flat', 200]); }
+        else { const h = 60 + 40 * q; this.apply(['gapup', h, 150 + 1.2 * h, 120 + 100 * q, h * R(0.6, 0.9)]); this.apply(['flat', 200]); }
+        continue; }
+      if (g === 'flow') { this.apply(['flat', R(300, 420)]); const p2 = r();
+        if (p2 < 0.35) this.apply(['berm']); else if (p2 < 0.6) this.apply(['rollers', 3 + (r() * 3 | 0), 22 + 12 * q, R(220, 250)]);
+        else if (p2 < 0.85) { const h = 50 + 30 * q; this.apply(['table', h, 150 + 1.05 * h, 160 + 80 * q, 240 + 1.1 * h]); } else this.apply(['hill', R(60, 100), R(600, 800)]);
+        continue; }
+      if (g === 'mega') { const h = 80 + 50 * q; this.apply(['flat', R(520, 650) + (this.reps > 1 ? 300 : 0)]);
+        if (r() < 0.5) this.apply(['table', h, 150 + 1.05 * h, 220 + 160 * q, 260 + 1.1 * h]);
+        else { const d = Math.min(h, 115); this.apply(['flat', 200]); this.apply(['double', d, 150 + 1.1 * d, 180 + 70 * q, d * 0.96, 260 + d]); }
+        continue; }
+      if (g === 'rocks') { this.apply(['flat', R(320, 440)]); const p2 = r();
+        if (p2 < 0.5) this.apply(['rocks', R(400, 600), 9 + 8 * q]);
+        else if (p2 < 0.8) { const h = 150 + 200 * q, gr = 0.6 + 0.4 * q; this.apply(['climb', h, h * 1.57 / gr]); this.apply(['flat', 200]); this.apply(['slope', R(600, 800), -h]); }
+        else { this.apply(['stairs', 2 + (r() * 2 | 0), 45 + 15 * q, 230, 250]); this.apply(['flat', 300]); this.apply(['slope', 700, -this.b * 0.8]); }
+        continue; }
+      if (g === 'mix') { this.apply(['flat', R(380, 500) + (this.lastDrop ? 400 : 0)]); this.lastDrop = false;   // lastDrop: anything a fast bike flies off
+        const opts = ['rollers', 'whoops', 'table', 'double', 'berm', 'rocks', 'climb', this.b > 0 ? 'stepdown' : 'stepup', this.b > 0 ? 'stepdown' : 'gapup', 'gap'], t = opts[Math.floor(r() * opts.length)], h = 60 + 40 * q;
+        if (t === 'rollers') this.apply(['rollers', 3 + (r() * 3 | 0), 24 + 10 * q, R(220, 250)]);
+        else if (t === 'whoops') this.apply(['whoops', 6 + (r() * 5 | 0), 10 + 3 * q, R(95, 108)]);
+        else if (t === 'table') { this.lastDrop = true; this.apply(['table', h, 150 + 1.05 * h, 160 + 120 * q, 240 + 1.1 * h]); }
+        else if (t === 'double') { this.lastDrop = true; this.apply(['flat', 200]); this.apply(['double', h, 150 + 1.1 * h, 150 + 80 * q, h * 0.96, 250 + h]); }
+        else if (t === 'berm') this.apply(['berm']);
+        else if (t === 'rocks') this.apply(['rocks', R(350, 500), 9 + 6 * q]);
+        else if (t === 'climb') { const c = 150 + 200 * q; this.apply(['climb', c, c * 1.57 / (0.6 + 0.4 * q)]); this.apply(['flat', 200]); this.apply(['slope', R(600, 800), -c]); }
+        else if (t === 'stepdown') { this.lastDrop = true; this.apply(['stepdown', 40 + 15 * q, 100 + 140 * q, 400 + 180 * q]); }
+        else if (t === 'stepup') { this.apply(['stepup', 50 + 30 * q, 230 + 50 * q]); this.apply(['flat', 200]); }
+        else if (t === 'gapup') { this.lastDrop = true; this.apply(['flat', 180]); this.apply(['gapup', h, 150 + 1.2 * h, 120 + 100 * q, h * R(0.6, 0.9)]); this.apply(['flat', 200]); }
+        else { const g2 = Math.min(h + 10, 95); this.lastDrop = true; this.apply(['flat', 400]); this.apply(['gap', g2, 110 + 1.5 * g2, 140 + 60 * q, 90 + 40 * q, g2 * 0.92, 200 + 1.4 * g2]); }
         continue; }
       if (g === 'climbs') { const h = 150 + 330 * q, gr = 0.6 + 0.6 * q;
         this.apply(['flat', R(400, 520)]); this.apply(['climb', h, h * 1.57 / gr]); this.apply(['flat', 200]); this.apply(['slope', R(600, 800), -h]); continue; }
@@ -942,7 +1043,7 @@ const SND = {
    INPUT
    ===================================================================== */
 const keysDown = new Set(), touchDown = new Set();
-const IN = { throttle:0, brake:0, lean:0, wheelie:false, turbo:false, tricks:[false,false,false,false,false,false], spin:false, spinDir:1 };
+const IN = { throttle:0, brake:0, lean:0, wheelie:false, turbo:false, tricks:[false,false,false,false,false,false,false,false,false], stoppie:false, spin:false, spinDir:1 };
 let padPrev = [], padConnected = null, capture = null, rumbleOK = true;
 
 function actionKeyDown(a) { const k = S.keys[a]; return !!k && k.some(c => c && keysDown.has(c)); }
@@ -969,7 +1070,8 @@ function pollInput() { if (window.__bot) return;   // test hook: headless bots d
   }
   if (S.invertLean) lean = -lean;
   IN.lean = Math.max(-1, Math.min(1, lean));
-  for (let i = 0; i < 6; i++) IN.tricks[i] = pressed('trick' + i);
+  for (let i = 0; i < TRICKS.length; i++) IN.tricks[i] = pressed('trick' + i);
+  IN.stoppie = pressed('stoppie');
   const rx = p && p.axes.length > 2 ? p.axes[2] : 0, flick = Math.abs(rx) > 0.7;
   IN.wheelie = pressed('wheelie') || !!(p && S.stickLean && p.axes.length > 1 && p.axes[1] > 0.6);   // or pull the left stick back
   IN.turbo = pressed('turbo');
@@ -1096,14 +1198,16 @@ function rotateHint() {
 /* Difficulty: 20 generated levels, each a little harder; finish one to unlock the next. Same seed = same level every time. */
 const DIFF_THEMES = ['farm','prairie','creek','autumn','redrock','coast','dunes','sunset','oregon','badlands','canyon','alpine','night','snow','storm','gorge','dusk','frontrange','aurora','lava'];
 const ALL_THEMES = ['farm','redrock','sunset','canyon','creek','storm','night','gorge','alpine','oregon','dusk','frontrange','snow','dunes','autumn','coast',
-  'lava','aurora','prairie','badlands','moon','jungle','saltflats','quarry','cherry','city'];
+  'lava','aurora','prairie','badlands','moon','jungle','saltflats','quarry','cherry','city','swamp','savanna','glacier','ghosttown','tropics','mars','synthwave','harvest'];
+/* Levels 101-500 lean on the newest backgrounds: every other level takes one of them. */
+const NEW_THEMES = ['swamp','savanna','glacier','ghosttown','tropics','mars','synthwave','harvest'];
 const DIFF_LABEL = { rollers:'rollers', table:'tabletops', double:'doubles', climb:'steep climbs', stepup:'step-ups', whoops:'whoops', rocks:'rock gardens',
   stepdown:'drops', gapup:'gap step-ups', gap:'gaps', stairs:'stair steps', canyon:'a canyon jump' };
 function makeDiff(n) {
   // 1-20 ramp from easy to hard; 21-100 stay hard and get longer (up to 8 sections), with more drops and canyons
   const d = n <= 20 ? (n - 1) / 19 : Math.min(1, 0.65 + (n - 21) / 29 * 0.35), r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
   const f = [['flat', 520]], used = [];
-  const sections = n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(8, 4 + Math.floor((n - 21) / 10)), per = 3 + Math.round(d * 2);
+  const sections = n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 350 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10)), per = 3 + Math.round(d * 2);
   let canyons = 0, prev = '';
   for (let sc = 0; sc < sections; sc++) {
     if (sc) f.push(['cp']);
@@ -1116,11 +1220,11 @@ function makeDiff(n) {
       if (d > 0.45 && canyons < (n > 60 ? 4 : n > 30 ? 3 : d > 0.8 ? 2 : 1) && k === per - 1) opts.push('canyon', 'canyon', 'canyon');
       let t; do t = opts[Math.floor(r() * opts.length)]; while (t === prev && opts.length > 1);
       const prev0 = prev;
-      const slow = (['stepup', 'stairs', 'rocks', 'whoops'].includes(prev) || (k === 0 && sc > 0)) && ['table', 'double', 'gap', 'climb', 'gapup'].includes(t);   // lost speed (or a restart at the checkpoint): longer run-up
+      const slow = (['stepup', 'stairs', 'rocks', 'whoops'].includes(prev) || (n > 100 && prev === 'rollers') || (k === 0 && sc > 0)) && ['table', 'double', 'gap', 'climb', 'gapup'].includes(t);   // lost speed (or a restart at the checkpoint): longer run-up
       prev = t; if (!used.includes(t)) used.push(t);
       // coming in hot (off a drop, a descent or a big jump): room to land before the next kicker or climb
-      const next = ['table', 'double', 'gap', 'gapup', 'stepup', 'climb'].includes(t);
-      const fast = next ? (['stepdown', 'canyon', 'climb'].includes(prev0) ? 400 : ['table', 'gap', 'double', 'gapup'].includes(prev0) && d > 0.5 ? 250 : 0) : 0;
+      const next = ['table', 'double', 'gap', 'gapup', 'stepup', 'climb'].includes(t) || (n > 40 && t === 'stepdown');
+      const fast = next ? (['stepdown', 'canyon', 'climb'].includes(prev0) ? 400 + (n > 40 ? 150 : 0) : ['table', 'gap', 'double', 'gapup'].includes(prev0) && d > 0.5 ? (n > 40 ? 600 : 250) : n > 40 && prev0 === 'stepup' ? 300 : 0) : 0;   // a maxed bike flies a long way
       f.push(['flat', R(280, 380) + (slow ? 380 : 0) + fast]);
       const j = () => R(0.94, 1.06);
       switch (t) {
@@ -1132,7 +1236,7 @@ function makeDiff(n) {
           f.push(['climb', h, h * 1.57 / g], ['flat', 200], ['slope', R(550, 800), -h * R(0.75, 1)]); break; }
         case 'stepup': f.push(['stepup', L(50, 95) * j(), 150 + 1.5 * L(50, 95)]); break;
         case 'stepdown': { const dr = L(100, 320) * j(); f.push(['stepdown', L(35, 60), dr, 380 + dr]); break; }
-        case 'rocks': f.push(['rocks', R(350, 550), L(8, 18)]); break;
+        case 'rocks': f.push(['rocks', R(350, 550), Math.min(L(8, 18), n > 100 ? 14 : 99)]); break;
         case 'gapup': { const h = L(60, 110) * j(); f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240), h * R(0.6, 0.95)], ['flat', 200]); break; }
         case 'gap': { const h = L(80, 125) * j(); f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250), L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
         case 'stairs': f.push(['stairs', 2 + Math.round(2 * d), L(45, 65), 230, 250]); break;
@@ -1143,11 +1247,12 @@ function makeDiff(n) {
   }
   f.push(['flat', 400], ['finish']);
   const list = used.slice(0, 3).map(u => DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
-  const def = { id: 'd' + n, diff: n, theme: n <= 20 ? DIFF_THEMES[n - 1] : ALL_THEMES[(n * 7) % ALL_THEMES.length], name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
-  def.par = Math.ceil(new Track(def).finish / 620);   // about the time a clean, fast run takes
+  const def = { id: 'd' + n, diff: n, theme: n <= 20 ? DIFF_THEMES[n - 1] : n > 100 && n % 2 ? NEW_THEMES[((n - 1) / 2 | 0) % NEW_THEMES.length] : ALL_THEMES[(n * 7) % ALL_THEMES.length], name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
+  let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
   return def;
 }
-const DIFF = Array.from({ length: 100 }, (_, i) => makeDiff(i + 1)), NDIFF = DIFF.length;
+const DIFF = Array.from({ length: 500 }, (_, i) => makeDiff(i + 1)), NDIFF = DIFF.length, DIFF_PAGE = 50;
+TRACKS.forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
 let wakeLock = null;
 function keepAwake(on) {
@@ -1211,13 +1316,13 @@ function physStep(b, dt, inp) {
     if (!hit || hit.pen <= 0) { w.touch = false; w.load *= 0.9; if (wi === 0) w.spinV += (inp.throttle * 60 - 0.4 * w.spinV) * dt; w.spin += w.spinV * dt; continue; }
     const { nx, ny, pen } = hit, rx = ox - nx * PHYS.wr, ry = oy - ny * PHYS.wr;
     const vx = b.vx - b.w * ry, vy = b.vy + b.w * rx, vn = vx * nx + vy * ny;
-    let Fn = PHYS.k * pen - PHYS.c * vn; if (Fn < 0) Fn = 0;
+    let Fn = PHYS.k * pen - BK.damp * vn; if (Fn < 0) Fn = 0;
     const tx = ny, ty = -nx, vt = vx * tx + vy * ty, maxF = BK.mu * Fn;
     let Ft = 0; const tb = b.turbo.on, vmax = BK.vmax + (tb ? TURBO.boost : 0), drive = BK.drive * (tb ? TURBO.drive : 1);
     let extra = 0;   // drive above the stock bike's pushes through the centre of mass: faster, but no extra loop-out
     if (wi === 0 && inp.throttle > 0) { const Fd = Math.min(inp.throttle * drive * Math.max(0, 1 - Math.max(0, vt) / vmax), maxF);
       extra = Math.max(0, Fd - Math.min(inp.throttle * PHYS.drive * Math.max(0, 1 - Math.max(0, vt) / PHYS.vmax), maxF)); Ft += Fd; }
-    const resist = inp.brake * PHYS.brake * (wi === 1 ? 0.6 : 0.4) * 2 * (b.mode === 2 ? STOPPIE.brake : 1) + PHYS.roll * Fn;
+    const resist = inp.brake * BK.brake * (wi === 1 ? 0.6 : 0.4) * 2 * (b.mode === 2 ? STOPPIE.brake : 1) + PHYS.roll * Fn;
     Ft -= Math.max(-resist, Math.min(resist, vt * 60));
     Ft = Math.max(-maxF, Math.min(maxF, Ft));
     const Fx = nx * Fn + tx * Ft, Fy = ny * Fn + ty * Ft;
@@ -1292,12 +1397,13 @@ function update(dt) {
   const tb = b.turbo, tIn = playing && IN.turbo;   // turbo: tap toggles; runs until the tank is dry or you brake
   if (tIn && !tb.prev) { if (tb.on) tb.on = false; else if (tb.fuel > 0.3) { tb.on = true; SND.burst(0.35, 500, 0.35); rumble(0.3, 0.2, 120); } }
   tb.prev = tIn;
-  if (tb.on && (!playing || IN.brake > 0.5)) tb.on = false;
+  if (tb.on && (!playing || IN.brake > 0.5 || IN.stoppie)) tb.on = false;
   if (tb.on) { tb.fuel -= dt; if (tb.fuel <= 0) { tb.fuel = 0; tb.on = false; } }
   else tb.fuel = Math.min(BK.tank, tb.fuel + BK.refill * dt);
   const inp = !playing ? { throttle: 0, brake: b.done ? 0.6 : 0, lean: 0, tricks: [] }
     : IN.wheelie || b.mode === 1 ? Object.assign({}, IN, { lean: 0, wlean: IN.wheelie ? IN.lean : 0 },   // in a wheelie (button or lean back), lean only trims the angle
         b.mode === 1 ? { throttle: Math.max(IN.throttle, WHEELIE.gas), brake: 0 } : {})
+    : IN.stoppie ? Object.assign({}, IN, { brake: 1, throttle: 0 })   // the STOPPIE button brakes for you
     : b.turbo.on ? Object.assign({}, IN, { throttle: 1 }) : IN;
   if (playing && !run.started && (IN.throttle > 0 || Math.abs(b.vx) > 30)) run.started = true;
   if (run.started && !b.done && state !== 'done') run.time += dt;
@@ -1396,7 +1502,7 @@ function groundTricks(b, playing, dt) {
   if (playing && (rT || fT)) {
     const leanW = !IN.wheelie && IN.lean > 0.5 && IN.brake < 0.5 && (IN.throttle > 0.2 || v > 120);   // leaning back on the ground pops a wheelie too
     if ((IN.wheelie || leanW) && rT && Math.abs(sl) < WHEELIE.maxSlope) m = 1;   // jump faces: ride them normally, pick it back up after
-    else if (!IN.wheelie && IN.brake > 0.5 && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
+    else if (!IN.wheelie && (IN.brake > 0.5 || IN.stoppie) && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
   }
   b.mode = m;
   const g = b.gt || (b.gt = { m: 0, t: 0 });
@@ -1559,6 +1665,22 @@ const THEMES = {
              dirt:['#9a9aa3','#44444c'], top:'#686871', lip:'#e6e6ee', props:['moonrock','moonrock','moonrock'] },
   jungle:  { mark:'waterfall', sky:['#6aaec4','#bfe0d4','#e6f0d0'], sun:'#fffbe0', clouds:6, haze:1, far:['trees','#5c9070'], mid:['trees','#3e7552'], near:['trees','#255a3a'],
              dirt:['#6a4a30','#33221a'], top:'#4a3020', lip:'#7ab84a', props:['palm','fern','palm','fern','rock'], dense:1 },
+  swamp:   { mark:'stilthouse', sky:['#5d7f74','#a9c2a8','#dfe3c4'], sun:'#fff8d8', clouds:4, haze:1, far:['trees','#6c8a70'], near:['trees','#3f5f45'],
+             dirt:['#5f4c33','#2e261a'], top:'#3e3222', lip:'#7d9a4a', props:['tree','grass','log','fern'], water:'rgba(70,100,70,.95)' },
+  savanna: { mark:'acacia', sky:['#d0803e','#f0b870','#fae2ac'], sun:'#fff0b0', sunLow:1, clouds:2, far:['hills','#c9a46a'], near:['hills','#b08446'],
+             dirt:['#b5703a','#6a3a1c'], top:'#7a4422', lip:'#e0b060', props:['grass','rock','sage'] },
+  glacier: { mark:'icefall', markFront:1, sky:['#4a8fd0','#bfe2f6','#eaf6fb'], sun:'#ffffff', clouds:3, far:['snowpeaks','#b8cce0'], near:['snowpines','#3f6a7a'],
+             dirt:['#d8e8f2','#7d9bb4'], top:'#a9c3d6', lip:'#ffffff', props:['rock','snowpine'], water:'rgba(60,140,200,.95)' },
+  ghosttown:{ mark:'saloon', markFront:1, sky:['#6aa0c8','#d6c9a0','#f0d8a0'], sun:'#fff0c0', clouds:2, far:['mesa','#c9a07a'], near:['hills','#b48a5e'],
+             dirt:['#a87a4a','#5a3c20'], top:'#6e4a28', lip:'#d0a868', props:['cactus','fence','sage','rock'] },
+  tropics: { mark:'tiki', markFront:1, sky:['#2fa0d8','#9fe0ee','#f4f0d0'], sun:'#fffbe0', clouds:4, ocean:'#1f9ab8', far:['seastacks','#4f8a7a'], near:['hills','#5a9a5a'],
+             dirt:['#e0c48a','#9a7a48'], top:'#b8945c', lip:'#fff0c0', props:['palm','grass','palm','rock'], water:'rgba(40,190,200,.95)' },
+  mars:    { mark:'rover', markFront:1, sky:['#3a1a12','#a0502e','#e09a6a'], sun:'#fff0e0', clouds:0, far:['peaks','#8a4630'], near:['buttes','#a8583a'],
+             dirt:['#b8603a','#5a2a18'], top:'#7a3a20', lip:'#e8946a', props:['moonrock','rock'] },
+  synthwave:{ mark:'neongrid', markFront:1, sky:['#12061f','#4a1450','#e04a8a'], sun:'#ffb84a', sunLow:1, stars:1, clouds:0, far:['peaks','#2a0f3a'], near:['hills','#1f0c30'],
+             dirt:['#3a2450','#120a1e'], top:'#4a2c64', lip:'#4ae0ff', stripe:'rgba(80,220,255,.10)', props:['light','tires'] },
+  harvest: { mark:'scarecrow', markFront:1, sky:['#4f8fd0','#c0d6e4','#f6dcb0'], sun:'#fff0c8', clouds:5, far:['hills','#b8a070'], mid:['trees','#c87a30'], near:['hills','#a8883e'],
+             dirt:['#7a5030','#3e2818'], top:'#553420', lip:'#e0a040', props:['hay','fence','maple','grass'] },
   saltflats:{ mark:'mirage', markFront:1, sky:['#2f7fd0','#9fcbef','#eef3f6'], sun:'#ffffff', clouds:2, far:['peaks','#8e9ab6'], near:['hills','#aaa7b8'],
              dirt:['#ece8e0','#aaa498'], top:'#8a8478', lip:'#ffffff', props:['rock'] },
   quarry:  { mark:'crane', sky:['#7aaad4','#c8dcea','#eceae2'], sun:'#fff8e8', clouds:4, far:['buttes','#b4b2ae'], near:['buttes','#93908a'], stripe:'rgba(0,0,0,.12)',
@@ -1707,6 +1829,27 @@ function drawMark(t) {
         for (let k = 0; k < 3; k++) { const a = skyT * 1.4 + dx + k * 2.094; L([dx, -h, dx + Math.cos(a) * 44, -h + Math.sin(a) * 44], '#eef0f2', 3); } O(dx, -h, 4, 4, '#d0d4d8'); } break;
     case 'dino': L([-90, -30, -60, -56, -20, -66, 20, -60, 60, -44, 100, -20], '#efe6d2', 5); for (let x = -60; x <= 50; x += 14) L([x, -56 - (x > -30 && x < 20 ? 8 : 0), x + 4, -26], '#efe6d2', 3);
       O(-100, -26, 16, 10, '#efe6d2'); for (const dx of [-40, 30]) L([dx, -50, dx - 6, -20, dx, 0], '#efe6d2', 4); break;
+    case 'stilthouse': F('#4a3a2a'); for (const dx of [-36, -12, 12]) R(dx, -40, 4, 40); F('#6a5a40'); R(-44, -78, 66, 38); P([-50, -78, -11, -102, 28, -78], '#4a3a2a'); F('#2a2418'); R(-18, -68, 12, 14);
+      for (const dx of [64, 100]) { P([dx - 14, 0, dx - 5, -100, dx + 5, -100, dx + 14, 0], '#3a5236'); O(dx, -104, 26, 14, '#3e5a3a'); for (let k = -2; k <= 2; k++) L([dx + k * 9, -96, dx + k * 9, -72 - (k & 1) * 10], '#8aa080', 2); } break;
+    case 'acacia': for (const [dx, k] of [[-70, 1], [70, 0.8]]) { L([dx, 0, dx, -60 * k, dx - 20 * k, -80 * k], '#5a3a22', 5); L([dx, -60 * k, dx + 22 * k, -82 * k], '#5a3a22', 4); O(dx, -88 * k, 50 * k, 11 * k, '#4f6a2e'); }
+      F('#d8a040'); R(-10, -40, 3, 40); R(-2, -40, 3, 40); R(8, -40, 3, 40); R(14, -40, 3, 40); O(3, -46, 17, 9, '#d8a040'); P([10, -50, 26, -92, 32, -90, 18, -46], '#d8a040'); O(33, -92, 8, 4, '#d8a040');
+      O(-4, -47, 3, 2, '#8a5a20'); O(8, -44, 3, 2, '#8a5a20'); O(21, -70, 2, 2, '#8a5a20'); O(25, -80, 2, 2, '#8a5a20'); break;
+    case 'icefall': P([-150, 0, -140, -90, -100, -122, -50, -108, -10, -132, 30, -86, 46, 0], '#d6ecf8'); F('rgba(90,160,210,.45)'); for (let k = 0; k < 6; k++) R(-128 + k * 28, -96 + (k % 2) * 14, 5, 96 - (k % 2) * 14);
+      P([70, 0, 84, -40, 104, -56, 126, -30, 138, 0], '#eef8fd'); P([104, -56, 126, -30, 138, 0, 112, 0], '#bcdcef'); break;
+    case 'saloon': F('#8a5a34'); R(-64, -50, 84, 50); R(-64, -78, 84, 30); F('#6a4224'); R(-64, -78, 84, 6); R(-66, -36, 88, 4); F('#2a1a10'); R(-32, -30, 20, 30); R(-56, -42, 14, 11); R(2, -42, 14, 11);
+      L([80, 0, 86, -92, 92, 0], '#5a5a5a', 3); for (let k = 0; k < 8; k++) { const a = skyT * 1.5 + k * Math.PI / 4; L([86, -92, 86 + Math.cos(a) * 24, -92 + Math.sin(a) * 24], '#7a7a7a', 3); } P([86, -94, 112, -100, 112, -86], '#7a7a7a'); break;
+    case 'tiki': O(0, 0, 100, 14, '#e8cf94'); for (const dx of [-36, 18]) { ctx.lineCap = 'round'; L([dx, 0, dx + 8, -50, dx + 4, -92], '#7a5a3a', 5);
+        for (let k = -2; k <= 2; k++) L([dx + 4, -92, dx + 4 + k * 17, -84 + Math.abs(k) * 7], '#3f7a3a', 5); ctx.lineCap = 'butt'; }
+      P([110, -2, 152, -2, 144, 8, 118, 8], '#7a3a2a'); P([132, -4, 132, -62, 154, -6], '#f4f4f0'); P([129, -6, 129, -50, 110, -8], '#e86a4a'); break;
+    case 'rover': F('#d8d8e0'); ctx.beginPath(); ctx.ellipse(-60, 0, 52, 42, 0, Math.PI, 2 * Math.PI); ctx.fill(); F('#aab0c0'); R(-112, -4, 104, 4);
+      O(-74, -20, 6, 6, '#5fb0e0'); O(-50, -24, 6, 6, '#5fb0e0'); L([-30, -34, -18, -86], '#bbbbc4', 2); O(-18, -88, 4, 4, Math.sin(skyT * 4) > 0 ? '#ff5a3a' : '#7a2a1a');
+      F('#3a5a9a'); R(34, -40, 58, 4); F('#e8e8ee'); R(40, -32, 46, 16); O(46, -10, 7, 7, '#333'); O(63, -10, 7, 7, '#333'); O(80, -10, 7, 7, '#333'); L([80, -32, 80, -52], '#cccccc', 2); F('#e8e8ee'); R(74, -58, 12, 7); break;
+    case 'neongrid': { const w = y => 70 * (1 + y / 120); L([-100, 0, -30, -120, 40, 0], '#ff4fd8', 3); L([-30, -120, 0, 0], '#ff4fd8', 2);
+      for (const y of [-30, -60, -90]) L([-30 - w(y), y, -30 + w(y), y], '#4ae0ff', 2);
+      for (const dx of [90, 128]) { L([dx, 0, dx + 6, -60, dx + 2, -96], '#2a0a3a', 5); for (let k = -2; k <= 2; k++) L([dx + 2, -96, dx + 2 + k * 15, -88 + Math.abs(k) * 7], '#2a0a3a', 4); } break; }
+    case 'scarecrow': F('#b84a3a'); R(-140, -96, 32, 96); O(-124, -96, 16, 10, '#9a9a9a'); L([0, 0, 0, -84], '#6a4a2a', 4); L([-30, -62, 30, -62], '#6a4a2a', 4);
+      F('#4a6aa0'); R(-12, -66, 24, 30); O(0, -76, 9, 9, '#e8c890'); F('#c8a040'); R(-18, -84, 36, 4); P([-12, -84, 0, -100, 12, -84], '#c8a040');
+      for (const [dx, r] of [[-62, 10], [-42, 7], [40, 9], [62, 12], [88, 8]]) { O(dx, -r, r * 1.3, r, '#e8781e'); F('#4a6a2a'); R(dx - 1, -r * 2 - 4, 3, 6); } break;
     case 'mirage': F('rgba(255,255,255,.5)'); for (let k = 0; k < 6; k++) R(-220 + Math.sin(skyT * 2 + k) * 14, -4 - k * 6, 440, 2);   // heat shimmer and a land-speed racer
       F('#d8483a'); ctx.beginPath(); ctx.roundRect(-40, -22, 80, 12, 6); ctx.fill(); P([30, -22, 62, -14, 30, -10], '#d8483a'); F('#2a2a3a'); R(-6, -28, 16, 7);
       O(-26, -8, 7, 7, '#222'); O(26, -8, 7, 7, '#222'); R(-46, -34, 4, 14); break;
@@ -1789,7 +1932,10 @@ function mesaLayer(off, base, maxH, col, scale, seed) {
   ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
 }
 function drawGround(x0, x1, yBot) {
-  const ys = track.ys, i0 = Math.max(0, Math.floor(x0 / DX)), i1 = Math.min(ys.length - 1, Math.ceil(x1 / DX));
+  const ys0 = track.ys, i0 = Math.max(0, Math.floor(x0 / DX)), i1 = Math.min(ys0.length - 1, Math.ceil(x1 / DX));
+  const WD = track.woods.filter(w => w.x1 + 60 > x0 && w.x0 - 60 < x1);
+  const ys = WD.length ? new Proxy(ys0, { get: (a, k) => { const i = +k; if (!(i >= 0)) return a[k]; const x = i * DX;   // under a wooden deck the dirt sits at the deck's base
+    for (const w of WD) if (x >= w.x0 && x <= w.x1) return Math.min(a[i], w.b0 + (w.b1 - w.b0) * (x - w.x0) / (w.x1 - w.x0)); return a[i]; } }) : ys0;
   const path = () => { ctx.beginPath(); ctx.moveTo(Math.min(x0, i0 * DX), ys[i0]); for (let i = i0 + 1; i <= i1; i++) ctx.lineTo(i * DX, ys[i]); };
   // body of dirt
   drawProps(x0, x1);
@@ -1819,11 +1965,27 @@ function drawGround(x0, x1, yBot) {
     ctx.fillStyle = T.water || 'rgba(52,120,170,.92)'; ctx.fillRect(pt.x0 - 20, pt.y - 10, pt.x1 - pt.x0 + 40, y - pt.y + 10);
     ctx.strokeStyle = 'rgba(220,240,255,.7)'; ctx.lineWidth = 2;
     for (let x = pt.x0 + ((skyT * 40) % 60); x < pt.x1 - 20; x += 60) { ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 18, y - 6); ctx.stroke(); } }
+  for (const w of WD) drawWood(w);
   // pebbles + sage
   for (let i = i0; i <= i1; i++) {
     const r = hash1(i * 7 + 3);
     if (r < 0.12) { ctx.fillStyle = r < 0.05 ? '#7a4a2c' : '#b98a62'; ctx.beginPath(); ctx.ellipse(i * DX, ys[i] - 12 - r * 120, 2 + r * 20, 1.5 + r * 12, 0, 0, 7); ctx.fill(); }
   }
+}
+/* Wooden drops and step-ups: posts and cross-bracing down to the dirt, a plank deck along the riding line. */
+function drawWood(w) {
+  const base = x => w.b0 + (w.b1 - w.b0) * (x - w.x0) / (w.x1 - w.x0), top = x => track.h(Math.max(w.x0, Math.min(w.x1, x)));
+  const n = Math.max(2, Math.round((w.x1 - w.x0) / 46)), xs = []; for (let k = 0; k <= n; k++) xs.push(w.x0 + 5 + (w.x1 - w.x0 - 10) * k / n);
+  ctx.strokeStyle = '#6e4a2a'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let k = 0; k < n; k++) { const a = xs[k], c = xs[k + 1]; if (top(a) - base(a) > 26 && top(c) - base(c) > 26) { ctx.moveTo(a, top(a) - 12); ctx.lineTo(c, base(c) + 4); ctx.moveTo(c, top(c) - 12); ctx.lineTo(a, base(a) + 4); } }
+  ctx.stroke();
+  ctx.fillStyle = '#7b5232'; for (const x of xs) { const t = top(x) - 6, b = base(x) - 4; if (t - b > 2) ctx.fillRect(x - 4, b, 8, t - b); }
+  if (w.face) { ctx.fillStyle = '#8f6236'; ctx.fillRect(w.x0 - 2, base(w.x0) - 4, 12, top(w.x0 + 6) - base(w.x0)); }   // the step-up's timber wall
+  ctx.beginPath(); for (let x = w.x0; x <= w.x1 + 0.1; x += DX) x === w.x0 ? ctx.moveTo(x, track.h(x) - 4) : ctx.lineTo(x, track.h(x) - 4);
+  ctx.strokeStyle = '#a8743f'; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.save(); ctx.translate(0, -5); ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = 'rgba(70,40,20,.55)'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let x = w.x0 + 12; x < w.x1; x += 22) { const y = track.h(x); ctx.moveTo(x, y - 8); ctx.lineTo(x, y); } ctx.stroke();   // plank seams
 }
 /* Trackside props on flat ground, behind the riding line (the dirt is drawn over their feet). */
 function drawProps(x0, x1) {
@@ -1833,6 +1995,7 @@ function drawProps(x0, x1) {
     const x = i * step + hash1(i * 5) * 40, y = track.h(x);
     if (Math.abs(track.h(x - 30) - y) > 6 || Math.abs(track.h(x + 30) - y) > 6) continue;
     if (track.finish != null && Math.abs(x - track.finish) < 120) continue;
+    if (track.woods.some(w => x > w.x0 - 50 && x < w.x1 + 50)) continue;
     prop(P[Math.floor(hash1(i * 13) * P.length)], x, y - 6, 0.8 + 0.5 * hash1(i * 17), i);
   }
 }
@@ -2038,14 +2201,19 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-back]')) back();
 });
 function fmtTime(t) { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
-let menuTab = 'tracks';
+let menuTab = 'tracks', diffPage = null;
 function renderLevels() {
   $('menuCoins').textContent = G.coins.toLocaleString();
   $('tabTracks').setAttribute('aria-selected', menuTab === 'tracks'); $('tabDiff').setAttribute('aria-selected', menuTab === 'diff');
   $('diffCount').textContent = (G.diffDone || 0) + '/' + NDIFF;
   const el = $('levelList'); el.innerHTML = '';
   if (menuTab === 'diff') {
-    DIFF.forEach(d => {
+    if (diffPage == null) diffPage = Math.floor(Math.min(NDIFF - 1, G.diffDone || 0) / DIFF_PAGE);
+    const nav = document.createElement('div'); nav.className = 'diffPages'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Level pages');
+    for (let p = 0; p < NDIFF / DIFF_PAGE; p++) { const pb = document.createElement('button'); pb.className = 'tab'; pb.textContent = (p * DIFF_PAGE + 1) + '–' + (p + 1) * DIFF_PAGE;
+      pb.setAttribute('aria-pressed', p === diffPage); pb.addEventListener('click', () => { diffPage = p; renderLevels(); $('levelList').querySelector('[aria-pressed=true]').focus(); }); nav.appendChild(pb); }
+    el.appendChild(nav);
+    DIFF.slice(diffPage * DIFF_PAGE, (diffPage + 1) * DIFF_PAGE).forEach(d => {
       const b = document.createElement('button'), open = diffOpen(d.diff), best = BEST[d.id];
       b.className = 'lvl' + (open ? '' : ' locked') + (d.diff <= (G.diffDone || 0) ? ' done' : '');
       if (!open) b.setAttribute('aria-disabled', 'true');
@@ -2072,7 +2240,7 @@ function renderHow() {
 }
 $('btnHow').addEventListener('click', () => openScreen('scrHow'));
 $('tabTracks').addEventListener('click', () => { menuTab = 'tracks'; renderLevels(); });
-$('tabDiff').addEventListener('click', () => { menuTab = 'diff'; renderLevels(); });
+$('tabDiff').addEventListener('click', () => { menuTab = 'diff'; diffPage = null; renderLevels(); });
 $('btnResume').addEventListener('click', resumeGame);
 $('btnRestart').addEventListener('click', () => startTrack(trackDef));
 $('btnCheckpoint').addEventListener('click', () => { showScreen(null); toCheckpoint(); });
@@ -2198,8 +2366,8 @@ function renderStore() {
   const ml = $('modList'); ml.innerHTML = '';
   UPGRADES.forEach(u => {
     const lv = G.lv[u.id], max = u.cost.length, price = u.cost[lv], d = document.createElement('div'); d.className = 'mod';
-    const pips = Array.from({ length: max }, (_, i) => `<i class="${(i < lv ? 'f ' : '') + (i >= ELITE_LV ? 'elite' : i >= PRO_LV ? 'pro' : '')}"></i>`).join('');
-    d.innerHTML = `<b>${u.name}</b><small>${u.what}: ${u.each}</small><div class="pips">${pips}<span>&nbsp;Level ${lv} of ${max}</span></div>`;
+    const pips = Array.from({ length: max }, (_, i) => `<i class="${(i < lv ? 'f ' : '') + (i >= LEGEND_LV ? 'legend' : i >= ELITE_LV ? 'elite' : i >= PRO_LV ? 'pro' : '')}"></i>`).join('');
+    d.innerHTML = `<b>${u.name}${u.id === 'bore' ? ' · ' + (125 + 25 * lv) + 'cc' : ''}</b><small>${u.what}: ${u.each}</small><div class="pips">${pips}<span>&nbsp;Level ${lv} of ${max}</span></div>`;
     const btn = document.createElement('button'); btn.className = 'btn' + (lv < max && G.coins >= price ? ' primary' : '');
     if (lv >= max) { btn.innerHTML = ICON.check + ' Maxed out'; btn.disabled = true; }
     else if (G.coins < price) { btn.innerHTML = ICON.lock + ` ${price} coins (need ${price - G.coins} more)`; btn.disabled = true; }
