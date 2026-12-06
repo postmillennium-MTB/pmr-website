@@ -880,11 +880,14 @@ class Track {
         this.seg(face, t => h * kick(t)); this.seg(40, t => h + (-depth - h) * cosUp(t));
         this.seg(gap, () => -depth); const x0 = this.len; this.seg(46, t => -depth + (rise + depth) * cosUp(t)); this.seg(300, () => rise, rise);   // a curved plank landing ramp, then the deck
         this.woods.push({ x0, x1: this.len, b0: b0 - depth, b1: b0 + rise }); break; }
-      case 'stepup': { const [h, face] = p, b0 = this.b, lip = Math.max(28, h * 0.78), depth = 40, gap = 60 + 0.7 * h;   // step-up: a low dirt lip, a gap, and a higher wooden deck to land on
+      case 'stepup': {   // step-up: a low dirt lip, a gap, then a tall wooden landing ramp: hit its high end and ride down the planks
+        const [h, face] = p, b0 = this.b, lip = Math.max(28, h * 0.75), H = h * 1.15, end = h * 0.5, depth = 40, gap = 60 + 0.7 * h;
         this.seg(300, () => 0);   // run-in: room to land the jump before and set up
         this.seg(Math.min(face, Math.max(80, lip * 2.8)), t => lip * kick(t)); this.seg(30, t => lip + (-depth - lip) * cosUp(t));
-        this.seg(gap, () => -depth); const x0 = this.len; this.seg(46, t => -depth + (h + depth) * cosUp(t)); this.seg(320, () => h, h);
-        this.woods.push({ x0, x1: this.len, b0: b0 - depth, b1: b0 + h }); this.seg(250, () => 0); break; }   // dirt run-out after the deck: room for a fast bike to land
+        this.seg(gap, () => -depth); const x0 = this.len;
+        this.seg(30, t => -depth + (H + depth) * cosUp(t)); this.seg(40, () => H);   // the timber front and the knuckle on top
+        this.seg(Math.max(280, 3.4 * (H - end)), t => H - (H - end) * cosUp(t), end);   // the sloped plank landing
+        this.woods.push({ x0, x1: this.len, b0: b0 - depth, b1: b0 + end, face: 1 }); this.seg(250, () => 0); break; }   // dirt run-out
       case 'stepdown': { const [lip, drop, land] = p, Hd = lip + 45, b0 = this.b, x0 = this.len;   // a wooden drop: plank ramp up to a deck, off the square edge, onto a dirt landing
         this.seg(150 + Hd, t => Hd * cosUp(t)); this.seg(140, () => Hd); this.woods.push({ x0, x1: this.len, b0, b1: b0 });
         this.seg(DX, () => 0); this.seg(land, t => -drop * Math.sin(Math.PI * t / 2), -drop); break; }
@@ -1988,7 +1991,7 @@ function drawWood(w) {
   for (let k = 0; k < n; k++) { const a = xs[k], c = xs[k + 1]; if (top(a) - base(a) > 26 && top(c) - base(c) > 26) { ctx.moveTo(a, top(a) - 12); ctx.lineTo(c, base(c) + 4); ctx.moveTo(c, top(c) - 12); ctx.lineTo(a, base(a) + 4); } }
   ctx.stroke();
   ctx.fillStyle = '#7b5232'; for (const x of xs) { const t = top(x) - 6, b = base(x) - 4; if (t - b > 2) ctx.fillRect(x - 4, b, 8, t - b); }
-  if (w.face) { ctx.fillStyle = '#8f6236'; ctx.fillRect(w.x0 - 2, base(w.x0) - 4, 12, top(w.x0 + 6) - base(w.x0)); }   // the step-up's timber wall
+  if (w.face) { ctx.fillStyle = '#8f6236'; ctx.fillRect(w.x0 + 20, base(w.x0 + 20) - 4, 12, top(w.x0 + 32) - base(w.x0 + 20)); }   // the step-up's timber wall
   ctx.beginPath(); for (let x = w.x0; x <= w.x1 + 0.1; x += DX) x === w.x0 ? ctx.moveTo(x, track.h(x) - 4) : ctx.lineTo(x, track.h(x) - 4);
   ctx.strokeStyle = '#a8743f'; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.stroke();
   ctx.save(); ctx.translate(0, -5); ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
@@ -2540,7 +2543,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-06e';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-06f';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
