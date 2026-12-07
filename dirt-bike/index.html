@@ -26,7 +26,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
 <link rel="icon" href="/favicon.ico">
 <link rel="icon" type="image/png" href="/favicon-32x32.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Red Dirt MX — Dirt Bike Trick Racer</title>
 <meta name="description" content="A 2D dirt bike trick racer: dirt jumps, flips, Superman seat grabs and controller support.">
 <meta name="robots" content="noindex">
@@ -138,6 +138,7 @@ p{line-height:1.5;color:var(--ink-dim)}
 .tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#1d130c}
 .tab small{font-weight:600;opacity:.85}
 .diffPages{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.diffPages .tab svg{width:16px;height:16px;vertical-align:-3px} .worldName{align-self:center;margin-left:6px} .lvl.world{border-width:2px}
 .diffPages .tab{flex:0 0 auto;min-height:40px;padding:6px 10px;font-size:.85rem} .diffPages .tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#1d130c}
 .lvl b{display:block;font-size:1rem;margin-bottom:4px}
 .lvl small{display:block;color:var(--ink-dim);font-size:.78rem;line-height:1.35}
@@ -160,6 +161,7 @@ kbd{background:#3b2817;border:1px solid var(--line);border-radius:5px;padding:1p
 .howgrid span:nth-child(odd){color:var(--ink-dim)}
 
 /* ---------- SETTINGS ---------- */
+#saveCode{width:100%;box-sizing:border-box;font:12px ui-monospace,monospace;background:rgba(0,0,0,.35);color:inherit;border:1px solid rgba(109,74,47,.8);border-radius:8px;padding:8px;resize:vertical;word-break:break-all}
 .set{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(109,74,47,.5)}
 .set label{font-weight:600}
 .set small{display:block;color:var(--ink-dim);font-weight:400;font-size:.78rem}
@@ -339,10 +341,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
     <h3>Stoppies</h3>
     <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
+    <h3>Plumber's Paradise</h3>
+    <p>Open <b>Plumber's Paradise</b> in the Tracks list for a world of six retro platform levels. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
     <h3>Level 500</h3>
-    <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). It takes a fast bike and a big jump: hit the ramp on turbo. Then you slide down with the flag and the victory tune plays.</p>
+    <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). The trick: press <b>TURBO</b> at the bottom of the ramp before the flagpole. That launches you to the very top, on any bike. Then you slide down with the flag and the victory tune plays.</p>
     <h3>More tricks</h3>
     <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
     <h3>Steep climbs</h3>
@@ -468,6 +472,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
       <select id="sQuality"><option value="auto">Auto</option><option value="high">Sharp</option><option value="low">Battery saver</option></select></div>
     <div class="set" id="rowAutoFull"><label for="sAutoFull">Full screen while riding<small>Phones and tablets that allow it (not iPhone)</small></label><input type="checkbox" id="sAutoFull"></div>
     <div class="set"><label for="sFps">Show frame rate</label><input type="checkbox" id="sFps"></div>
+    <h3>Save code</h3>
+    <p class="hint">Moving to a new phone, or adding the game to your home screen again? Copy your save code first, then paste it into the new copy of the game and tap Load. It carries your coins, upgrades, paint and gear, unlocked levels and 1-UPs (best times stay behind). It is short enough to write down.</p>
+    <textarea id="saveCode" rows="3" spellcheck="false" autocomplete="off" aria-label="Save code" placeholder="Paste a save code here"></textarea>
+    <div class="row">
+      <button class="btn" id="btnCopySave">Copy my save code</button>
+      <button class="btn" id="btnLoadSave">Load save code</button>
+    </div>
     <div class="row">
       <button class="btn primary" data-back>Done</button>
       <button class="btn" id="btnResetAll">Reset all settings</button>
@@ -690,15 +701,40 @@ const TRACKS = [
     ['flat',500],['whaletail',60,212],['flat',450],['stepup',65,250],['flat',350],['whaletail',75,230],['flat',450],['stepdown',50,200,520],['flat',350],
     ['cp'],['flat',400],['slope',820,-250],['flat',250],['woodgap',105,280,500,500,55,575],['flat',400],['slope',1100,300],['flat',300],
     ['cp'],['flat',400],['whaletail',85,242],['flat',900],['gapup',80,246,170,95],['flat',450],['whaletail',70,224],['flat',450],['finish'] ]},
-  { id:'plumber', theme:'retro', name:"Plumber's Paradise", blurb:'A bright 8-bit world: jump up onto floating brick platforms, ride across and hop off. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
-    ['flat',500],['rollers',3,22,240],['flat',400],['blocks',70,220,[[170,90,420]],0,0,420],['flat',500],['table',70,210,200,270],['flat',450],
-    ['cp'],['flat',400],['blocks',80,240,[[170,100,380,35],[120,110,320]],0,0,520],['flat',500],['whoops',6,10,100],['flat',450],
-    ['cp'],['flat',400],['blocks',85,250,[[170,105,320,25],[110,95,300,25],[110,85,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
   { id:'frontrange', theme:'frontrange', name:'Front Range', blurb:'The steepest track: big Colorado foothill climbs below the Flatirons.', par:36, seed:112, f:[
     ['flat',500],['rollers',3,26,230],['flat',300],['climb',260,420],['flat',300],['table',70,210,200,270],['flat',260],['slope',600,-260],['flat',300],
     ['cp'],['flat',400],['climb',420,520],['rocks',500,14],['flat',300],['stepup',70,260],['flat',300],['climb',380,460],['flat',260],['double',70,210,170,68,290],['flat',200],['slope',900,-500],['flat',300],
     ['cp'],['flat',400],['climb',520,600],['flat',200],['stairs',2,60,240,260],['flat',400],['climb',300,380],['flat',300],['stepdown',50,300,640],['flat',300],['slope',800,-500],['flat',400],['finish'] ]},
 ];
+/* Plumber's Paradise: a world of six retro platform levels, unlocked one by one, each ending at the flagpole. Original art and names, a nod to classic 8-bit platformers. */
+const WORLD_NAME = "Plumber's Paradise";
+const WORLD = [
+  { id:'plumber', theme:'retro', name:'Brick Meadow', blurb:'Jump up onto floating brick platforms, ride across and hop off. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
+    ['flat',500],['rollers',3,22,240],['flat',700],['blocks',75,220,[[170,90,650]],0,0,420],['flat',500],['table',70,210,200,270],['flat',450],
+    ['cp'],['flat',700],['blocks',85,240,[[170,100,650],[80,90,320]],0,0,520],['flat',500],['whoops',6,10,100],['flat',450],
+    ['cp'],['flat',700],['blocks',90,250,[[170,105,650],[80,95,300],[80,85,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'cloudhop', theme:'retrosky', name:'Cloud Hop', blurb:'High in the sky: hop from cloud to cloud. Miss and you drop into the cloud sea.', seed:411, f:[
+    ['flat',700],['blocks',70,220,[[150,85,650],[80,75,300]],0,0,420],['flat',450],['double',65,200,170,62,280],['flat',400],
+    ['cp'],['flat',700],['blocks',80,240,[[160,95,650],[80,85,300],[80,75,320]],0,0,480],['flat',450],['rollers',4,22,240],['flat',400],
+    ['cp'],['flat',700],['blocks',85,250,[[160,100,650],[80,90,260],[80,80,280],[80,70,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'underbricks', theme:'retrocave', name:'Under the Bricks', blurb:'Down underground: blue bricks, rocky whoops and step-ups in the dark.', seed:421, f:[
+    ['flat',500],['whoops',6,10,100],['flat',700],['blocks',65,220,[[150,80,650]],0,0,420],['flat',450],['stepup',60,240],['flat',350],
+    ['cp'],['flat',400],['rocks',500,12],['flat',350],['blocks',80,240,[[150,95,650],[80,85,320]],0,0,520],['flat',450],
+    ['cp'],['flat',400],['stepdown',50,200,520],['flat',700],['blocks',85,250,[[160,100,650],[80,90,300],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'sandysteps', theme:'retrodesert', name:'Sandy Steps', blurb:'A sunny desert of sandstone stairs, tabletops and floating blocks.', seed:431, f:[
+    ['flat',500],['stairs',2,50,220,240],['flat',700],['blocks',75,230,[[160,90,650],[80,80,320]],0,0,460],['flat',450],
+    ['cp'],['flat',400],['table',80,220,220,280],['flat',400],['double',75,215,190,72,300],['flat',700],['blocks',90,250,[[170,105,650],[80,95,300]],0,0,520],['flat',450],
+    ['cp'],['flat',400],['stairs',3,50,220,240],['flat',700],['blocks',85,250,[[160,100,650],[80,90,280],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'frosty', theme:'retroice', name:'Frosty Blocks', blurb:'Ice blocks and snowy whale tails. Long chains of platforms to hop across.', seed:441, f:[
+    ['flat',500],['whaletail',60,212],['flat',700],['blocks',80,230,[[160,95,650],[80,85,320]],0,0,460],['flat',450],
+    ['cp'],['flat',400],['rollers',4,24,240],['flat',700],['blocks',85,250,[[170,100,650],[80,90,300],[80,80,320]],0,0,500],['flat',450],
+    ['cp'],['flat',400],['whaletail',75,230],['flat',700],['blocks',95,260,[[170,110,650],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'lavacastle', theme:'retrocastle', name:'Lava Castle', blurb:'The final castle: stone blocks over lava and a giant lava gap. Reach the flag!', seed:451, f:[
+    ['flat',700],['blocks',85,240,[[170,100,650],[80,90,300]],0,0,480],['flat',450],['canyon',90,250,340,300,60,420],['flat',450],
+    ['cp'],['flat',700],['blocks',90,250,[[170,105,650],[80,95,280],[80,85,300]],0,0,500],['flat',450],['stepdown',55,220,560],['flat',400],
+    ['cp'],['flat',700],['blocks',95,260,[[170,110,650],[80,100,260],[80,90,260],[80,80,320]],0,0,520],['flat',800],['flagpole',120,260] ]},
+];
+WORLD.forEach((d, i) => { d.world = 1; d.wl = i; });
 /* Practice: no par, no finish coins. Straight Run is dead flat (wheelies, stoppies, turbo); Jump Practice is only clean jumps on smooth ground. */
 const PRACTICE = [
   { id:'straight', theme:'prairie', name:'Straight Run', icon:'straight', blurb:'Dead flat forever, no jumps. Practice wheelies, stoppies and turbo.', practice:true, gen:'straight', smooth:true, seed:1 },
@@ -773,6 +809,7 @@ function bikeStats() {
 /* Coins: every landed trick or combo pays total/40 (a clean backflip ~29); finishing pays 25, beating par 25 more. */
 const COINS = { per: 40, finish: 25, par: 25, endlessPerM: 20 };
 const ICON = {
+  back: '<svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>',
   straight: '<svg class="lucide lucide-move-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m18 8 4 4-4 4" /><path d="M2 12h20" /></svg>',
   jumps: '<svg class="lucide lucide-mountain" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m8 3 4 8 5-5 5 15H2z" /></svg>',
   drops: '<svg class="lucide lucide-trending-down" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 17h6v-6" /><path d="m22 17-8.5-8.5-5 5L2 7" /></svg>',
@@ -805,7 +842,7 @@ try {
   if (raw.settings) S = Object.assign(clone(DEFAULTS), raw.settings,
     { keys: Object.assign(clone(DEFAULT_KEYS), raw.settings.keys || {}), pad: Object.assign(clone(DEFAULT_PAD), raw.settings.pad || {}) });
   BEST = raw.best || {};
-  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0 };
+  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0, worldDone: raw.garage.worldDone | 0 };
 } catch (e) { /* private mode or bad JSON: run on defaults */ }
 function save() { try { localStorage.setItem(STORE, JSON.stringify({ settings:S, best:BEST, garage:G })); } catch (e) {} }
 let BK = null;   // current bike stats (set from the mod bench at each start)
@@ -919,14 +956,14 @@ class Track {
           this.pits.push({ x0, x1: this.len, y: b0 - depth, top: b0 + top, msg: 'Fell in the gap!' }); };
         this.seg(face, t => h * kick(t)); this.seg(28, t => h + (-depth - h) * cosUp(t)); let prev = h;
         plats.forEach(([gap, rise, len, kk = 0], i) => { pit(gap, Math.max(prev, rise)); const x0 = this.len, last = i === plats.length - 1 && !gapOut;
-          this.seg(20, t => -depth + (rise + depth) * cosUp(t)); this.seg(len, () => rise);
+          this.seg(DX, t => -depth + (rise - 40 + depth) * t); this.seg(56, t => rise - 40 + 40 * Math.sin(Math.PI * t / 2)); this.seg(len, () => rise);   // a curved front ramp: a landing up to 40 px short still rolls up onto the top
           if (kk) this.seg(70, t => rise + kk * kick(t));   // a little kicker on the end of the platform to pop up to the next one
           const top = rise + kk, bx1 = this.len; prev = top; if (!last) this.seg(20, t => top + (-depth - top) * cosUp(t));
           this.woods.push({ x0, x1: this.len, bx1, b0: b0 - depth, b1: b0 - depth, blocks: 1 }); });   // the dirt sits at the pit floor under the whole platform
         if (!gapOut) { const top = prev; this.seg(DX, () => top); this.seg(land, t => top * (1 - Math.sin(Math.PI * t / 2))); break; }   // ride off the end of the last platform onto a dirt landing
         pit(gapOut, Math.max(prev, lh)); this.seg(30, t => -depth + (lh + depth) * cosUp(t)); this.seg(24, () => lh); this.seg(land, t => lh * (1 - cosUp(t))); break; }
       case 'flagpole': {   // the grand finale: a launch ramp, then a giant flagpole. The higher you grab it, the bigger the bonus.
-        const [h, face] = p; this.seg(face, t => h * kick(t)); this.seg(16, t => h * (1 - t)); this.seg(260 + 2.2 * h, () => 0); this.pole = { x: this.len, h: 440, label: this.def.diff ? '500' : '' }; this.finish = this.len; this.seg(1800, () => 0); break; }
+        const [h, face] = p, rx = this.len; this.seg(face, t => h * kick(t)); this.poleRamp = { x0: rx, x1: this.len }; this.seg(16, t => h * (1 - t)); this.seg(260 + 2.2 * h, () => 0); this.pole = { x: this.len, h: 440, label: this.def.diff ? '500' : '' }; this.finish = this.len; this.seg(1800, () => 0); break; }
     }
   }
   /* Endless: difficulty ramps with distance; base height pulled back toward 0. */
@@ -1320,7 +1357,7 @@ function makeDiff(n) {
   return def;
 }
 const DIFF = Array.from({ length: 500 }, (_, i) => makeDiff(i + 1)), NDIFF = DIFF.length, DIFF_PAGE = 50;
-TRACKS.forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
+[...TRACKS, ...WORLD].forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
 let wakeLock = null;
 function keepAwake(on) {
@@ -1534,7 +1571,10 @@ function update(dt) {
   // checkpoints / finish / dust
   if (!b.crashed && !b.done) {
     for (const x of track.cps) if (b.x > x && run.cp < x) { run.cp = x; pop('Checkpoint', ''); SND.ding(2); }
-    for (const pt of track.pits) if (b.x > pt.x0 - 10 && b.x < pt.x1 + 10 && b.y < pt.y + 160) { crash(pt.msg || 'Into the canyon!'); break; }
+    for (const pt of track.pits) if (b.x > pt.x0 - 10 && b.x < pt.x1 + 10 && b.y < pt.y + 160) { crash(theme.pitMsg || pt.msg || 'Into the canyon!'); break; }
+    if (track.poleRamp) { const R = track.poleRamp;   // turbo on the flagpole ramp: a big launch that reaches the top of the pole
+      if (b.turbo.on && b.x > R.x0 - 80 && b.x < R.x1) b.poleTurbo = true;
+      if (b.poleTurbo && !b.poleLaunch && b.x >= R.x1) { b.poleLaunch = true; b.vy = Math.max(b.vy, 900); b.vx = Math.max(b.vx, 650); pop('Turbo launch!', 'Reach for the top'); } }
     if (track.pole && b.x >= track.pole.x - 24) grabPole(b);
     else if (track.finish != null && b.x >= track.finish) finish();
     if (trackDef.endless || trackDef.gen) run.best = Math.max(run.best, b.x);
@@ -1668,8 +1708,9 @@ function stepRider(dt) {
 /* Level 500: hit the flagpole, slide down it with the flag, then the victory tune. */
 const POLE_PTS = [[330, 5000, 'Top of the pole!'], [220, 2500, 'Huge grab!'], [120, 1000, 'Nice grab!'], [0, 400, 'Grabbed the pole']];
 function grabPole(b) {
-  const P = track.pole, gy = track.h(P.x), hgt = Math.max(0, Math.min(P.h, b.y - gy - 40));
+  const P = track.pole, gy = track.h(P.x), hgt = Math.max(b.poleTurbo ? POLE_PTS[0][0] : 0, Math.min(P.h, b.y - gy - 40));   // a turbo launch always makes the top
   const [, pts, msg] = POLE_PTS.find(([m]) => hgt >= m);
+  if (b.poleTurbo) b.y = Math.max(b.y, gy + POLE_PTS[0][0] + 40);
   const oneUp = pts === POLE_PTS[0][1];   // the very top of the pole earns a 1-UP: an extra life saved for your next Difficulty or Endless run
   b.grab = { y: Math.min(b.y, gy + P.h), flagY: gy + P.h - 20, pts, msg, t: 0, oneUp }; b.x = P.x - 24; b.vx = b.vy = b.w = 0; b.turbo.on = false;
   if (oneUp) { G.oneUps = (G.oneUps | 0) + 1; run.oneUp = true; }
@@ -1685,6 +1726,7 @@ function poleSlide(b, dt) {
 function finish(fanfare) {
   const b = bike; b.done = true; b.crashT = 0; setState('done'); SND.jingle(fanfare === true); rumble(0.3, 0.8, 300);
   if (trackDef.diff) G.diffDone = Math.max(G.diffDone || 0, trackDef.diff);   // unlocks the next Difficulty level
+  if (trackDef.world) G.worldDone = Math.max(G.worldDone || 0, trackDef.wl + 1);   // unlocks the next Plumber's Paradise level
   b.long = fanfare === true;   // let the big tune play before the results
   const bonus = trackDef.practice ? 0 : earn(COINS.finish + (run.time <= trackDef.par ? COINS.par : 0));
   pop('Finish!', fmtTime(run.time) + coinTxt(bonus));
@@ -1773,6 +1815,16 @@ const THEMES = {
              dirt:['#3a2450','#120a1e'], top:'#4a2c64', lip:'#4ae0ff', stripe:'rgba(80,220,255,.10)', props:['light','tires'] },
   retro:   { mark:'castle', markFront:1, sky:['#2f7fe8','#6fb4f6','#c6e6ff'], sun:'#fff8d0', clouds:7, far:['hills','#7fd06a'], near:['hills','#3aa84a'],
              dirt:['#b8642e','#5c2e14'], top:'#7a3a16', lip:'#5fd04a', water:'rgba(40,110,220,.9)', props:['bush','bush','tree','grass'] },
+  retrosky: { sky:['#3a8cf0','#8cc8fa','#e4f4ff'], sun:'#fffbe0', clouds:10, far:['hills','#cfe6fb'], near:['hills','#b2d6f6'],
+             dirt:['#f4f8ff','#a9bad6'], top:'#c9d6ea', lip:'#ffffff', water:'rgba(255,255,255,.92)', blockStyle:'cloud', props:[] },
+  retrocave: { sky:['#04050b','#0d1126','#1a2042'], clouds:0, far:['peaks','#161b36'], near:['hills','#20284a'],
+             dirt:['#3a4a7a','#121830'], top:'#26315c', lip:'#6aa8ff', water:'rgba(40,110,220,.9)', brick:['#2f5fb8','#7aa6ee','#142a5c'], props:['rock'] },
+  retrodesert: { mark:'castle', markFront:1, sky:['#3f8ef0','#9fd0f6','#f8e8b8'], sun:'#fff8d8', clouds:3, far:['mesa','#e8c07a'], near:['buttes','#d89a5a'],
+             dirt:['#e0b060','#7a4e1c'], top:'#a8722c', lip:'#f8d888', water:'rgba(40,140,220,.9)', brick:['#c8783a','#f0b070','#6a3410'], props:['cactus','rock'] },
+  retroice: { mark:'castle', markFront:1, sky:['#4a8ee0','#b8dcf6','#eef8ff'], sun:'#ffffff', clouds:4, snowfall:1, far:['snowpeaks','#d4e6f8'], near:['hills','#b4d4ee'],
+             dirt:['#eef6ff','#7f9cbe'], top:'#9cbcdc', lip:'#ffffff', water:'rgba(60,150,220,.9)', brick:['#6ac0ec','#d6f2ff','#2a78a8'], props:['snowpine'] },
+  retrocastle: { mark:'castle', markFront:1, sky:['#16050a','#4a1010','#8a2a1a'], clouds:0, embers:1, far:['peaks','#2a1014'], near:['buttes','#3a1418'],
+             dirt:['#6a6a72','#24242a'], top:'#46464e', lip:'#a8a8b2', water:'rgba(255,110,30,.95)', pitMsg:'Into the lava!', brick:['#8a8a94','#c4c4cc','#34343c'], props:['lavarock'] },
   harvest: { mark:'scarecrow', markFront:1, sky:['#4f8fd0','#c0d6e4','#f6dcb0'], sun:'#fff0c8', clouds:5, far:['hills','#b8a070'], mid:['trees','#c87a30'], near:['hills','#a8883e'],
              dirt:['#7a5030','#3e2818'], top:'#553420', lip:'#e0a040', props:['hay','fence','maple','grass'] },
   saltflats:{ mark:'mirage', markFront:1, sky:['#2f7fd0','#9fcbef','#eef3f6'], sun:'#ffffff', clouds:2, far:['peaks','#8e9ab6'], near:['hills','#aaa7b8'],
@@ -2090,9 +2142,14 @@ function drawWood(w) {
 }
 /* Floating brick platforms: two rows of bricks hanging under the riding line, a bright top edge. */
 function drawBlocks(w) {
-  const S = 34, x1 = w.bx1 || w.x1; for (let x = w.x0; x < x1; x += S) { const xm = Math.min(x1, x + S), y = Math.max(track.h(x + 2), track.h(xm - 2));
-    for (let r = 0; r < 2; r++) { const yt = y - r * S; ctx.fillStyle = '#b8562a'; ctx.fillRect(x, yt - S, xm - x, S);
-      ctx.fillStyle = '#e08a4a'; ctx.fillRect(x, yt - 5, xm - x, 4); ctx.fillStyle = '#6e2c12'; ctx.fillRect(x, yt - S, xm - x, 3); ctx.fillRect(xm - 3, yt - S, 3, S);
+  const S = 34, x1 = w.bx1 || w.x1, [cB, cH, cM] = theme.brick || ['#b8562a', '#e08a4a', '#6e2c12'];
+  if (theme.blockStyle === 'cloud') {   // cloud platforms: a row of white puffs with a soft blue underside
+    for (let x = w.x0; x < x1; x += 26) { const y = track.h(Math.min(x1 - 2, x + 13)); ctx.fillStyle = '#c4d8f0'; ctx.beginPath(); ctx.ellipse(x + 13, y - 22, 22, 16, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x + 13, y - 10, 21, 13, 0, 0, 7); ctx.fill(); }
+    return; }
+  for (let x = w.x0; x < x1; x += S) { const xm = Math.min(x1, x + S), y = Math.max(track.h(x + 2), track.h(xm - 2));
+    for (let r = 0; r < 2; r++) { const yt = y - r * S; ctx.fillStyle = cB; ctx.fillRect(x, yt - S, xm - x, S);
+      ctx.fillStyle = cH; ctx.fillRect(x, yt - 5, xm - x, 4); ctx.fillStyle = cM; ctx.fillRect(x, yt - S, xm - x, 3); ctx.fillRect(xm - 3, yt - S, 3, S);
       ctx.fillRect(x, yt - S / 2 - 1, xm - x, 2); ctx.fillRect(x + S / 2 - 1, yt - S / 2, 2, S / 2); } }
 }
 /* Trackside props on flat ground, behind the riding line (the dirt is drawn over their feet). */
@@ -2321,9 +2378,10 @@ document.addEventListener('click', e => {
 });
 function fmtTime(t) { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
 let menuTab = 'tracks', diffPage = null;
+const worldOpen = d => d.wl <= (G.worldDone || 0);
 function renderLevels() {
   $('menuCoins').textContent = G.coins.toLocaleString();
-  $('tabTracks').setAttribute('aria-selected', menuTab === 'tracks'); $('tabDiff').setAttribute('aria-selected', menuTab === 'diff');
+  $('tabTracks').setAttribute('aria-selected', menuTab !== 'diff'); $('tabDiff').setAttribute('aria-selected', menuTab === 'diff');
   $('diffCount').textContent = (G.diffDone || 0) + '/' + NDIFF;
   const el = $('levelList'); el.innerHTML = '';
   if (menuTab === 'diff') {
@@ -2342,8 +2400,23 @@ function renderLevels() {
     });
     return;
   }
-  [...TRACKS, ENDLESS, ...PRACTICE].forEach((d, i) => {
+  if (menuTab === 'world') {   // Plumber's Paradise: its own list of levels, unlocked one by one
+    const nav = document.createElement('div'); nav.className = 'diffPages'; const bk = document.createElement('button'); bk.className = 'tab';
+    bk.innerHTML = ICON.back + ' All tracks'; bk.setAttribute('aria-label', 'Back to all tracks'); bk.addEventListener('click', () => { menuTab = 'tracks'; renderLevels(); $('levelList').querySelector('.lvl').focus(); });
+    const h = document.createElement('b'); h.className = 'worldName'; h.textContent = WORLD_NAME + ' · ' + Math.min(WORLD.length, G.worldDone || 0) + '/' + WORLD.length; nav.append(bk, h); el.appendChild(nav);
+    WORLD.forEach(d => {
+      const b = document.createElement('button'), open = worldOpen(d), best = BEST[d.id], prev = WORLD[d.wl - 1];
+      b.className = 'lvl' + (open ? '' : ' locked') + (d.wl < (G.worldDone || 0) ? ' done' : ''); if (!open) b.setAttribute('aria-disabled', 'true');
+      b.innerHTML = `<b>${open ? '' : ICON.lock}${d.wl + 1}. ${d.name}</b><small>${open ? d.blurb : 'Finish ' + prev.name + ' to unlock'}</small><em>${best ? 'Best: ' + fmtTime(best.time) + ' · ' + best.score.toLocaleString() + ' pts' : open ? 'Par ' + fmtTime(d.par) : 'Locked'}</em>`;
+      b.addEventListener('click', () => { if (!worldOpen(d)) { toast('Finish ' + prev.name + ' first'); return; } SND.init(); startTrack(d); });
+      el.appendChild(b); });
+    return;
+  }
+  [...TRACKS, 'world', ENDLESS, ...PRACTICE].forEach((d, i) => {
     const b = document.createElement('button'); b.className = 'lvl';
+    if (d === 'world') { const n = Math.min(WORLD.length, G.worldDone || 0);
+      b.className = 'lvl world'; b.innerHTML = `<b>${WORLD_NAME}</b><small>A world of ${WORLD.length} retro platform levels: brick, cloud, cave, desert, ice and a lava castle. Each ends at the flagpole.</small><em>${n}/${WORLD.length} levels done · Open the world</em>`;
+      b.addEventListener('click', () => { SND.init(); menuTab = 'world'; renderLevels(); $('levelList').querySelector('.lvl').focus(); }); el.appendChild(b); return; }
     const best = BEST[d.id];
     const bestTxt = d.practice ? 'Practice · never ends' : d.endless ? (best ? 'Best: ' + best.dist + ' m · ' + best.score.toLocaleString() + ' pts' : 'No run yet')
       : (best ? 'Best: ' + fmtTime(best.time) + ' · ' + best.score.toLocaleString() + ' pts' : 'Par ' + fmtTime(d.par));
@@ -2376,6 +2449,7 @@ $('btnNext').addEventListener('click', () => {
   if (trackDef.practice) { toMenu(); return; }
   if (run.failed) { startTrack(trackDef); return; }
   if (trackDef.diff) { if (trackDef.diff < NDIFF && diffOpen(trackDef.diff + 1)) startTrack(DIFF[trackDef.diff]); else if (trackDef.diff < NDIFF) startTrack(trackDef); else { menuTab = 'diff'; toMenu(); } return; }
+  if (trackDef.world) { const nx = WORLD[trackDef.wl + 1]; if (nx) startTrack(nx); else { menuTab = 'world'; toMenu(); } return; }
   const i = TRACKS.indexOf(trackDef); startTrack(i >= 0 && i < TRACKS.length - 1 ? TRACKS[i + 1] : ENDLESS); });
 function toMenu() { theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
@@ -2406,8 +2480,9 @@ function showResults() {
   if (run.oneUp) rows.push(['1-UP', 'Extra life saved (' + G.oneUps + ' banked)']);
   rows.push(['Coins', '+' + run.coins.toLocaleString()], ['Coin total', G.coins.toLocaleString()]);
   $('resStats').innerHTML = rows.map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
-  $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < NDIFF ? 'Level ' + (d.diff + 1) : 'All ' + NDIFF + ' done!') : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
+  $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < NDIFF ? 'Level ' + (d.diff + 1) : 'All ' + NDIFF + ' done!') : d.world ? (WORLD[d.wl + 1] ? 'Next: ' + WORLD[d.wl + 1].name : 'Back to ' + WORLD_NAME) : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
   if (d.diff) $('resTitle').textContent = d.diff < NDIFF ? 'Level ' + d.diff + ' complete · Level ' + (d.diff + 1) + ' unlocked' : 'Level ' + NDIFF + ' complete · You beat Difficulty!';
+  if (d.world && !WORLD[d.wl + 1]) $('resTitle').textContent = d.name + ' complete · You beat ' + WORLD_NAME + '!';
   if (d.endless) $('btnNext').onclick = null;
   SND.engine(0, 0, false);
   showScreen('scrResults');
@@ -2615,6 +2690,46 @@ bindSet('sAutoFull', 'change', t => S.autoFull = t.checked);
 bindSet('sFps', 'change', t => { S.fps = t.checked; $('fps').style.display = S.fps ? 'block' : 'none'; });
 $('btnResetBinds').addEventListener('click', () => { S.keys = clone(DEFAULT_KEYS); S.pad = clone(DEFAULT_PAD); save(); renderBinds(); toast('Mapping reset'); });
 $('btnResetAll').addEventListener('click', () => { S = clone(DEFAULTS); save(); renderSettings(); SND.setVol(S.volume); updateTouchVisibility(); $('fps').style.display = 'none'; toast('Settings reset'); });
+/* Save code: your progress as one short line (coins, upgrades, paint and gear, unlocked levels, 1-UPs), to carry it to a new home-screen app or another phone.
+   RD2- then base-36 numbers joined by dots, a check letter last. Fields only ever get added at the end. Best times and settings stay behind. Old RDMX1 codes still load. */
+const SAVE_TAG = 'RDMX1:', b36 = n => Math.max(0, Math.round(n || 0)).toString(36), mask = (keys, has) => keys.reduce((m, k, i) => has(k) ? m + 2 ** i : m, 0);
+function saveCode() {
+  const pk = Object.keys(PAINT_COST), f = [G.coins, ...UPGRADES.map(u => G.lv[u.id]), G.diffDone, G.worldDone, G.oneUps, mask(pk, k => G.paints.includes(k)),
+    ...SHOP.map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), Object.keys(BIKE_COLORS).indexOf(S.bikeColor),
+    ...SHOP.map(sec => Object.keys(sec.items).indexOf(S[sec.set]))].map(b36);
+  const body = f.join('.'); return 'RD2-' + body + '.' + b36([...body].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7));
+}
+function readSaveCode(code) {
+  code = (code || '').replace(/\s+/g, '');
+  if (/^RD2-/i.test(code)) { const parts = code.slice(4).toLowerCase().split('.'), chk = parts.pop(), body = parts.join('.');
+    if (chk !== b36([...body].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7))) throw new Error('typo');
+    const n = parts.map(p => parseInt(p, 36)); if (n.some(isNaN) || n.length < 13 + 2 * SHOP.length) throw new Error('short');
+    let k = 0; const take = () => n[k++], unmask = (keys, m) => keys.filter((_, i) => Math.floor(m / 2 ** i) % 2);
+    const garage = { coins: take(), lv: {}, paints: [], owned: {} }; UPGRADES.forEach(u => garage.lv[u.id] = Math.min(u.cost.length, take()));
+    garage.diffDone = Math.min(NDIFF, take()); garage.worldDone = Math.min(WORLD.length, take()); garage.oneUps = take(); garage.paints = unmask(Object.keys(PAINT_COST), take());
+    SHOP.forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
+    const settings = clone(S), bc = Object.keys(BIKE_COLORS)[take()]; if (bc) settings.bikeColor = bc;
+    SHOP.forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; });
+    return { settings, best: BEST, garage }; }
+  if (!code.startsWith(SAVE_TAG)) throw new Error('not a save code');
+  const json = new TextDecoder().decode(Uint8Array.from(atob(code.slice(SAVE_TAG.length)), c => c.charCodeAt(0))), d = JSON.parse(json);
+  if (!d || typeof d !== 'object' || !d.garage || typeof d.garage.coins !== 'number') throw new Error('incomplete save'); return d;
+}
+$('btnCopySave').addEventListener('click', async () => {
+  const code = saveCode(), box = $('saveCode'); box.value = code;
+  try { await navigator.clipboard.writeText(code); toast('Save code copied. Paste it somewhere safe, like Notes.'); }
+  catch (e) { box.focus(); box.select(); toast('Copy did not work here: the code is in the box, select it and copy.'); }
+});
+let loadArm = 0;
+$('btnLoadSave').addEventListener('click', e => {
+  const b = e.currentTarget; let d;
+  try { d = readSaveCode($('saveCode').value); } catch (err) { toast('That save code does not look right. Check every letter and dot and try again.'); return; }
+  if (Date.now() >= loadArm) { loadArm = Date.now() + 4000; b.textContent = 'Tap again: replaces this save';
+    setTimeout(() => { if (Date.now() >= loadArm) b.textContent = 'Load save code'; }, 4100); return; }
+  loadArm = 0;
+  try { localStorage.setItem(STORE, JSON.stringify(d)); } catch (err) { toast('Could not save on this device (private browsing?).'); return; }
+  toast('Save loaded: ' + (d.garage.coins | 0).toLocaleString() + ' coins. Restarting…'); setTimeout(() => location.reload(), 900);
+});
 // two-tap confirm (window.confirm is blocked in sandboxed frames)
 let clearArm = 0;
 $('btnResetBest').addEventListener('click', e => {
@@ -2652,7 +2767,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-07c';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-07d';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {

@@ -8,5 +8,21 @@
   "orientation": "landscape",
   "background_color": "#1d130c",
   "theme_color": "#1d130c",
-  "icons": [{ "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+  "icons": [
+    {
+      "src": "/dirt-bike/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/dirt-bike/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/dirt-bike/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
 }
