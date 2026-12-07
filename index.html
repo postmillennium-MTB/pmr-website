@@ -284,6 +284,42 @@
     .nav-links a:hover::before { animation: none; }
   }
 
+  /* ── Stickers: visible but switched off ("Coming soon") ─────────
+     A focusable aria-disabled button, not a dead link, so keyboard and
+     screen-reader users get the message too. Same type and color as the
+     other nav links; the dashed underline is the non-color cue. Tooltip
+     colors are the theme's own text/bg swapped (10.5:1 to 15.3:1). Shows
+     on hover, on keyboard focus, and for 2.2 s after a click or tap
+     (touch has no hover). To switch the shop back on, replace this
+     <button> with <a href="/stickers/">Stickers</a> and delete this block. */
+  .nav-links li { position: relative; }
+  .nav-links .nav-soon {
+    font: inherit; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--text-muted);
+    background: none; border: 0; cursor: not-allowed;
+    padding: 0.35rem 0.7rem; margin: -0.35rem -0.2rem;
+    text-decoration: underline dashed; text-underline-offset: 0.35em;
+  }
+  .soon-tip {
+    position: absolute; top: calc(100% + 0.55rem); left: 50%;
+    transform: translateX(-50%);
+    padding: 0.3rem 0.65rem; white-space: nowrap; pointer-events: none;
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
+    background: var(--text); color: var(--bg);
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.15s ease, visibility 0.15s;
+  }
+  .nav-soon:focus-visible + .soon-tip,
+  .soon-tip.show { opacity: 1; visibility: visible; }
+  /* Hover only where a real pointer exists; touch screens keep :hover
+     "stuck" after a tap, which would stop the tooltip auto-hiding. */
+  @media (hover: hover) {
+    .nav-links li:hover .soon-tip { opacity: 1; visibility: visible; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .soon-tip { transition: none; }
+  }
+
   .theme-btn {
     display: flex; align-items: center; gap: 0.4rem;
     background: none; border: 1px solid var(--bg-rule);
@@ -1229,7 +1265,10 @@
   <div class="nav-right">
     <ul class="nav-links">
       <li><a href="#tools">Tools</a></li>
-      <li><a href="/stickers/">Stickers</a></li>
+      <li>
+        <button type="button" class="nav-soon" id="stickers-soon-btn" aria-disabled="true" aria-describedby="stickers-soon">Stickers</button>
+        <span class="soon-tip" id="stickers-soon" role="tooltip">Coming soon</span>
+      </li>
       <li><a href="#about">About</a></li>
       <li><a href="https://www.pinkbike.com/u/redfoxrun/blog/" target="_blank" rel="noopener">Pinkbike ↗</a></li>
     </ul>
@@ -1867,8 +1906,23 @@
      SHARE BUTTON  —  native share sheet, copy-link fallback
 ═══════════════════════════════════════════════════════════════ -->
 <script>
+/* Stickers "Coming soon": a tap or click shows the tooltip for 2.2 s. */
 (function () {
-  var DOMAIN = 'https://www.postmillenniumrenaissance.com';
+  var btn = document.getElementById('stickers-soon-btn');
+  var tip = document.getElementById('stickers-soon');
+  if (!btn || !tip) return;
+  var timer;
+  btn.addEventListener('click', function () {
+    tip.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { tip.classList.remove('show'); }, 2200);
+  });
+}());
+</script>
+
+<script>
+(function () {
+  var DOMAIN ='https://www.postmillenniumrenaissance.com';
 
   function flashCopied(btn) {
     var share = btn.querySelector('.ico-share');
