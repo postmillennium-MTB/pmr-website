@@ -264,6 +264,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
       <button class="trk spin" data-act="spin" aria-label="Trick: 360 spin">360</button>
       <button class="trk wheelie" data-act="wheelie" aria-label="Wheelie, hold">WHEELIE</button>
       <button class="trk wheelie" data-act="stoppie" aria-label="Stoppie, hold">STOPPIE</button>
+      <button class="trk wheelie" data-act="hop" aria-label="Bunny hop">HOP</button>
       <button class="trk turbo" data-act="turbo" aria-label="Turbo, tap on or off">TURBO</button>
     </div>
     <div class="cluster">
@@ -338,6 +339,10 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
     <h3>Stoppies</h3>
     <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
+    <h3>Bunny hop</h3>
+    <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
+    <h3>Level 500</h3>
+    <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). It takes a fast bike and a big jump: hit the ramp on turbo. Then you slide down with the flag and the victory tune plays.</p>
     <h3>More tricks</h3>
     <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
     <h3>Steep climbs</h3>
@@ -711,16 +716,16 @@ const ACTIONS = [
   ['trick0','Trick: Superman'],['trick1','Trick: Can-Can'],['trick2','Trick: Heel Clicker'],
   ['trick3','Trick: No-Hander'],['trick4','Trick: Nac-Nac'],['trick5','Trick: Cliffhanger'],
   ['trick6','Trick: Lazy Boy'],['trick7','Trick: Kiss of Death'],['trick8','Trick: Saran Wrap'],
-  ['spin','Trick: 360 spin'],['wheelie','Wheelie (hold)'],['stoppie','Stoppie (hold)'],['turbo','Turbo (tap on/off)'],['respawn','Back to checkpoint'],['pause','Pause'],
+  ['spin','Trick: 360 spin'],['wheelie','Wheelie (hold)'],['stoppie','Stoppie (hold)'],['hop','Bunny hop'],['turbo','Turbo (tap on/off)'],['respawn','Back to checkpoint'],['pause','Pause'],
 ];
 const DEFAULT_KEYS = {
   throttle:['ArrowUp','KeyW'], brake:['ArrowDown','KeyS'], leanBack:['ArrowLeft','KeyA'], leanFwd:['ArrowRight','KeyD'],
   trick0:['KeyJ','Digit1'], trick1:['KeyK','Digit2'], trick2:['KeyL','Digit3'], trick3:['KeyU','Digit4'],
-  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], trick6:['KeyN','Digit7'], trick7:['KeyM','Digit8'], trick8:['KeyB','Digit9'], stoppie:['KeyZ', null], spin:['Space','KeyH'], wheelie:['KeyQ','ShiftLeft'], turbo:['KeyE','KeyT'], respawn:['KeyR',null], pause:['Escape','KeyP'],
+  trick4:['KeyI','Digit5'], trick5:['KeyO','Digit6'], trick6:['KeyN','Digit7'], trick7:['KeyM','Digit8'], trick8:['KeyB','Digit9'], stoppie:['KeyZ', null], hop:['KeyX', null], spin:['Space','KeyH'], wheelie:['KeyQ','ShiftLeft'], turbo:['KeyE','KeyT'], respawn:['KeyR',null], pause:['Escape','KeyP'],
 };
 /* Standard Gamepad mapping: 0 A,1 B,2 X,3 Y,4 LB,5 RB,6 LT,7 RT,8 Back,9 Start,12-15 D-pad U D L R */
 const DEFAULT_PAD = { throttle:7, brake:6, leanBack:14, leanFwd:15, trick0:0, trick1:1, trick2:2, trick3:3,
-  trick4:4, trick5:5, trick6:null, trick7:null, trick8:null, stoppie:13, spin:11, wheelie:10, turbo:12, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
+  trick4:4, trick5:5, trick6:null, trick7:null, trick8:null, stoppie:13, hop:null, spin:11, wheelie:10, turbo:12, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
 const BIKE_COLORS = { orange:'#e8761c', red:'#d6312b', blue:'#2c64d8', green:'#3da33a', yellow:'#f2c218', purple:'#8a44c9',
   black:'#2e2f36', white:'#e9e7e1', pink:'#e0559a', teal:'#14a39a', gold:'#d4a92a', lime:'#86c232', navy:'#2b4384', sky:'#4fb0e6', brown:'#8a5a34', rainbow:'#e8761c' };
 const PAINT_COST = { black:200, white:200, pink:300, teal:300, gold:600, lime:250, navy:250, sky:250, brown:150, rainbow:1500 };   // the rest are free
@@ -796,7 +801,7 @@ try {
   if (raw.settings) S = Object.assign(clone(DEFAULTS), raw.settings,
     { keys: Object.assign(clone(DEFAULT_KEYS), raw.settings.keys || {}), pad: Object.assign(clone(DEFAULT_PAD), raw.settings.pad || {}) });
   BEST = raw.best || {};
-  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {} };
+  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0 };
 } catch (e) { /* private mode or bad JSON: run on defaults */ }
 function save() { try { localStorage.setItem(STORE, JSON.stringify({ settings:S, best:BEST, garage:G })); } catch (e) {} }
 let BK = null;   // current bike stats (set from the mod bench at each start)
@@ -905,6 +910,8 @@ class Track {
       case 'berm': { const x0 = this.len; this.seg(360, t => -14 * Math.sin(Math.PI * t)); this.berms.push([x0, this.len]); break; }
       case 'cp': this.cps.push(this.len); this.seg(480, () => 0); break;   // respawn point always gets a run-up
       case 'finish': this.finish = this.len; this.seg(1800, () => 0); break;
+      case 'flagpole': {   // the grand finale: a launch ramp, then a giant flagpole. The higher you grab it, the bigger the bonus.
+        const [h, face] = p; this.seg(face, t => h * kick(t)); this.seg(16, t => h * (1 - t)); this.seg(260 + 2.2 * h, () => 0); this.pole = { x: this.len, h: 440 }; this.finish = this.len; this.seg(1800, () => 0); break; }
     }
   }
   /* Endless: difficulty ramps with distance; base height pulled back toward 0. */
@@ -1051,6 +1058,25 @@ const SND = {
   },
   thud(s) { this.burst(0.25, 260, Math.min(0.9, 0.15 + s)); },
   crash() { this.burst(0.6, 1400, 0.8); this.burst(0.4, 200, 0.9); },
+  note(f, t, d, type = 'square', vol = 0.12) {
+    const C = this.ctx, o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + d + 0.02);
+  },
+  /* An original 8-bit victory tune: a short rising run for a finish, a full fanfare for the level-500 flagpole. */
+  jingle(big) {
+    if (!this.ctx) return; const t = this.ctx.currentTime + 0.03, N = { G4: 392, C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, B5: 988, C6: 1047, E6: 1319, G6: 1568 };
+    const short = [['C5', 0.1], ['E5', 0.1], ['G5', 0.1], ['C6', 0.35]];
+    const long = [['G4', 0.12], ['C5', 0.12], ['E5', 0.12], ['G5', 0.24], ['E5', 0.12], ['G5', 0.36], ['A5', 0.12], ['G5', 0.12], ['E5', 0.12], ['F5', 0.24], ['D5', 0.12], ['G5', 0.36],
+      ['C6', 0.14], ['B5', 0.14], ['A5', 0.14], ['G5', 0.14], ['E6', 0.28], ['G6', 0.7]];
+    let at = t; for (const [n, d] of big ? long : short) { this.note(N[n], at, d * 0.95); this.note(N[n] / 2, at, d * 0.95, 'triangle', 0.1); at += d; }
+    if (big) { for (const f of [N.C5, N.E5, N.G5]) this.note(f, at, 0.9, 'triangle', 0.08); }   // a closing chord
+  },
+  /* An original rising 1-UP chime. */
+  oneUp() {
+    if (!this.ctx) return; let at = this.ctx.currentTime + 0.02;
+    for (const f of [784, 1047, 1319, 1568, 2093, 1568, 2093]) { this.note(f, at, 0.085, 'square', 0.1); at += 0.085; }
+  },
   ding(n = 1) {
     if (!this.ctx) return; const C = this.ctx, t = C.currentTime;
     [0, 0.09, 0.18].slice(0, Math.min(3, n)).forEach((dt, i) => {
@@ -1064,7 +1090,7 @@ const SND = {
    INPUT
    ===================================================================== */
 const keysDown = new Set(), touchDown = new Set();
-const IN = { throttle:0, brake:0, lean:0, wheelie:false, turbo:false, tricks:[false,false,false,false,false,false,false,false,false], stoppie:false, spin:false, spinDir:1 };
+const IN = { throttle:0, brake:0, lean:0, wheelie:false, turbo:false, tricks:[false,false,false,false,false,false,false,false,false], stoppie:false, hop:false, spin:false, spinDir:1 };
 let padPrev = [], padConnected = null, capture = null, rumbleOK = true;
 
 function actionKeyDown(a) { const k = S.keys[a]; return !!k && k.some(c => c && keysDown.has(c)); }
@@ -1092,7 +1118,7 @@ function pollInput() { if (window.__bot) return;   // test hook: headless bots d
   if (S.invertLean) lean = -lean;
   IN.lean = Math.max(-1, Math.min(1, lean));
   for (let i = 0; i < TRICKS.length; i++) IN.tricks[i] = pressed('trick' + i);
-  IN.stoppie = pressed('stoppie');
+  IN.stoppie = pressed('stoppie'); IN.hop = pressed('hop');
   const rx = p && p.axes.length > 2 ? p.axes[2] : 0, flick = Math.abs(rx) > 0.7;
   IN.wheelie = pressed('wheelie') || !!(p && S.stickLean && p.axes.length > 1 && p.axes[1] > 0.6);   // or pull the left stick back
   IN.turbo = pressed('turbo');
@@ -1272,7 +1298,7 @@ function makeDiff(n) {
       }
     }
   }
-  f.push(['flat', 400], ['finish']);
+  if (n === 500) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
   const list = used.slice(0, 3).map(u => DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
   const def = { id: 'd' + n, diff: n, theme: n <= 20 ? DIFF_THEMES[n - 1] : n > 100 && n % 2 ? NEW_THEMES[((n - 1) / 2 | 0) % NEW_THEMES.length] : ALL_THEMES[(n * 7) % ALL_THEMES.length], name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
   let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
@@ -1295,6 +1321,7 @@ function startTrack(def) {
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = [];
   run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? 5 : Infinity, best: 0, coins: 0 };
+  if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
   cam.x = bike.x + 200; cam.y = bike.y + 60;
   document.getElementById('hudTrack').textContent = def.name;
   buildProgress();
@@ -1420,7 +1447,11 @@ function physStep(b, dt, inp) {
 function update(dt) {
   if (state === 'paused' || state === 'menu') return;
   const b = bike, playing = state === 'play' && !b.crashed && !b.done;
+  if (b.grab) { poleSlide(b, dt); return; }
   groundTricks(b, playing, dt);
+  if (playing && IN.hop && !b.hopHeld && (b.wheels[0].touch || b.wheels[1].touch) && !b.mode) {   // bunny hop: a little pop straight up off the ground
+    const sl = track.slope(b.x); b.vx -= Math.sin(sl) * 390; b.vy += Math.cos(sl) * 390; b.w += 0.6; SND.thud(0.1); }
+  b.hopHeld = IN.hop;
   const tb = b.turbo, tIn = playing && IN.turbo;   // turbo: tap toggles; runs until the tank is dry or you brake
   if (tIn && !tb.prev) { if (tb.on) tb.on = false; else if (tb.fuel > 0.3) { tb.on = true; SND.burst(0.35, 500, 0.35); rumble(0.3, 0.2, 120); } }
   tb.prev = tIn;
@@ -1489,7 +1520,8 @@ function update(dt) {
   if (!b.crashed && !b.done) {
     for (const x of track.cps) if (b.x > x && run.cp < x) { run.cp = x; pop('Checkpoint', ''); SND.ding(2); }
     for (const pt of track.pits) if (b.x > pt.x0 - 10 && b.x < pt.x1 + 10 && b.y < pt.y + 160) { crash('Into the canyon!'); break; }
-    if (track.finish != null && b.x >= track.finish) finish();
+    if (track.pole && b.x >= track.pole.x - 24) grabPole(b);
+    else if (track.finish != null && b.x >= track.finish) finish();
     if (trackDef.endless || trackDef.gen) run.best = Math.max(run.best, b.x);
   }
   const rw = b.wheels[0];
@@ -1509,7 +1541,7 @@ function update(dt) {
   if (b.settle > 0) b.settle -= dt;
   if (rider) stepRider(dt);
   if (b.crashed) { b.crashT += dt; if (b.crashT > 1.7 && state === 'crash') afterCrash(); }
-  if (b.done) { b.crashT += dt; if (b.crashT > 1.4 && state === 'done' && !run.shown) { run.shown = true; showResults(); } }
+  if (b.done) { b.crashT += dt; if (b.crashT > (b.long ? 3.6 : 1.4) && state === 'done' && !run.shown) { run.shown = true; showResults(); } }
 
   for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 60 * dt; p.vx *= 0.98; }
   parts = parts.filter(p => p.t < p.life);
@@ -1618,9 +1650,27 @@ function stepRider(dt) {
   const r = rider; r.vy -= PHYS.g * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.a += r.w * dt;
   const g = track.h(r.x); if (r.y < g + 10) { r.y = g + 10; r.vy = Math.abs(r.vy) * 0.3; r.vx *= 0.82; r.w *= 0.7; if (Math.abs(r.vy) < 40) r.vy = 0; }
 }
-function finish() {
-  const b = bike; b.done = true; b.crashT = 0; setState('done'); SND.ding(3); rumble(0.3, 0.8, 300);
+/* Level 500: hit the flagpole, slide down it with the flag, then the victory tune. */
+const POLE_PTS = [[330, 5000, 'Top of the pole!'], [220, 2500, 'Huge grab!'], [120, 1000, 'Nice grab!'], [0, 400, 'Grabbed the pole']];
+function grabPole(b) {
+  const P = track.pole, gy = track.h(P.x), hgt = Math.max(0, Math.min(P.h, b.y - gy - 40));
+  const [, pts, msg] = POLE_PTS.find(([m]) => hgt >= m);
+  const oneUp = pts === POLE_PTS[0][1];   // the very top of the pole earns a 1-UP: an extra life saved for your next Difficulty or Endless run
+  b.grab = { y: Math.min(b.y, gy + P.h), flagY: gy + P.h - 20, pts, msg, t: 0, oneUp }; b.x = P.x - 24; b.vx = b.vy = b.w = 0; b.turbo.on = false;
+  if (oneUp) { G.oneUps = (G.oneUps | 0) + 1; run.oneUp = true; }
+  run.score += pts; pop(oneUp ? msg + ' 1-UP!' : msg, '+' + pts + coinTxt(earn(pts / COINS.per)) + (oneUp ? ' · extra life saved' : '')); rumble(0.4, 0.6, 250);
+  if (oneUp) SND.oneUp(); else SND.ding(2);
+}
+function poleSlide(b, dt) {
+  const g = b.grab, gy = track.h(track.pole.x) + 22 + PHYS.wr + 4; g.t += dt;
+  b.vx = b.vy = b.w = 0; b.a += (0 - b.a) * Math.min(1, dt * 8);
+  if (g.t > 0.35) { b.y = Math.max(gy, b.y - 320 * dt); g.flagY = Math.max(b.y + 30, g.flagY - 320 * dt); }   // slide down, flag comes with you
+  if (b.y <= gy && g.t > 0.5) { b.grab = null; finish(true); }
+}
+function finish(fanfare) {
+  const b = bike; b.done = true; b.crashT = 0; setState('done'); SND.jingle(fanfare === true); rumble(0.3, 0.8, 300);
   if (trackDef.diff) G.diffDone = Math.max(G.diffDone || 0, trackDef.diff);   // unlocks the next Difficulty level
+  b.long = fanfare === true;   // let the big tune play before the results
   const bonus = trackDef.practice ? 0 : earn(COINS.finish + (run.time <= trackDef.par ? COINS.par : 0));
   pop('Finish!', fmtTime(run.time) + coinTxt(bonus));
 }
@@ -2074,7 +2124,17 @@ function prop(type, x, y, s, i) {
 }
 function drawFlags(x0, x1) {
   for (const x of track.cps) if (x > x0 && x < x1) flag(x, '#ffd34d', run && run.cp >= x ? 'OK' : 'CP');
-  const f = track.finish;
+  const f = track.finish, P = track.pole;
+  if (P && P.x > x0 - 200 && P.x < x1 + 200) {   // the giant flagpole, a gold ball on top, a stone block at the foot
+    const y = track.h(P.x), fy = bike && bike.grab ? bike.grab.flagY : bike && bike.done ? y + 50 : y + P.h - 20;
+    ctx.fillStyle = '#8a8f98'; ctx.fillRect(P.x - 26, y, 52, 34); ctx.fillStyle = '#6c717a'; ctx.fillRect(P.x - 26, y + 28, 52, 6);
+    ctx.fillStyle = '#d9dde3'; ctx.fillRect(P.x - 4, y + 34, 8, P.h); ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(P.x, y + P.h + 40, 11, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2f9e44'; ctx.beginPath(); ctx.moveTo(P.x - 4, fy); ctx.lineTo(P.x - 64, fy - 20); ctx.lineTo(P.x - 4, fy - 40); ctx.fill();
+    textAt('500', P.x - 24, fy - 20, 11, '#fff');
+    if (bike && bike.grab && bike.grab.oneUp) {   // a 1-UP badge floats up from the top of the pole
+      const by = bike.y + 40 + Math.min(40, bike.grab.t * 40); ctx.fillStyle = '#1b5e20'; ctx.fillRect(P.x + 14, by - 15, 64, 30);
+      textAt('1-UP', P.x + 46, by, 16, '#fff'); }
+    return; }
   if (f != null && f > x0 - 200 && f < x1 + 200) { // checkered banner
     const y = track.h(f); ctx.fillStyle = '#2c2c2c'; ctx.fillRect(f - 60, y, 5, 140); ctx.fillRect(f + 55, y, 5, 140);
     for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#111' : '#fff'; ctx.fillRect(f - 60 + i * 10, y + 120 + j * 10, 10, 10); }
@@ -2312,6 +2372,7 @@ function showResults() {
   $('resMedal').innerHTML = d.endless ? (isBest ? trophy + ' New best distance' : '') : trophy + ' ' + medal + (isBest ? ' · New best time' : '');
   const rows = d.endless ? [['Distance', dist + ' m'], ['Trick score', run.score.toLocaleString()], ['Time', fmtTime(t)]]
     : [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Best time', fmtTime(BEST[d.id].time)]];
+  if (run.oneUp) rows.push(['1-UP', 'Extra life saved (' + G.oneUps + ' banked)']);
   rows.push(['Coins', '+' + run.coins.toLocaleString()], ['Coin total', G.coins.toLocaleString()]);
   $('resStats').innerHTML = rows.map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
   $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < NDIFF ? 'Level ' + (d.diff + 1) : 'All ' + NDIFF + ' done!') : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
@@ -2560,7 +2621,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-06g';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-07b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
