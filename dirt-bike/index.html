@@ -690,6 +690,10 @@ const TRACKS = [
     ['flat',500],['whaletail',60,212],['flat',450],['stepup',65,250],['flat',350],['whaletail',75,230],['flat',450],['stepdown',50,200,520],['flat',350],
     ['cp'],['flat',400],['slope',820,-250],['flat',250],['woodgap',105,280,500,500,55,575],['flat',400],['slope',1100,300],['flat',300],
     ['cp'],['flat',400],['whaletail',85,242],['flat',900],['gapup',80,246,170,95],['flat',450],['whaletail',70,224],['flat',450],['finish'] ]},
+  { id:'plumber', theme:'retro', name:"Plumber's Paradise", blurb:'A bright 8-bit world: jump up onto floating brick platforms, ride across and hop off. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
+    ['flat',500],['rollers',3,22,240],['flat',400],['blocks',70,220,[[170,90,420]],0,0,420],['flat',500],['table',70,210,200,270],['flat',450],
+    ['cp'],['flat',400],['blocks',80,240,[[170,100,380,35],[120,110,320]],0,0,520],['flat',500],['whoops',6,10,100],['flat',450],
+    ['cp'],['flat',400],['blocks',85,250,[[170,105,320,25],[110,95,300,25],[110,85,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
   { id:'frontrange', theme:'frontrange', name:'Front Range', blurb:'The steepest track: big Colorado foothill climbs below the Flatirons.', par:36, seed:112, f:[
     ['flat',500],['rollers',3,26,230],['flat',300],['climb',260,420],['flat',300],['table',70,210,200,270],['flat',260],['slope',600,-260],['flat',300],
     ['cp'],['flat',400],['climb',420,520],['rocks',500,14],['flat',300],['stepup',70,260],['flat',300],['climb',380,460],['flat',260],['double',70,210,170,68,290],['flat',200],['slope',900,-500],['flat',300],
@@ -910,8 +914,19 @@ class Track {
       case 'berm': { const x0 = this.len; this.seg(360, t => -14 * Math.sin(Math.PI * t)); this.berms.push([x0, this.len]); break; }
       case 'cp': this.cps.push(this.len); this.seg(480, () => 0); break;   // respawn point always gets a run-up
       case 'finish': this.finish = this.len; this.seg(1800, () => 0); break;
+      case 'blocks': {   // floating brick platforms: kick off the dirt, land up on the bricks, ride across, jump off to the next; miss and you fall in the gap
+        const [h, face, plats, gapOut, lh, land] = p, b0 = this.b, depth = 150, pit = (gap, top) => { const x0 = this.len; this.seg(gap, () => -depth);
+          this.pits.push({ x0, x1: this.len, y: b0 - depth, top: b0 + top, msg: 'Fell in the gap!' }); };
+        this.seg(face, t => h * kick(t)); this.seg(28, t => h + (-depth - h) * cosUp(t)); let prev = h;
+        plats.forEach(([gap, rise, len, kk = 0], i) => { pit(gap, Math.max(prev, rise)); const x0 = this.len, last = i === plats.length - 1 && !gapOut;
+          this.seg(20, t => -depth + (rise + depth) * cosUp(t)); this.seg(len, () => rise);
+          if (kk) this.seg(70, t => rise + kk * kick(t));   // a little kicker on the end of the platform to pop up to the next one
+          const top = rise + kk, bx1 = this.len; prev = top; if (!last) this.seg(20, t => top + (-depth - top) * cosUp(t));
+          this.woods.push({ x0, x1: this.len, bx1, b0: b0 - depth, b1: b0 - depth, blocks: 1 }); });   // the dirt sits at the pit floor under the whole platform
+        if (!gapOut) { const top = prev; this.seg(DX, () => top); this.seg(land, t => top * (1 - Math.sin(Math.PI * t / 2))); break; }   // ride off the end of the last platform onto a dirt landing
+        pit(gapOut, Math.max(prev, lh)); this.seg(30, t => -depth + (lh + depth) * cosUp(t)); this.seg(24, () => lh); this.seg(land, t => lh * (1 - cosUp(t))); break; }
       case 'flagpole': {   // the grand finale: a launch ramp, then a giant flagpole. The higher you grab it, the bigger the bonus.
-        const [h, face] = p; this.seg(face, t => h * kick(t)); this.seg(16, t => h * (1 - t)); this.seg(260 + 2.2 * h, () => 0); this.pole = { x: this.len, h: 440 }; this.finish = this.len; this.seg(1800, () => 0); break; }
+        const [h, face] = p; this.seg(face, t => h * kick(t)); this.seg(16, t => h * (1 - t)); this.seg(260 + 2.2 * h, () => 0); this.pole = { x: this.len, h: 440, label: this.def.diff ? '500' : '' }; this.finish = this.len; this.seg(1800, () => 0); break; }
     }
   }
   /* Endless: difficulty ramps with distance; base height pulled back toward 0. */
@@ -1519,7 +1534,7 @@ function update(dt) {
   // checkpoints / finish / dust
   if (!b.crashed && !b.done) {
     for (const x of track.cps) if (b.x > x && run.cp < x) { run.cp = x; pop('Checkpoint', ''); SND.ding(2); }
-    for (const pt of track.pits) if (b.x > pt.x0 - 10 && b.x < pt.x1 + 10 && b.y < pt.y + 160) { crash('Into the canyon!'); break; }
+    for (const pt of track.pits) if (b.x > pt.x0 - 10 && b.x < pt.x1 + 10 && b.y < pt.y + 160) { crash(pt.msg || 'Into the canyon!'); break; }
     if (track.pole && b.x >= track.pole.x - 24) grabPole(b);
     else if (track.finish != null && b.x >= track.finish) finish();
     if (trackDef.endless || trackDef.gen) run.best = Math.max(run.best, b.x);
@@ -1756,6 +1771,8 @@ const THEMES = {
              dirt:['#b8603a','#5a2a18'], top:'#7a3a20', lip:'#e8946a', props:['moonrock','rock'] },
   synthwave:{ mark:'neongrid', markFront:1, sky:['#12061f','#4a1450','#e04a8a'], sun:'#ffb84a', sunLow:1, stars:1, clouds:0, far:['peaks','#2a0f3a'], near:['hills','#1f0c30'],
              dirt:['#3a2450','#120a1e'], top:'#4a2c64', lip:'#4ae0ff', stripe:'rgba(80,220,255,.10)', props:['light','tires'] },
+  retro:   { mark:'castle', markFront:1, sky:['#2f7fe8','#6fb4f6','#c6e6ff'], sun:'#fff8d0', clouds:7, far:['hills','#7fd06a'], near:['hills','#3aa84a'],
+             dirt:['#b8642e','#5c2e14'], top:'#7a3a16', lip:'#5fd04a', water:'rgba(40,110,220,.9)', props:['bush','bush','tree','grass'] },
   harvest: { mark:'scarecrow', markFront:1, sky:['#4f8fd0','#c0d6e4','#f6dcb0'], sun:'#fff0c8', clouds:5, far:['hills','#b8a070'], mid:['trees','#c87a30'], near:['hills','#a8883e'],
              dirt:['#7a5030','#3e2818'], top:'#553420', lip:'#e0a040', props:['hay','fence','maple','grass'] },
   saltflats:{ mark:'mirage', markFront:1, sky:['#2f7fd0','#9fcbef','#eef3f6'], sun:'#ffffff', clouds:2, far:['peaks','#8e9ab6'], near:['hills','#aaa7b8'],
@@ -1924,6 +1941,11 @@ function drawMark(t) {
     case 'neongrid': { const w = y => 70 * (1 + y / 120); L([-100, 0, -30, -120, 40, 0], '#ff4fd8', 3); L([-30, -120, 0, 0], '#ff4fd8', 2);
       for (const y of [-30, -60, -90]) L([-30 - w(y), y, -30 + w(y), y], '#4ae0ff', 2);
       for (const dx of [90, 128]) { L([dx, 0, dx + 6, -60, dx + 2, -96], '#2a0a3a', 5); for (let k = -2; k <= 2; k++) L([dx + 2, -96, dx + 2 + k * 15, -88 + Math.abs(k) * 7], '#2a0a3a', 4); } break; }
+    case 'castle': F('#c9c1b4'); R(-60, -64, 120, 64); for (let k = 0; k < 6; k++) R(-60 + k * 22, -76, 12, 12);   // a little pixel castle with a flag
+      R(-22, -112, 44, 48); for (let k = 0; k < 3; k++) R(-22 + k * 16, -122, 12, 10); F('#8a8276'); R(-60, -10, 120, 4);
+      F('#3a2a24'); R(-11, -30, 22, 30); O(0, -30, 11, 9, '#3a2a24'); R(-8, -100, 6, 14); R(4, -100, 6, 14);
+      L([0, -122, 0, -150], '#5a4a3a', 2); P([0, -150, 22, -143, 0, -136], '#e8402a');
+      O(110, -14, 42, 30, '#2f9a3a'); O(-118, -10, 30, 20, '#2f9a3a'); break;
     case 'scarecrow': F('#b84a3a'); R(-140, -96, 32, 96); O(-124, -96, 16, 10, '#9a9a9a'); L([0, 0, 0, -84], '#6a4a2a', 4); L([-30, -62, 30, -62], '#6a4a2a', 4);
       F('#4a6aa0'); R(-12, -66, 24, 30); O(0, -76, 9, 9, '#e8c890'); F('#c8a040'); R(-18, -84, 36, 4); P([-12, -84, 0, -100, 12, -84], '#c8a040');
       for (const [dx, r] of [[-62, 10], [-42, 7], [40, 9], [62, 12], [88, 8]]) { O(dx, -r, r * 1.3, r, '#e8781e'); F('#4a6a2a'); R(dx - 1, -r * 2 - 4, 3, 6); } break;
@@ -2051,6 +2073,7 @@ function drawGround(x0, x1, yBot) {
 }
 /* Wooden drops and step-ups: posts and cross-bracing down to the dirt, a plank deck along the riding line. */
 function drawWood(w) {
+  if (w.blocks) return drawBlocks(w);
   const base = x => w.b0 + (w.b1 - w.b0) * (x - w.x0) / (w.x1 - w.x0), top = x => track.h(Math.max(w.x0, Math.min(w.x1, x)));
   const n = Math.max(2, Math.round((w.x1 - w.x0) / 46)), xs = []; for (let k = 0; k <= n; k++) xs.push(w.x0 + 5 + (w.x1 - w.x0 - 10) * k / n);
   ctx.strokeStyle = '#6e4a2a'; ctx.lineWidth = 3; ctx.beginPath();
@@ -2064,6 +2087,13 @@ function drawWood(w) {
   ctx.save(); ctx.translate(0, -5); ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
   ctx.strokeStyle = 'rgba(70,40,20,.55)'; ctx.lineWidth = 1.5; ctx.beginPath();
   for (let x = w.x0 + 12; x < dEnd; x += 22) { const y = track.h(x); ctx.moveTo(x, y - 8); ctx.lineTo(x, y); } ctx.stroke();   // plank seams
+}
+/* Floating brick platforms: two rows of bricks hanging under the riding line, a bright top edge. */
+function drawBlocks(w) {
+  const S = 34, x1 = w.bx1 || w.x1; for (let x = w.x0; x < x1; x += S) { const xm = Math.min(x1, x + S), y = Math.max(track.h(x + 2), track.h(xm - 2));
+    for (let r = 0; r < 2; r++) { const yt = y - r * S; ctx.fillStyle = '#b8562a'; ctx.fillRect(x, yt - S, xm - x, S);
+      ctx.fillStyle = '#e08a4a'; ctx.fillRect(x, yt - 5, xm - x, 4); ctx.fillStyle = '#6e2c12'; ctx.fillRect(x, yt - S, xm - x, 3); ctx.fillRect(xm - 3, yt - S, 3, S);
+      ctx.fillRect(x, yt - S / 2 - 1, xm - x, 2); ctx.fillRect(x + S / 2 - 1, yt - S / 2, 2, S / 2); } }
 }
 /* Trackside props on flat ground, behind the riding line (the dirt is drawn over their feet). */
 function drawProps(x0, x1) {
@@ -2087,6 +2117,7 @@ function prop(type, x, y, s, i) {
     case 'cactus': C('#4f7d3e'); Rr(-5, 0, 10, 58, 5); Rr(-18, 22, 8, 22, 4); Rr(-18, 22, 16, 7, 3); Rr(10, 28, 8, 20, 4); Rr(2, 28, 16, 7, 3); break;
     case 'hay': C('#d9b44a'); Rr(-20, 0, 40, 26, 8); C('#b8922e'); Rr(-20, 10, 40, 3, 1); break;
     case 'fence': C('#7a5a3a'); Rr(-30, 0, 5, 34, 1); Rr(25, 0, 5, 34, 1); Rr(-30, 24, 60, 4, 1); Rr(-30, 12, 60, 4, 1); break;
+    case 'bush': C('#2f9a3a'); E(-16, 8, 15, 11); E(16, 8, 15, 11); E(0, 14, 18, 15); C('#5fd04a'); E(-4, 20, 8, 5); break;
     case 'tree': C('#6b4a2c'); Rr(-4, 0, 8, 40, 2); C('#5f8a3c'); E(0, 52, 26, 22); E(-14, 42, 16, 14); E(14, 44, 16, 14); break;
     case 'cottonwood': C('#7a6450'); Rr(-5, 0, 10, 50, 3); C('#78a64e'); E(0, 66, 34, 26); E(-22, 52, 20, 16); E(22, 56, 20, 16); C('#94bf62'); E(6, 74, 16, 10); break;
     case 'fir': { C('#4e3626'); Rr(-4, 0, 8, 30, 2); const tiers = 6;   // tall Douglas fir
@@ -2130,7 +2161,7 @@ function drawFlags(x0, x1) {
     ctx.fillStyle = '#8a8f98'; ctx.fillRect(P.x - 26, y, 52, 34); ctx.fillStyle = '#6c717a'; ctx.fillRect(P.x - 26, y + 28, 52, 6);
     ctx.fillStyle = '#d9dde3'; ctx.fillRect(P.x - 4, y + 34, 8, P.h); ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(P.x, y + P.h + 40, 11, 0, 7); ctx.fill();
     ctx.fillStyle = '#2f9e44'; ctx.beginPath(); ctx.moveTo(P.x - 4, fy); ctx.lineTo(P.x - 64, fy - 20); ctx.lineTo(P.x - 4, fy - 40); ctx.fill();
-    textAt('500', P.x - 24, fy - 20, 11, '#fff');
+    if (P.label) textAt(P.label, P.x - 24, fy - 20, 11, '#fff');
     if (bike && bike.grab && bike.grab.oneUp) {   // a 1-UP badge floats up from the top of the pole
       const by = bike.y + 40 + Math.min(40, bike.grab.t * 40); ctx.fillStyle = '#1b5e20'; ctx.fillRect(P.x + 14, by - 15, 64, 30);
       textAt('1-UP', P.x + 46, by, 16, '#fff'); }
@@ -2621,7 +2652,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-07b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-07c';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
