@@ -26,7 +26,7 @@ confidence-tiered sourcing for anything factual.
   `sports-popularity/`, `singletrack-density/`, `mtb-weight-price/`,
   `MTB-inflation/`, `wheel-comparison-widget2/`, `maintenance/`, `bmx/`,
   `dst/`, `1977/`, `autonomy-paradox/`, `studies/`, `stickers/`, `privacy/`,
-  `JBike6/` (bicycle dynamics workbench), `dirt-bike/` (Red Dirt MX, a game),
+  `JBike6/` (bicycle dynamics workbench), `dirt-bike/` (Red Dirt MX, a game; `dirtbike/` is a short-address redirect to it),
   `quill/` (The Quill and the Compass), `random/` (STOCHASTIC_OS)),
   each with its own `index.html`.
 - `images/` — shared site assets, including the carpet texture (below).
