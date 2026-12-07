@@ -342,7 +342,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
     <h3>Level 500</h3>
-    <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Then you slide down with the flag and the victory tune plays.</p>
+    <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). It takes a fast bike and a big jump: hit the ramp on turbo. Then you slide down with the flag and the victory tune plays.</p>
     <h3>More tricks</h3>
     <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
     <h3>Steep climbs</h3>
@@ -801,7 +801,7 @@ try {
   if (raw.settings) S = Object.assign(clone(DEFAULTS), raw.settings,
     { keys: Object.assign(clone(DEFAULT_KEYS), raw.settings.keys || {}), pad: Object.assign(clone(DEFAULT_PAD), raw.settings.pad || {}) });
   BEST = raw.best || {};
-  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {} };
+  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0 };
 } catch (e) { /* private mode or bad JSON: run on defaults */ }
 function save() { try { localStorage.setItem(STORE, JSON.stringify({ settings:S, best:BEST, garage:G })); } catch (e) {} }
 let BK = null;   // current bike stats (set from the mod bench at each start)
@@ -1072,6 +1072,11 @@ const SND = {
     let at = t; for (const [n, d] of big ? long : short) { this.note(N[n], at, d * 0.95); this.note(N[n] / 2, at, d * 0.95, 'triangle', 0.1); at += d; }
     if (big) { for (const f of [N.C5, N.E5, N.G5]) this.note(f, at, 0.9, 'triangle', 0.08); }   // a closing chord
   },
+  /* An original rising 1-UP chime. */
+  oneUp() {
+    if (!this.ctx) return; let at = this.ctx.currentTime + 0.02;
+    for (const f of [784, 1047, 1319, 1568, 2093, 1568, 2093]) { this.note(f, at, 0.085, 'square', 0.1); at += 0.085; }
+  },
   ding(n = 1) {
     if (!this.ctx) return; const C = this.ctx, t = C.currentTime;
     [0, 0.09, 0.18].slice(0, Math.min(3, n)).forEach((dt, i) => {
@@ -1293,7 +1298,7 @@ function makeDiff(n) {
       }
     }
   }
-  if (n === 500) f.push(['flat', 700], ['flagpole', 95, 260]); else f.push(['flat', 400], ['finish']);
+  if (n === 500) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
   const list = used.slice(0, 3).map(u => DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
   const def = { id: 'd' + n, diff: n, theme: n <= 20 ? DIFF_THEMES[n - 1] : n > 100 && n % 2 ? NEW_THEMES[((n - 1) / 2 | 0) % NEW_THEMES.length] : ALL_THEMES[(n * 7) % ALL_THEMES.length], name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
   let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
@@ -1316,6 +1321,7 @@ function startTrack(def) {
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = [];
   run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? 5 : Infinity, best: 0, coins: 0 };
+  if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
   cam.x = bike.x + 200; cam.y = bike.y + 60;
   document.getElementById('hudTrack').textContent = def.name;
   buildProgress();
@@ -1649,8 +1655,11 @@ const POLE_PTS = [[330, 5000, 'Top of the pole!'], [220, 2500, 'Huge grab!'], [1
 function grabPole(b) {
   const P = track.pole, gy = track.h(P.x), hgt = Math.max(0, Math.min(P.h, b.y - gy - 40));
   const [, pts, msg] = POLE_PTS.find(([m]) => hgt >= m);
-  b.grab = { y: Math.min(b.y, gy + P.h), flagY: gy + P.h - 20, pts, msg, t: 0 }; b.x = P.x - 24; b.vx = b.vy = b.w = 0; b.turbo.on = false;
-  run.score += pts; pop(msg, '+' + pts + coinTxt(earn(pts / COINS.per))); SND.ding(2); rumble(0.4, 0.6, 250);
+  const oneUp = pts === POLE_PTS[0][1];   // the very top of the pole earns a 1-UP: an extra life saved for your next Difficulty or Endless run
+  b.grab = { y: Math.min(b.y, gy + P.h), flagY: gy + P.h - 20, pts, msg, t: 0, oneUp }; b.x = P.x - 24; b.vx = b.vy = b.w = 0; b.turbo.on = false;
+  if (oneUp) { G.oneUps = (G.oneUps | 0) + 1; run.oneUp = true; }
+  run.score += pts; pop(oneUp ? msg + ' 1-UP!' : msg, '+' + pts + coinTxt(earn(pts / COINS.per)) + (oneUp ? ' · extra life saved' : '')); rumble(0.4, 0.6, 250);
+  if (oneUp) SND.oneUp(); else SND.ding(2);
 }
 function poleSlide(b, dt) {
   const g = b.grab, gy = track.h(track.pole.x) + 22 + PHYS.wr + 4; g.t += dt;
@@ -2122,6 +2131,9 @@ function drawFlags(x0, x1) {
     ctx.fillStyle = '#d9dde3'; ctx.fillRect(P.x - 4, y + 34, 8, P.h); ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.arc(P.x, y + P.h + 40, 11, 0, 7); ctx.fill();
     ctx.fillStyle = '#2f9e44'; ctx.beginPath(); ctx.moveTo(P.x - 4, fy); ctx.lineTo(P.x - 64, fy - 20); ctx.lineTo(P.x - 4, fy - 40); ctx.fill();
     textAt('500', P.x - 24, fy - 20, 11, '#fff');
+    if (bike && bike.grab && bike.grab.oneUp) {   // a 1-UP badge floats up from the top of the pole
+      const by = bike.y + 40 + Math.min(40, bike.grab.t * 40); ctx.fillStyle = '#1b5e20'; ctx.fillRect(P.x + 14, by - 15, 64, 30);
+      textAt('1-UP', P.x + 46, by, 16, '#fff'); }
     return; }
   if (f != null && f > x0 - 200 && f < x1 + 200) { // checkered banner
     const y = track.h(f); ctx.fillStyle = '#2c2c2c'; ctx.fillRect(f - 60, y, 5, 140); ctx.fillRect(f + 55, y, 5, 140);
@@ -2360,6 +2372,7 @@ function showResults() {
   $('resMedal').innerHTML = d.endless ? (isBest ? trophy + ' New best distance' : '') : trophy + ' ' + medal + (isBest ? ' · New best time' : '');
   const rows = d.endless ? [['Distance', dist + ' m'], ['Trick score', run.score.toLocaleString()], ['Time', fmtTime(t)]]
     : [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Best time', fmtTime(BEST[d.id].time)]];
+  if (run.oneUp) rows.push(['1-UP', 'Extra life saved (' + G.oneUps + ' banked)']);
   rows.push(['Coins', '+' + run.coins.toLocaleString()], ['Coin total', G.coins.toLocaleString()]);
   $('resStats').innerHTML = rows.map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
   $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < NDIFF ? 'Level ' + (d.diff + 1) : 'All ' + NDIFF + ' done!') : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
@@ -2608,7 +2621,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-07a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-07b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
