@@ -342,7 +342,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Stoppies</h3>
     <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
     <h3>Plumber's Paradise</h3>
-    <p>Open <b>Plumber's Paradise</b> in the Tracks list for a world of six retro platform levels. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
+    <p>Open <b>Plumber's Paradise</b> in the Tracks list for a world of eleven retro platform levels, from a brick meadow to an underwater reef to the final lava castle. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
     <h3>Level 500</h3>
@@ -729,6 +729,26 @@ const WORLD = [
     ['flat',500],['whaletail',60,212],['flat',700],['blocks',80,230,[[160,95,650],[80,85,320]],0,0,460],['flat',450],
     ['cp'],['flat',400],['rollers',4,24,240],['flat',700],['blocks',85,250,[[170,100,650],[80,90,300],[80,80,320]],0,0,500],['flat',450],
     ['cp'],['flat',400],['whaletail',75,230],['flat',700],['blocks',95,260,[[170,110,650],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'reef', theme:'retroreef', name:'Coral Reef Run', blurb:'Underwater on a coral reef, inspired by Australia\'s Great Barrier Reef. Lighter gravity: floaty jumps over coral platforms.', seed:461, f:[
+    ['flat',500],['rollers',4,20,260],['flat',700],['blocks',75,230,[[170,90,700],[80,80,320],[80,70,320]],0,0,460],['flat',500],['table',70,220,220,280],['flat',500],
+    ['cp'],['flat',700],['blocks',85,240,[[170,100,700],[80,90,300],[80,80,300],[80,70,320]],0,0,480],['flat',500],['whoops',6,10,110],['flat',500],
+    ['cp'],['flat',700],['blocks',90,250,[[180,105,700],[80,95,300],[80,85,300]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'polar', theme:'retropolar', name:'Polar Plunge', blurb:'Antarctica under the southern lights: ice blocks, penguins and gaps over freezing water.', seed:471, f:[
+    ['flat',500],['whaletail',60,212],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320],[80,80,320]],0,0,480],['flat',500],
+    ['cp'],['flat',500],['canyon',85,250,300,280,55,420],['flat',500],['rollers',4,24,240],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',500],
+    ['cp'],['flat',500],['whaletail',75,230],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'blossom', theme:'retrojapan', name:'Blossom Steps', blurb:'Spring in Kyoto, Japan: temple steps, cherry blossoms, a pagoda and red lacquer blocks.', seed:481, f:[
+    ['flat',500],['stairs',2,45,210,240],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320]],0,0,480],['flat',500],
+    ['cp'],['flat',500],['stairs',3,45,210,240],['flat',500],['stepdown',50,200,520],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,320]],0,0,500],['flat',500],
+    ['cp'],['flat',500],['double',75,215,190,72,300],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'jungletemple', theme:'retrojungle', name:'Jungle Temple', blurb:'Mossy stone blocks in a rainforest, inspired by the Maya pyramids of Chichén Itzá, Mexico.', seed:491, f:[
+    ['flat',500],['rocks',400,10],['flat',500],['climb',200,380],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320],[80,80,320]],0,0,480],['flat',500],
+    ['cp'],['flat',500],['canyon',85,250,320,280,55,420],['flat',500],['whoops',6,10,100],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300]],0,0,500],['flat',500],
+    ['cp'],['flat',500],['slope',800,-200],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'rooftops', theme:'retrocity', name:'Rooftop Rush', blurb:'New York City at night: jump between brick rooftops high above the streets.', seed:501, f:[
+    ['flat',500],['table',70,210,200,270],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320]],0,0,480],['flat',500],['gap',70,220,180,120,65,300],['flat',500],
+    ['cp'],['flat',500],['double',75,215,190,72,300],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',500],
+    ['cp'],['flat',500],['gap',80,230,200,140,75,320],['flat',700],['blocks',100,260,[[180,115,680],[80,105,280],[80,95,280],[80,85,280],[80,75,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
   { id:'lavacastle', theme:'retrocastle', name:'Lava Castle', blurb:'The final castle: stone blocks over lava and a giant lava gap. Reach the flag!', seed:451, f:[
     ['flat',700],['blocks',85,240,[[170,100,650],[80,90,300]],0,0,480],['flat',450],['canyon',90,250,340,300,60,420],['flat',450],
     ['cp'],['flat',700],['blocks',90,250,[[170,105,650],[80,95,280],[80,85,300]],0,0,500],['flat',450],['stepdown',55,220,560],['flat',400],
@@ -1411,11 +1431,12 @@ function poseNow(b) {
   }
   return out;
 }
+const gNow = () => PHYS.g * (theme && theme.gScale || 1);   // underwater levels float
 const toWorld = (b, p) => { const c = Math.cos(b.a), s = Math.sin(b.a); return [b.x + p[0] * c - p[1] * s, b.y + p[0] * s + p[1] * c]; };
 
 function physStep(b, dt, inp) {
   const c = Math.cos(b.a), s = Math.sin(b.a);
-  let fx = 0, fy = -PHYS.g, tq = 0, grounded = false;
+  let fx = 0, fy = -gNow(), tq = 0, grounded = false;
   for (let wi = 0; wi < 2; wi++) {
     const w = b.wheels[wi], ox = w.o[0] * c - w.o[1] * s, oy = w.o[0] * s + w.o[1] * c;
     const hit = track.contact(b.x + ox, b.y + oy, PHYS.wr);
@@ -1460,7 +1481,7 @@ function physStep(b, dt, inp) {
     // finish it, otherwise it turns the bike back the short way. Waits while the rider is leaning, except
     // on Easy in the last moments (or when the flip clearly can't be finished).
     if (A.K && !b.crashed && b.vy < 0 && hA < A.reach) {
-      const tl = (b.vy + Math.sqrt(b.vy * b.vy + 2 * PHYS.g * Math.max(0, hA))) / PHYS.g;
+      const tl = (b.vy + Math.sqrt(b.vy * b.vy + 2 * gNow() * Math.max(0, hA))) / gNow();
       const ls = track.slope(b.x + b.vx * tl), tgt = Math.max(-0.6, Math.min(0.6, ls));   // never line up with a pit wall
       let err = Math.atan2(Math.sin(tgt - b.a), Math.cos(tgt - b.a));
       const fd = Math.sign(b.air.rot), flipping = Math.abs(b.air.rot) > Math.PI / 2;
@@ -1640,7 +1661,7 @@ function spinRateFor(b, A) {
 function airTimeLeft(b) {
   const c = Math.cos(b.a), sn = Math.sin(b.a), W = [PHYS.rear, PHYS.front].map(([ox, oy]) => [ox * c - oy * sn, ox * sn + oy * c]);
   for (let t = 0.02; t < 3; t += 1 / 60) {   // where each wheel is, as the bike is pitched now
-    const dy = b.vy * t - 0.5 * PHYS.g * t * t, dx = b.vx * t;
+    const dy = b.vy * t - 0.5 * gNow() * t * t, dx = b.vx * t;
     for (const [ox, oy] of W) { const x = b.x + ox + dx; if (b.y + oy + dy - PHYS.wr - 4 <= Math.max(track.h(x - 12), track.h(x + 12))) return t; }
   }
   return 3;
@@ -1702,7 +1723,7 @@ function afterCrash() {
   else if (trackDef.diff && run.lives <= 0) { run.failed = true; setState('done'); showResults(); }   // Difficulty: 5 lives, then start the level over
   else respawn(); }
 function stepRider(dt) {
-  const r = rider; r.vy -= PHYS.g * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.a += r.w * dt;
+  const r = rider; r.vy -= gNow() * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.a += r.w * dt;
   const g = track.h(r.x); if (r.y < g + 10) { r.y = g + 10; r.vy = Math.abs(r.vy) * 0.3; r.vx *= 0.82; r.w *= 0.7; if (Math.abs(r.vy) < 40) r.vy = 0; }
 }
 /* Level 500: hit the flagpole, slide down it with the flag, then the victory tune. */
@@ -1825,6 +1846,16 @@ const THEMES = {
              dirt:['#eef6ff','#7f9cbe'], top:'#9cbcdc', lip:'#ffffff', water:'rgba(60,150,220,.9)', brick:['#6ac0ec','#d6f2ff','#2a78a8'], props:['snowpine'] },
   retrocastle: { mark:'castle', markFront:1, sky:['#16050a','#4a1010','#8a2a1a'], clouds:0, embers:1, far:['peaks','#2a1014'], near:['buttes','#3a1418'],
              dirt:['#6a6a72','#24242a'], top:'#46464e', lip:'#a8a8b2', water:'rgba(255,110,30,.95)', pitMsg:'Into the lava!', brick:['#8a8a94','#c4c4cc','#34343c'], props:['lavarock'] },
+  retroreef: { mark:'reef', markFront:1, underwater:1, gScale:0.62, sky:['#3ab4d8','#1a7aa6','#0a4a72'], clouds:0, far:['hills','#0f5c80'], near:['hills','#167494'],
+             dirt:['#e8d4a0','#8a7448'], top:'#c8b07a', lip:'#f8ecc8', water:'rgba(4,26,56,.96)', pitMsg:'Into the deep!', brick:['#e8607a','#ffa8b8','#8a2a40'], props:['seaweed','coral','seaweed','rock'] },
+  retropolar: { mark:'penguins', markFront:1, sky:['#050a1c','#0d2238','#1d3a4c'], stars:1, aurora:1, snowfall:1, clouds:0, far:['snowpeaks','#1c2a3e'], near:['hills','#2a3e58'],
+             dirt:['#dce8f2','#6a7e94'], top:'#9ab0c6', lip:'#ffffff', water:'rgba(20,60,110,.95)', pitMsg:'Into the icy water!', brick:['#9ad8f0','#e8faff','#4a90b8'], props:['penguin','rock','penguin'] },
+  retrojapan: { mark:'pagoda', sky:['#8ac0e8','#d8e8f4','#fbeef0'], sun:'#fff8f0', clouds:5, petals:1, far:['snowpeaks','#b8c8dc'], mid:['trees','#c4d8a4'], near:['trees','#e69ab8'],
+             dirt:['#8a6044','#45301f'], top:'#5e4028', lip:'#9cc86a', water:'rgba(60,130,190,.9)', brick:['#c8362a','#f07a5a','#6a1a14'], props:['blossom','grass','blossom'] },
+  retrojungle: { mark:'temple', markFront:1, haze:1, sky:['#6aaec4','#bfe0d4','#e6f0d0'], sun:'#fffbe0', clouds:5, far:['trees','#5c9070'], mid:['trees','#3e7552'], near:['trees','#255a3a'],
+             dirt:['#6a4a30','#33221a'], top:'#4a3020', lip:'#7ab84a', water:'rgba(60,140,110,.92)', pitMsg:'Into the river!', brick:['#8a8a6a','#bcc48a','#4a4a34'], props:['palm','fern'], dense:1 },
+  retrocity: { mark:'bridge', sky:['#0d0a24','#2a1a4a','#6a3a6a'], stars:1, moon:'#f2f0dc', clouds:0, far:['city','#1f1a3a'], near:['city','#2e2850'],
+             dirt:['#4a4a54','#1e1e24'], top:'#34343c', lip:'#f0c060', water:'rgba(16,16,26,.96)', pitMsg:'Down to the street!', brick:['#a8503a','#d88060','#4a2016'], props:['light','banner','light'] },
   harvest: { mark:'scarecrow', markFront:1, sky:['#4f8fd0','#c0d6e4','#f6dcb0'], sun:'#fff0c8', clouds:5, far:['hills','#b8a070'], mid:['trees','#c87a30'], near:['hills','#a8883e'],
              dirt:['#7a5030','#3e2818'], top:'#553420', lip:'#e0a040', props:['hay','fence','maple','grass'] },
   saltflats:{ mark:'mirage', markFront:1, sky:['#2f7fd0','#9fcbef','#eef3f6'], sun:'#ffffff', clouds:2, far:['peaks','#8e9ab6'], near:['hills','#aaa7b8'],
@@ -1863,6 +1894,12 @@ function render(dt) {
   if (track) { drawGround(x0, x1, yBot); drawFlags(x0, x1); }
   for (const p of parts) { const a = 1 - p.t / p.life; ctx.fillStyle = p.col === 'flame' ? `rgba(255,${(150 + 80 * a) | 0},60,${(a * 0.8).toFixed(3)})` : `rgba(176,122,80,${(a * 0.55).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + p.t), 0, 7); ctx.fill(); }
   if (b) { drawBike(b); if (rider) drawRagdoll(rider); }
+  if (theme.underwater) {   // underwater: a blue-green tint, light rays from the surface and bubbles rising past the screen
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = 'rgba(20,110,170,.16)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let k = 0; k < 4; k++) { const x = ((k * 0.3 + 0.1) * W - cam.x * z * 0.05 % W + W) % W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x + 180, H); ctx.lineTo(x + 90, H); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(230,248,255,.6)'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 40; i++) { const sp = 30 + 50 * hash1(i * 7), x = ((hash1(i * 3) * W + Math.sin(skyT * 2 + i) * 8 - cam.x * z * 0.3) % W + W) % W, y = H - ((hash1(i * 5) * H + skyT * sp) % H), r = 1.5 + 3 * hash1(i * 11);
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke(); } }
 }
 let skyT = 0, flash = 0;
 function drawSky(z, dt) {
@@ -1993,6 +2030,17 @@ function drawMark(t) {
     case 'neongrid': { const w = y => 70 * (1 + y / 120); L([-100, 0, -30, -120, 40, 0], '#ff4fd8', 3); L([-30, -120, 0, 0], '#ff4fd8', 2);
       for (const y of [-30, -60, -90]) L([-30 - w(y), y, -30 + w(y), y], '#4ae0ff', 2);
       for (const dx of [90, 128]) { L([dx, 0, dx + 6, -60, dx + 2, -96], '#2a0a3a', 5); for (let k = -2; k <= 2; k++) L([dx + 2, -96, dx + 2 + k * 15, -88 + Math.abs(k) * 7], '#2a0a3a', 4); } break; }
+    case 'reef': for (const [dx, h, c] of [[-120, 70, '#e8607a'], [-70, 46, '#f2a03a'], [70, 60, '#c86ad8'], [120, 40, '#e8607a']]) {   // coral fans, a turtle and a school of fish
+        L([dx, 0, dx, -h], c, 7); L([dx, -h * 0.4, dx - 18, -h * 0.75], c, 6); L([dx, -h * 0.55, dx + 16, -h * 0.85], c, 6); }
+      O(0, -12, 46, 14, '#d8c088'); O(-10, -70, 26, 16, '#3a8a5a'); O(18, -72, 8, 6, '#5ab07a');
+      for (let k = 0; k < 7; k++) { const fx = ((k * 53 + skyT * 30) % 300) - 150, fy = -110 - (k % 3) * 18; P([fx, fy, fx - 14, fy - 6, fx - 14, fy + 6], '#ffd24a'); O(fx + 6, fy, 9, 5, '#ffd24a'); } break;
+    case 'penguins': P([-160, 0, -120, -70, -60, -96, 10, -60, 40, 0], '#dff2fb'); P([-120, -70, -60, -96, -80, -40], '#b8dcef');   // an iceberg and three penguins
+      for (const [dx, h] of [[70, 34], [96, 40], [124, 30]]) { O(dx, -h / 2, 10, h / 2, '#1d2230'); O(dx + 2, -h / 2 + 2, 6, h / 2 - 5, '#f4f4f4'); O(dx, -h - 4, 7, 7, '#1d2230'); P([dx + 5, -h - 4, dx + 13, -h - 2, dx + 5, -h], '#f2a03a'); } break;
+    case 'temple': for (let k = 0; k < 5; k++) { const w = 150 - k * 26; F(k % 2 ? '#a8a084' : '#bdb596'); R(-w / 2, -24 - k * 24, w, 24); }   // a stepped Maya-style pyramid with a stair and a shrine on top
+      F('#8a826a'); R(-14, -120, 28, 120); F('#9a927a'); R(-26, -150, 52, 30); F('#3a3428'); R(-8, -142, 16, 22); break;
+    case 'bridge': F('#4a4468'); R(-150, -150, 16, 150); R(90, -150, 16, 150); R(-200, -60, 400, 8);   // a suspension bridge between the towers, cables lit up
+      ctx.strokeStyle = '#f0c060'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-200, -60); ctx.quadraticCurveTo(-171, -100, -142, -150); ctx.quadraticCurveTo(-24, -40, 98, -150); ctx.quadraticCurveTo(150, -100, 200, -60); ctx.stroke();
+      for (let x = -130; x < 90; x += 16) { const t = (x + 142) / 240, y = -150 + 4 * 110 * t * (1 - t); L([x, y, x, -60], 'rgba(240,192,96,.6)', 1); } break;
     case 'castle': F('#c9c1b4'); R(-60, -64, 120, 64); for (let k = 0; k < 6; k++) R(-60 + k * 22, -76, 12, 12);   // a little pixel castle with a flag
       R(-22, -112, 44, 48); for (let k = 0; k < 3; k++) R(-22 + k * 16, -122, 12, 10); F('#8a8276'); R(-60, -10, 120, 4);
       F('#3a2a24'); R(-11, -30, 22, 30); O(0, -30, 11, 9, '#3a2a24'); R(-8, -100, 6, 14); R(4, -100, 6, 14);
@@ -2174,6 +2222,10 @@ function prop(type, x, y, s, i) {
     case 'cactus': C('#4f7d3e'); Rr(-5, 0, 10, 58, 5); Rr(-18, 22, 8, 22, 4); Rr(-18, 22, 16, 7, 3); Rr(10, 28, 8, 20, 4); Rr(2, 28, 16, 7, 3); break;
     case 'hay': C('#d9b44a'); Rr(-20, 0, 40, 26, 8); C('#b8922e'); Rr(-20, 10, 40, 3, 1); break;
     case 'fence': C('#7a5a3a'); Rr(-30, 0, 5, 34, 1); Rr(25, 0, 5, 34, 1); Rr(-30, 24, 60, 4, 1); Rr(-30, 12, 60, 4, 1); break;
+    case 'seaweed': C('#2f8a5a'); for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 8 * s, y);
+        for (let t = 1; t <= 6; t++) ctx.lineTo(x + (k * 8 + 5 * Math.sin(t * 1.3 + skyT * 2 + k)) * s, y + t * 9 * s * (1 + 0.2 * k)); ctx.lineWidth = 4 * s; ctx.strokeStyle = '#2f8a5a'; ctx.stroke(); } break;
+    case 'coral': C('#e8607a'); Rr(-3, 0, 6, 30, 3); Rr(-14, 12, 6, 22, 3); Rr(8, 10, 6, 24, 3); C('#ffa8b8'); E(0, 32, 5, 4); E(-11, 35, 4, 3); E(11, 35, 4, 3); break;
+    case 'penguin': C('#1d2230'); E(0, 14, 9, 14); E(0, 31, 7, 7); C('#f4f4f4'); E(2, 13, 5, 10); C('#f2a03a'); E(7, 31, 4, 2); E(-3, 1, 4, 2); E(4, 1, 4, 2); break;
     case 'bush': C('#2f9a3a'); E(-16, 8, 15, 11); E(16, 8, 15, 11); E(0, 14, 18, 15); C('#5fd04a'); E(-4, 20, 8, 5); break;
     case 'tree': C('#6b4a2c'); Rr(-4, 0, 8, 40, 2); C('#5f8a3c'); E(0, 52, 26, 22); E(-14, 42, 16, 14); E(14, 44, 16, 14); break;
     case 'cottonwood': C('#7a6450'); Rr(-5, 0, 10, 50, 3); C('#78a64e'); E(0, 66, 34, 26); E(-22, 52, 20, 16); E(22, 56, 20, 16); C('#94bf62'); E(6, 74, 16, 10); break;
@@ -2415,7 +2467,7 @@ function renderLevels() {
   [...TRACKS, 'world', ENDLESS, ...PRACTICE].forEach((d, i) => {
     const b = document.createElement('button'); b.className = 'lvl';
     if (d === 'world') { const n = Math.min(WORLD.length, G.worldDone || 0);
-      b.className = 'lvl world'; b.innerHTML = `<b>${WORLD_NAME}</b><small>A world of ${WORLD.length} retro platform levels: brick, cloud, cave, desert, ice and a lava castle. Each ends at the flagpole.</small><em>${n}/${WORLD.length} levels done · Open the world</em>`;
+      b.className = 'lvl world'; b.innerHTML = `<b>${WORLD_NAME}</b><small>A world of ${WORLD.length} retro platform levels: brick, cloud, cave, desert, ice, an underwater reef, Antarctica, Kyoto, a jungle temple, New York rooftops and a lava castle. Each ends at the flagpole.</small><em>${n}/${WORLD.length} levels done · Open the world</em>`;
       b.addEventListener('click', () => { SND.init(); menuTab = 'world'; renderLevels(); $('levelList').querySelector('.lvl').focus(); }); el.appendChild(b); return; }
     const best = BEST[d.id];
     const bestTxt = d.practice ? 'Practice · never ends' : d.endless ? (best ? 'Best: ' + best.dist + ' m · ' + best.score.toLocaleString() + ' pts' : 'No run yet')
@@ -2767,7 +2819,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-07d';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-08a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
