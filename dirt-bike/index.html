@@ -343,6 +343,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
     <h3>Plumber's Paradise</h3>
     <p>Open <b>Plumber's Paradise</b> in the Tracks list for a world of eleven retro platform levels, from a brick meadow to an underwater reef to the final lava castle. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
+    <h3>Block Builder Run, Deep Dig and Saint Nick</h3>
+    <p><b>Block Builder Run</b>: the blocks behind you crumble, so keep moving. Grab a <b>pickaxe</b> to smash the next stone wall (or jump it). <b>Deep Dig</b>: ride down into the earth, grab ore blocks for coins, then grab the <b>diamond</b>. The lava starts rising, so climb out before it catches you. <b>Saint Nick</b>: jump the gaps from the lit-up fallen Christmas trees onto the wooden landings.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
     <h3>Level 500</h3>
@@ -705,8 +707,21 @@ const TRACKS = [
     ['flat',500],['rollers',3,26,230],['flat',300],['climb',260,420],['flat',300],['table',70,210,200,270],['flat',260],['slope',600,-260],['flat',300],
     ['cp'],['flat',400],['climb',420,520],['rocks',500,14],['flat',300],['stepup',70,260],['flat',300],['climb',380,460],['flat',260],['double',70,210,170,68,290],['flat',200],['slope',900,-500],['flat',300],
     ['cp'],['flat',400],['climb',520,600],['flat',200],['stairs',2,60,240,260],['flat',400],['climb',300,380],['flat',300],['stepdown',50,300,640],['flat',300],['slope',800,-500],['flat',400],['finish'] ]},
+  { id:'blockrun', theme:'blockworld', name:'Block Builder Run', blurb:'A blocky world that builds itself ahead of you while the blocks behind you crumble. Keep moving, and smash the stone walls with pickaxes.', seed:511, crumble:210, f:[
+    ['flat',700],['table',60,200,160,220],['flat',500],['pickwall',520,72],['flat',450],['double',65,200,170,62,280],['flat',450],
+    ['cp'],['flat',400],['pickwall',480,76],['flat',400],['stairs',2,50,220,240],['flat',450],['pickwall',520,80],['flat',400],['table',80,220,200,270],['flat',450],
+    ['cp'],['flat',400],['whoops',5,10,100],['flat',400],['pickwall',480,80],['flat',450],['stepdown',50,200,520],['flat',450],['pickwall',520,84],['flat',700],['flagpole',120,260] ]},
+  { id:'deepdig', theme:'deepdig', name:'Deep Dig', blurb:'Ride down into the earth past ore and torches, grab the diamond, then race the rising lava back up to the surface.', seed:521, lavaRate:112, f:[
+    ['flat',600],['rollers',3,22,240],['flat',500],['dropsteps',4,70,400],['flat',350],['ore',9,150],['slope',700,-240],['flat',350],
+    ['cp'],['flat',300],['dropsteps',4,80,380],['flat',350],['ore',9,150],['slope',700,-240],['flat',400],
+    ['canyon',65,240,330,280,45,420],['flat',500],['gem'],['cp'],['flat',300],
+    ['ore',8,150],['climb',320,640],['flat',250],['ore',8,150],['climb',320,640],['flat',250],['blocks',90,240,[[170,95,650],[80,85,300]],0,0,420],['flat',300],['ore',8,150],['climb',320,640],['flat',250],['slope',700,240],['flat',500],['finish'] ]},
+  { id:'saintnick', theme:'xmas', name:'Saint Nick', blurb:'A Christmas night: trails lined with lit trees, fallen-tree ramps over big gaps, and Santa\'s sleigh flying overhead.', seed:531, f:[
+    ['flat',500],['rollers',3,22,240],['flat',500],['whaletail',60,212],['flat',800],['treegap',80,250,360,330,50,480],['flat',450],
+    ['cp'],['flat',400],['table',70,210,200,270],['flat',450],['stepup',60,240],['flat',800],['treegap',95,270,430,420,50,520],['flat',450],
+    ['cp'],['flat',400],['whaletail',75,230],['flat',450],['stepdown',50,200,520],['flat',800],['treegap',105,280,500,500,55,575],['flat',450],['finish'] ]},
 ];
-/* Plumber's Paradise: a world of six retro platform levels, unlocked one by one, each ending at the flagpole. Original art and names, a nod to classic 8-bit platformers. */
+/* Plumber's Paradise: a world of eleven retro platform levels, unlocked one by one, each ending at the flagpole. Original art and names, a nod to classic 8-bit platformers. */
 const WORLD_NAME = "Plumber's Paradise";
 const WORLD = [
   { id:'plumber', theme:'retro', name:'Brick Meadow', blurb:'Jump up onto floating brick platforms, ride across and hop off. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
@@ -827,6 +842,7 @@ function bikeStats() {
     air: 1 + 0.045 * L.shocks, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo };
 }
 /* Coins: every landed trick or combo pays total/40 (a clean backflip ~29); finishing pays 25, beating par 25 more. */
+const ORE = { c: { name: 'Coal', col: '#3a3a44', pts: 2 }, i: { name: 'Iron', col: '#e0b090', pts: 4 }, g: { name: 'Gold', col: '#f2c230', pts: 8 }, d: { name: 'Diamond', col: '#4ae0e8', pts: 20 } };
 const COINS = { per: 40, finish: 25, par: 25, endlessPerM: 20 };
 const ICON = {
   back: '<svg class="lucide lucide-arrow-left" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>',
@@ -898,7 +914,7 @@ const kick = t => 1 - Math.cos(Math.PI * t / 2);                // 0 -> 1, steep
 
 class Track {
   constructor(def) {
-    this.def = def; this.ys = [0]; this.b = 0; this.cps = []; this.finish = null; this.pits = []; this.berms = []; this.woods = [];
+    this.def = def; this.ys = [0]; this.b = 0; this.cps = []; this.finish = null; this.pits = []; this.berms = []; this.woods = []; this.items = []; this.walls = []; this.lava = null;
     this.rng = mulberry32(def.endless || def.random ? (Date.now() & 0xffff) : def.seed); this.n = 0;
     this.seg(420, () => 0);
     if (def.endless || def.gen) this.ensure(3000);
@@ -982,6 +998,13 @@ class Track {
           this.woods.push({ x0, x1: this.len, bx1, b0: b0 - depth, b1: b0 - depth, blocks: 1 }); });   // the dirt sits at the pit floor under the whole platform
         if (!gapOut) { const top = prev; this.seg(DX, () => top); this.seg(land, t => top * (1 - Math.sin(Math.PI * t / 2))); break; }   // ride off the end of the last platform onto a dirt landing
         pit(gapOut, Math.max(prev, lh)); this.seg(30, t => -depth + (lh + depth) * cosUp(t)); this.seg(24, () => lh); this.seg(land, t => lh * (1 - cosUp(t))); break; }
+      case 'pickwall': { const [dist, h = 72] = p;   // a pickaxe on the ground, then a stone wall: smash it with the pickaxe, or jump it
+        this.seg(380, () => 0); this.items.push({ x: this.len, type: 'pick' }); this.seg(dist, () => 0); this.walls.push({ x: this.len, h, w: 44 }); this.seg(260, () => 0); break; }
+      case 'ore': { const [n, gap, kinds = 'cccciigd'] = p, x0 = this.len + 60;   // ore blocks floating just above the track, for coins (placed over the next stretch)
+        for (let k = 0; k < n; k++) this.items.push({ x: x0 + k * gap, type: 'ore', kind: kinds[Math.floor(this.rng() * kinds.length)] }); break; }
+      case 'gem': { const x0 = this.len; this.items.push({ x: x0 + 140, type: 'gem' }); this.lava = { x: x0 + 140 }; this.seg(300, () => 0); break; }   // grab it and the lava starts rising
+      case 'dropsteps': { const [n, h, run] = p; for (let k = 0; k < n; k++) { this.seg(run, () => 0); this.seg(200, t => -h * cosUp(t), -h); } break; }   // a staircase down into the earth
+      case 'treegap': { const k = this.woods.length; this.apply(['woodgap', ...p]); this.woods[k].tree = 1; break; }   // a fallen Christmas tree for a kicker, a wooden landing across the gap
       case 'flagpole': {   // the grand finale: a launch ramp, then a giant flagpole. The higher you grab it, the bigger the bonus.
         const [h, face] = p, rx = this.len; this.seg(face, t => h * kick(t)); this.poleRamp = { x0: rx, x1: this.len }; this.seg(16, t => h * (1 - t)); this.seg(260 + 2.2 * h, () => 0); this.pole = { x: this.len, h: 440, label: this.def.diff ? '500' : '' }; this.finish = this.len; this.seg(1800, () => 0); break; }
     }
@@ -1290,7 +1313,7 @@ touchPad.addEventListener('contextmenu', e => e.preventDefault());
 const cv = document.getElementById('game'); let ctx = cv.getContext('2d', { alpha: false });
 let W = 0, H = 0, DPR = 1;
 let state = 'menu', track = null, trackDef = null, bike = null, rider = null;
-let cam = { x: 0, y: 0, z: 1 }, shake = 0, parts = [];
+let cam = { x: 0, y: 0, z: 1 }, shake = 0, parts = [], floats = [];
 let run = null;                    // per-attempt stats
 let lastT = 0, acc = 0, fpsS = { n: 0, t: 0, v: 0 }, touchLift = 0;
 
@@ -1391,9 +1414,10 @@ function setTheme(def) {
 }
 function startTrack(def) {
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
-  BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = [];
+  BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = []; floats = [];
   run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? 5 : Infinity, best: 0, coins: 0 };
   if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
+  run.crumbleX = def.crumble ? bike.x - 700 : null; run.lavaY = null;
   cam.x = bike.x + 200; cam.y = bike.y + 60;
   document.getElementById('hudTrack').textContent = def.name;
   buildProgress();
@@ -1418,6 +1442,9 @@ function respawn() {
   const x = cps[cps.length - 1] + 30;
   const keepSpin = bike ? bike.wheels.map(w => w.spin) : [0, 0];
   bike = newBike(x); bike.wheels.forEach((w, i) => w.spin = keepSpin[i]); rider = null; setState('play'); updateCombo();
+  for (const it of track.items) if (it.x > x - 40) it.taken = false;   // pickaxes, ore and the gem come back after a crash; walls too
+  for (const w of track.walls) if (w.x > x) { w.broken = false; w.hinted = false; }
+  run.crumbleX = track.def.crumble ? x - 700 : null; run.lavaY = track.lava && x > track.lava.x ? bike.y - 300 : null;
 }
 
 function poseNow(b) {
@@ -1592,6 +1619,13 @@ function update(dt) {
   // checkpoints / finish / dust
   if (!b.crashed && !b.done) {
     for (const x of track.cps) if (b.x > x && run.cp < x) { run.cp = x; pop('Checkpoint', ''); SND.ding(2); }
+    if (b.pick > 0) b.pick -= dt;
+    if (run.started) {   // crumbling blocks behind you, rising lava below you
+      if (run.crumbleX != null) { run.crumbleX += track.def.crumble * dt; if (!run.crumbleHint) { run.crumbleHint = true; pop('The blocks are crumbling!', 'Keep moving'); } }
+      if (run.lavaY != null) run.lavaY += (trackDef.lavaRate || 60) * dt; }
+    if (run.crumbleX != null && b.x < run.crumbleX + 50) crash('The blocks crumbled!');
+    else if (run.lavaY != null && b.y - 18 < run.lavaY) crash('The lava got you!');
+    if (!b.crashed && (track.items.length || track.walls.length)) collectItems(b);
     for (const pt of track.pits) if (b.x > pt.x0 - 10 && b.x < pt.x1 + 10 && b.y < pt.y + 160) { crash(theme.pitMsg || pt.msg || 'Into the canyon!'); break; }
     if (track.poleRamp) { const R = track.poleRamp;   // turbo on the flagpole ramp: a big launch that reaches the top of the pole
       if (b.turbo.on && b.x > R.x0 - 80 && b.x < R.x1) b.poleTurbo = true;
@@ -1619,6 +1653,7 @@ function update(dt) {
   if (b.crashed) { b.crashT += dt; if (b.crashT > 1.7 && state === 'crash') afterCrash(); }
   if (b.done) { b.crashT += dt; if (b.crashT > (b.long ? 3.6 : 1.4) && state === 'done' && !run.shown) { run.shown = true; showResults(); } }
 
+  for (const f of floats) f.t += dt; floats = floats.filter(f => f.t < 1.3);
   for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 60 * dt; p.vx *= 0.98; }
   parts = parts.filter(p => p.t < p.life);
 
@@ -1704,6 +1739,21 @@ function landDust(b, k) {
     const wx = b.x + (Math.random() - 0.5) * 90, wy = track.h(wx) + 2;
     parts.push({ x: wx, y: wy, vx: (Math.random() - 0.5) * 260 + b.vx * 0.2, vy: 30 + Math.random() * 120, r: 4 + Math.random() * 7, t: 0, life: 0.9, col: 'dust' });
   }
+}
+/* Pickaxes, ore, the gem and stone walls (Block Builder Run, Deep Dig). */
+function collectItems(b) {
+  for (const it of track.items) { if (it.taken) continue; const gy = track.h(it.x) + 34;
+    if (Math.abs(b.x - it.x) < 46 && Math.abs(b.y - gy) < (it.type === 'pick' ? 170 : 90)) { it.taken = true;
+      if (it.type === 'pick') { b.pick = 14; pop('Pickaxe!', 'Smash the stone wall'); SND.ding(3); }
+      else if (it.type === 'ore') { const o = ORE[it.kind], c = earn(o.pts); floats.push({ x: it.x, y: gy + 24, t: 0, text: o.name + ' +' + c, col: o.col }); SND.ding(1); }
+      else if (it.type === 'gem') { run.lavaY = Math.min(b.y, gy) - 300; run.score += 1000; pop('Got the gem!', 'The lava is rising: climb out!'); SND.ding(3); rumble(0.5, 0.5, 300); } } }
+  for (const w of track.walls) { if (w.broken) continue;
+    if (!w.hinted && b.x > w.x - 420 && b.x < w.x) { w.hinted = true; if (!(b.pick > 0)) pop('Stone wall ahead', 'Smash it with a pickaxe, or jump it'); }
+    if (b.x + 28 > w.x && b.x - 24 < w.x + w.w && b.y - track.h(w.x) < w.h + 12) {
+      if (b.pick > 0) { w.broken = true; b.pick = 0; run.score += 500; pop('Smashed it!', '+500'); SND.thud(0.8); SND.ding(2); rumble(0.6, 0.6, 200); shake = 6;
+        for (let k = 0; k < 22; k++) parts.push({ x: w.x + Math.random() * w.w, y: track.h(w.x) + Math.random() * w.h, vx: 200 + Math.random() * 300, vy: 100 + Math.random() * 300, r: 3 + Math.random() * 5, t: 0, life: 0.9, col: 'dust' }); }
+      else crash('Hit the stone wall!');
+      break; } }
 }
 function crash(msg) {
   const b = bike; if (b.crashed || b.done) return;
@@ -1856,6 +1906,12 @@ const THEMES = {
              dirt:['#6a4a30','#33221a'], top:'#4a3020', lip:'#7ab84a', water:'rgba(60,140,110,.92)', pitMsg:'Into the river!', brick:['#8a8a6a','#bcc48a','#4a4a34'], props:['palm','fern'], dense:1 },
   retrocity: { mark:'bridge', sky:['#0d0a24','#2a1a4a','#6a3a6a'], stars:1, moon:'#f2f0dc', clouds:0, far:['city','#1f1a3a'], near:['city','#2e2850'],
              dirt:['#4a4a54','#1e1e24'], top:'#34343c', lip:'#f0c060', water:'rgba(16,16,26,.96)', pitMsg:'Down to the street!', brick:['#a8503a','#d88060','#4a2016'], props:['light','banner','light'] },
+  blockworld: { mark:'blocktower', sky:['#6eb4ff','#a9d6ff','#dff0ff'], sun:'#fff3b0', blocky:1, builder:1, clouds:5, far:['blockhills','#86c47a'], near:['blockhills','#5fa65a'],
+             dirt:['#8b5a34','#4b2f1a'], top:'#5b3c22', lip:'#63b34a', props:['blocktree','blockflower','blocktree','blockrock'], dense:1 },
+  deepdig: { mark:'minehead', markFront:1, sky:['#6eb4ff','#a9d6ff','#dff0ff'], sun:'#fff3b0', blocky:1, dig:1, ore:1, clouds:3, far:['blockhills','#86c47a'], near:['blockhills','#5fa65a'],
+             dirt:['#7a5a3a','#2c2230'], top:'#4a4a52', lip:'#63b34a', water:'rgba(255,110,24,.96)', pitMsg:'Into the lava!', brick:['#5a5a66','#8e8e9a','#26262e'], props:['torch','blockrock','torch','blockflower'] },
+  xmas:    { mark:'sleigh', sky:['#0b1233','#233c7a','#6d86b8'], stars:1, moon:'#f6f2dc', clouds:3, snowfall:1, lights:1, far:['snowpeaks','#8aa2c6'], mid:['snowpines','#2a5a4a'], near:['snowpines','#1d4a38'],
+             dirt:['#eef4fa','#93a8c0'], top:'#a9bdd2', lip:'#ffffff', water:'rgba(214,228,242,.96)', pitMsg:'Into the snowdrift!', props:['xmastree','xmastree','candycane','xmastree','gifts','xmastree'], dense:1 },
   harvest: { mark:'scarecrow', markFront:1, sky:['#4f8fd0','#c0d6e4','#f6dcb0'], sun:'#fff0c8', clouds:5, far:['hills','#b8a070'], mid:['trees','#c87a30'], near:['hills','#a8883e'],
              dirt:['#7a5030','#3e2818'], top:'#553420', lip:'#e0a040', props:['hay','fence','maple','grass'] },
   saltflats:{ mark:'mirage', markFront:1, sky:['#2f7fd0','#9fcbef','#eef3f6'], sun:'#ffffff', clouds:2, far:['peaks','#8e9ab6'], near:['hills','#aaa7b8'],
@@ -1888,12 +1944,27 @@ function render(dt) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // sky
   drawSky(viewZoom(), Math.min(0.05, dt || 0.016));   // steady zoom: the speed / canyon zoom must not slide the scenery backwards
+  if (theme.dig && track && b) {   // the deeper you ride, the darker the cave behind you
+    if (track.minY == null) { let m = 0; for (const y of track.ys) if (y < m) m = y; track.minY = m; }
+    const dk = Math.max(0, Math.min(1, (60 - cam.y) / Math.max(200, 100 - track.minY))); ctx.fillStyle = `rgba(8,5,14,${(dk * 0.88).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
   // world
   ctx.setTransform(DPR * z, 0, 0, -DPR * z, DPR * (W / 2 - cam.x * z + sx), DPR * (H / 2 + cam.y * z + sy));
   const x0 = cam.x - W / 2 / z - 40, x1 = cam.x + W / 2 / z + 40, yBot = cam.y - H / 2 / z - 50;
-  if (track) { drawGround(x0, x1, yBot); drawFlags(x0, x1); }
+  if (track) {
+    const cx0 = track.def.crumble && run && run.crumbleX != null ? run.crumbleX : null, cx1 = theme.builder && b ? cam.x + W / 2 / z - 50 : null;   // crumbled blocks vanish behind; blocks build themselves ahead
+    if (cx0 != null || cx1 != null) { ctx.save(); const a = cx0 != null ? cx0 : x0 - 2000, c = cx1 != null ? cx1 : x1 + 2000; ctx.beginPath(); ctx.rect(a, yBot - 2000, c - a, 6000); ctx.clip(); }
+    drawGround(x0, x1, yBot); drawFlags(x0, x1); drawItems(x0, x1);
+    if (cx0 != null || cx1 != null) ctx.restore();
+    if (cx0 != null && cx0 > x0 - 60) drawCrumble(cx0);
+    if (cx1 != null) drawBuilder(cx1);
+    drawLava(x0, x1, yBot);
+  }
   for (const p of parts) { const a = 1 - p.t / p.life; ctx.fillStyle = p.col === 'flame' ? `rgba(255,${(150 + 80 * a) | 0},60,${(a * 0.8).toFixed(3)})` : `rgba(176,122,80,${(a * 0.55).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + p.t), 0, 7); ctx.fill(); }
-  if (b) { drawBike(b); if (rider) drawRagdoll(rider); }
+  if (b) { drawBike(b); if (rider) drawRagdoll(rider); if (b.pick > 0 && !b.crashed) drawPick(b.x, b.y + 60, 0.8); }
+  for (const f of floats) { ctx.save(); ctx.translate(f.x, f.y + f.t * 45); ctx.scale(1, -1); ctx.font = '800 14px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.globalAlpha = Math.min(1, 1.3 - f.t);
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,8,16,.85)'; ctx.strokeText(f.text, 0, 0); ctx.fillStyle = f.col === '#3a3a44' ? '#d8d8e0' : f.col; ctx.fillText(f.text, 0, 0); ctx.restore(); }
+  if (run && run.lavaY != null && b) { const dl = b.y - run.lavaY, al = Math.max(0, Math.min(0.4, (500 - dl) / 1250));   // the screen glows orange as the lava closes in
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = `rgba(255,90,20,${al.toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
   if (theme.underwater) {   // underwater: a blue-green tint, light rays from the surface and bubbles rising past the screen
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = 'rgba(20,110,170,.16)'; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = 'rgba(255,255,255,.05)'; for (let k = 0; k < 4; k++) { const x = ((k * 0.3 + 0.1) * W - cam.x * z * 0.05 % W + W) % W; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 60, 0); ctx.lineTo(x + 180, H); ctx.lineTo(x + 90, H); ctx.fill(); }
@@ -1910,7 +1981,8 @@ function drawSky(z, dt) {
   if (T.stars) for (let i = 0; i < 90; i++) {   // stars, slowly twinkling
     const x = hash1(i * 3 + 1) * W, y = hash1(i * 5 + 2) * H * 0.6, tw = 0.55 + 0.45 * Math.sin(skyT * (1 + hash1(i) * 2) + i);
     ctx.fillStyle = `rgba(255,255,240,${(0.35 + 0.5 * tw * hash1(i * 7)).toFixed(2)})`; ctx.fillRect(x, y, 1.6, 1.6); }
-  if (T.sun) { const sx = W * 0.78, sy = H * (T.sunLow ? 0.5 : 0.2), r = m * (T.sunLow ? 0.11 : 0.06);
+  if (T.sun && T.blocky) { const r = m * 0.06; ctx.fillStyle = 'rgba(255,243,176,.25)'; ctx.fillRect(W * 0.78 - r * 1.6, H * 0.2 - r * 1.6, r * 3.2, r * 3.2); ctx.fillStyle = T.sun; ctx.fillRect(W * 0.78 - r, H * 0.2 - r, r * 2, r * 2); }
+  if (T.sun && !T.blocky) { const sx = W * 0.78, sy = H * (T.sunLow ? 0.5 : 0.2), r = m * (T.sunLow ? 0.11 : 0.06);
     const g = ctx.createRadialGradient(sx, sy, r * 0.6, sx, sy, r * 3); g.addColorStop(0, T.sun + 'aa'); g.addColorStop(1, T.sun + '00');
     ctx.fillStyle = g; ctx.fillRect(sx - r * 3, sy - r * 3, r * 6, r * 6);
     ctx.fillStyle = T.sun; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fill(); }
@@ -1920,8 +1992,14 @@ function drawSky(z, dt) {
     const span = W + 500, x = ((hash1(i * 11) * span - cam.x * z * 0.04 - skyT * (6 + 8 * hash1(i))) % span + span) % span - 250;
     const y = H * (0.08 + 0.3 * hash1(i * 13)), s = m * (0.05 + 0.05 * hash1(i * 17));
     ctx.fillStyle = T.darkClouds ? 'rgba(52,60,76,.85)' : 'rgba(255,255,255,.75)';
+    if (T.blocky) { ctx.fillRect(x - s * 1.8, y - s * 0.2, s * 3.6, s * 0.7); ctx.fillRect(x - s * 1.1, y - s * 0.7, s * 2.2, s * 0.6); ctx.fillRect(x + s * 0.2, y - s * 1.1, s, s * 0.5); continue; }
     ctx.beginPath(); ctx.ellipse(x, y, s * 2.2, s * 0.7, 0, 0, 7); ctx.ellipse(x - s, y + s * 0.15, s * 1.1, s * 0.6, 0, 0, 7);
     ctx.ellipse(x + s * 0.5, y - s * 0.35, s * 1.2, s * 0.75, 0, 0, 7); ctx.fill(); }
+  if (T.lights) for (let r = 0; r < 2; r++) {   // strings of Christmas lights swagging across the night
+    const sp = 360 - r * 70, off = (cam.x * z * (0.05 + 0.03 * r)) % sp, yb = H * (0.1 + 0.1 * r);
+    ctx.strokeStyle = '#1c2a22'; ctx.lineWidth = 2; ctx.beginPath(); for (let x = -sp - off; x < W + sp; x += sp) { ctx.moveTo(x, yb); ctx.quadraticCurveTo(x + sp / 2, yb + 46, x + sp, yb); } ctx.stroke();
+    for (let x = -sp - off; x < W + sp; x += sp) for (let k = 1; k < 9; k++) { const t = k / 9, on = Math.sin(skyT * 2.2 + k * 1.3 + r * 2 + x * 0.01) > -0.3;
+      ctx.globalAlpha = on ? 1 : 0.35; ctx.fillStyle = ['#ff5a5a', '#ffd23a', '#6ab8ff', '#7be08a'][(k + r) % 4]; ctx.beginPath(); ctx.arc(x + sp * t, yb + 2 * 46 * t * (1 - t) + 4, on ? 4 : 3, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } }
   const horizon = H * 0.62 + (cam.y * z * 0.05);
   if (T.volcano) {   // a snow-capped Cascade volcano far off, barely moving
     const vx = W * 0.62 - ((cam.x * z * 0.02) % (W * 2)), vb = horizon - 0.05 * H, vh = 0.42 * H, vw = 0.55 * W;
@@ -2041,6 +2119,23 @@ function drawMark(t) {
     case 'bridge': F('#4a4468'); R(-150, -150, 16, 150); R(90, -150, 16, 150); R(-200, -60, 400, 8);   // a suspension bridge between the towers, cables lit up
       ctx.strokeStyle = '#f0c060'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-200, -60); ctx.quadraticCurveTo(-171, -100, -142, -150); ctx.quadraticCurveTo(-24, -40, 98, -150); ctx.quadraticCurveTo(150, -100, 200, -60); ctx.stroke();
       for (let x = -130; x < 90; x += 16) { const t = (x + 142) / 240, y = -150 + 4 * 110 * t * (1 - t); L([x, y, x, -60], 'rgba(240,192,96,.6)', 1); } break;
+    case 'sleigh': { const by = -165 + 6 * Math.sin(skyT * 1.5), bx = 36 * Math.sin(skyT * 0.35), ph = skyT * 9;   // Santa's one-horse open sleigh, flying: reindeer in front (the lead one with a glowing red nose), Santa and an elf aboard
+      ctx.save(); ctx.translate(bx, by);
+      L([-6, -14, 22, -22, 66, -22, 110, -22], '#d4a92a', 1.5);
+      for (const [dx, lead] of [[26, 0], [70, 0], [114, 1]]) { const lg = Math.sin(ph + dx) * 6;
+        O(dx, -26, 16, 8, '#8a5a34'); O(dx + 15, -36, 6, 5, '#8a5a34'); L([dx + 12, -32, dx + 16, -40], '#8a5a34', 4);
+        L([dx - 10, -20, dx - 12 + lg, -6], '#6a4424', 2.5); L([dx - 4, -20, dx - 4 - lg, -6], '#6a4424', 2.5); L([dx + 8, -20, dx + 10 - lg, -6], '#6a4424', 2.5); L([dx + 13, -20, dx + 16 + lg, -6], '#6a4424', 2.5);
+        L([dx + 18, -42, dx + 14, -54, dx + 20, -58], '#d8c8a0', 1.8); L([dx + 14, -54, dx + 9, -58], '#d8c8a0', 1.8);
+        if (lead) { O(dx + 22, -36, 3.2, 3.2, '#ff3a3a'); ctx.fillStyle = 'rgba(255,60,60,.28)'; ctx.beginPath(); ctx.arc(dx + 22, -36, 11, 0, 7); ctx.fill(); } }
+      P([-88, -38, -82, -8, 0, -8, 12, -34, -6, -34, -12, -26, -72, -26, -74, -38], '#c8342c'); L([-84, -6, 4, -6], '#d4a92a', 2); L([-96, 4, -66, 4, -4, 4, 14, -14], '#d4a92a', 3); L([-66, -6, -66, 4], '#d4a92a', 2); L([-20, -6, -20, 4], '#d4a92a', 2);
+      O(-78, -36, 10, 10, '#8a5a34');   // the sack of presents
+      O(-40, -42, 11, 14, '#d6312b'); O(-40, -60, 7, 7, '#f1c9a0'); O(-40, -55, 6, 5.5, '#fff'); P([-47, -62, -40, -80, -33, -62], '#d6312b'); O(-40, -80, 3, 3, '#fff'); L([-34, -44, -22, -40], '#d6312b', 4);
+      O(-60, -38, 8, 10, '#2f9a3a'); O(-60, -53, 6, 6, '#f1c9a0'); P([-66, -56, -58, -76, -54, -56], '#2f9a3a'); O(-57, -76, 2.2, 2.2, '#ffd23a'); P([-67, -54, -72, -56, -67, -50], '#f1c9a0');
+      ctx.restore(); break; }
+    case 'blocktower': { for (const [x0, w, h, c] of [[-70, 140, 30, '#7a7a84'], [-50, 100, 30, '#8a8a94'], [-30, 60, 40, '#7a7a84']]) { F(c); R(x0, -h - (c === '#8a8a94' ? 30 : c === '#7a7a84' && w === 60 ? 60 : 0), w, h); }   // a stepped tower of stone blocks with a flag on top
+      F('#6a6a74'); R(-14, -130, 28, 40); L([0, -130, 0, -160], '#5a4a3a', 3); P([0, -160, 26, -152, 0, -144], '#e8402a'); F('#5a5a64'); R(-70, -4, 140, 4); break; }
+    case 'minehead': { F('#6a4a2a'); R(-60, -90, 14, 90); R(46, -90, 14, 90); R(-70, -100, 140, 14); F('#1a1218'); R(-46, -86, 92, 86); F('#8a6a3a'); R(-52, -66, 104, 6); L([-40, 0, 40, 0], '#9a9aa4', 3);   // a mine entrance with a cart on rails
+      F('#7a7a84'); R(-30, -22, 36, 18); O(-22, -2, 5, 5, '#222'); O(0, -2, 5, 5, '#222'); F('#f2c230'); R(-26, -26, 8, 6); break; }
     case 'castle': F('#c9c1b4'); R(-60, -64, 120, 64); for (let k = 0; k < 6; k++) R(-60 + k * 22, -76, 12, 12);   // a little pixel castle with a flag
       R(-22, -112, 44, 48); for (let k = 0; k < 3; k++) R(-22 + k * 16, -122, 12, 10); F('#8a8276'); R(-60, -10, 120, 4);
       F('#3a2a24'); R(-11, -30, 22, 30); O(0, -30, 11, 9, '#3a2a24'); R(-8, -100, 6, 14); R(4, -100, 6, 14);
@@ -2068,6 +2163,9 @@ function drawMark(t) {
 }
 /* Background silhouettes in screen space. type: mesa (flat tops), buttes (mesa with rock bands), hills, peaks, pines, trees. */
 function bgLayer([type, col], off, base, maxH, scale, seed, k) {
+  if (type === 'blockhills') {   // chunky stepped hills built from square blocks
+    const S = 48; ctx.fillStyle = col; for (let i = Math.floor(off / S) - 1; i * S - off < W + S; i++) { const hh = Math.round(maxH * (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(i * 0.37 + seed) * Math.cos(i * 0.11 + seed * 2))) / S) * S; ctx.fillRect(i * S - off, base - hh, S + 1, H - base + hh); }
+    return; }
   if (type === 'mesa' || type === 'buttes') { mesaLayer(off, base, maxH, col, scale, seed);
     if (type === 'buttes') { ctx.save(); ctx.clip(); ctx.fillStyle = theme.stripe || 'rgba(60,20,10,.13)';
       for (let y = base - maxH; y < H; y += 14 * k + 6) ctx.fillRect(0, y, W, 5 * k + 2); ctx.restore(); }
@@ -2152,12 +2250,25 @@ function drawGround(x0, x1, yBot) {
     ctx.beginPath(); pts.forEach(([x, y], k) => { const yy = track.h(x) + (y - track.h(x)) * 0.55; k ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); });
     ctx.strokeStyle = 'rgba(40,20,10,.35)'; ctx.lineWidth = 5; ctx.stroke(); }   // a rut worn into the bank
   path(); ctx.lineTo(i1 * DX, yBot - 400); ctx.lineTo(Math.min(x0, i0 * DX), yBot - 400); ctx.closePath();
-  const T = theme, gr = ctx.createLinearGradient(0, cam.y + 100, 0, yBot); gr.addColorStop(0, T.dirt[0]); gr.addColorStop(1, T.dirt[1]);
+  const T = theme; let gr;
+  if (T.dig) { const D = Math.max(400, -(track.minY || 0)); gr = ctx.createLinearGradient(0, 0, 0, -D * 1.15);   // dirt, then stone, then dark rock with a warm glow at the bottom
+    [[0, '#8a6038'], [0.1, '#7a5a3a'], [0.14, '#7c7c86'], [0.5, '#5a5a64'], [0.8, '#3c3c48'], [1, '#2c2230']].forEach(([o, c]) => gr.addColorStop(o, c)); }
+  else { gr = ctx.createLinearGradient(0, cam.y + 100, 0, yBot); gr.addColorStop(0, T.dirt[0]); gr.addColorStop(1, T.dirt[1]); }
   ctx.fillStyle = gr; ctx.fill();
+  if (T.blocky) {   // square-block texture: a grid and a scatter of lighter and darker blocks
+    ctx.save(); path(); ctx.lineTo(i1 * DX, yBot - 400); ctx.lineTo(Math.min(x0, i0 * DX), yBot - 400); ctx.closePath(); ctx.clip();
+    const Sb = 48, top0 = cam.y + 300; ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 2; ctx.beginPath();
+    for (let x = Math.floor(x0 / Sb) * Sb; x < x1; x += Sb) { ctx.moveTo(x, yBot - 60); ctx.lineTo(x, top0); }
+    for (let y = Math.floor((yBot - 60) / Sb) * Sb; y < top0; y += Sb) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); } ctx.stroke();
+    for (let cx = Math.floor(x0 / Sb); cx * Sb < x1; cx++) for (let cy = Math.floor((yBot - 60) / Sb); cy * Sb < top0; cy++) { const hv = hash1(cx * 57 + cy * 91);
+      if (hv < 0.22) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(cx * Sb + 3, cy * Sb + 3, Sb - 6, Sb - 6); } else if (hv > 0.86) { ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(cx * Sb + 3, cy * Sb + 3, Sb - 6, Sb - 6); } }
+    ctx.restore(); }
   // strata band
   ctx.save(); ctx.translate(0, -26); path(); ctx.strokeStyle = 'rgba(70,36,18,.35)'; ctx.lineWidth = 16; ctx.stroke(); ctx.restore();
   // packed track surface
   path(); ctx.strokeStyle = T.top; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.stroke();
+  if (T.blocky) { let lip = T.lip; if (T.dig) { lip = ctx.createLinearGradient(0, 20, 0, -120); lip.addColorStop(0, '#63b34a'); lip.addColorStop(1, '#8e8e98'); }
+    ctx.save(); ctx.translate(0, -3); path(); ctx.strokeStyle = lip; ctx.lineWidth = 13; ctx.stroke(); ctx.restore(); }   // a thick grass (or stone) cap
   ctx.save(); ctx.translate(0, 2.5); path(); ctx.strokeStyle = T.lip; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
   for (const pt of track.pits) if (pt.x1 > x0 && pt.x0 < x1) {   // river at the bottom of a deep canyon
     const y = pt.y + 26 + 3 * Math.sin(skyT * 2);
@@ -2165,14 +2276,16 @@ function drawGround(x0, x1, yBot) {
     ctx.strokeStyle = 'rgba(220,240,255,.7)'; ctx.lineWidth = 2;
     for (let x = pt.x0 + ((skyT * 40) % 60); x < pt.x1 - 20; x += 60) { ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 18, y - 6); ctx.stroke(); } }
   for (const w of WD) drawWood(w);
+  if (T.ore) drawOre(x0, x1, yBot);
   // pebbles + sage
-  for (let i = i0; i <= i1; i++) {
+  for (let i = T.ore ? i1 + 1 : i0; i <= i1; i++) {
     const r = hash1(i * 7 + 3);
     if (r < 0.12) { ctx.fillStyle = r < 0.05 ? '#7a4a2c' : '#b98a62'; ctx.beginPath(); ctx.ellipse(i * DX, ys[i] - 12 - r * 120, 2 + r * 20, 1.5 + r * 12, 0, 0, 7); ctx.fill(); }
   }
 }
 /* Wooden drops and step-ups: posts and cross-bracing down to the dirt, a plank deck along the riding line. */
 function drawWood(w) {
+  if (w.tree) return drawTree(w);
   if (w.blocks) return drawBlocks(w);
   const base = x => w.b0 + (w.b1 - w.b0) * (x - w.x0) / (w.x1 - w.x0), top = x => track.h(Math.max(w.x0, Math.min(w.x1, x)));
   const n = Math.max(2, Math.round((w.x1 - w.x0) / 46)), xs = []; for (let k = 0; k <= n; k++) xs.push(w.x0 + 5 + (w.x1 - w.x0 - 10) * k / n);
@@ -2189,6 +2302,62 @@ function drawWood(w) {
   for (let x = w.x0 + 12; x < dEnd; x += 22) { const y = track.h(x); ctx.moveTo(x, y - 8); ctx.lineTo(x, y); } ctx.stroke();   // plank seams
 }
 /* Floating brick platforms: two rows of bricks hanging under the riding line, a bright top edge. */
+/* Pickaxe, ore, gem, stone walls. */
+function drawPick(x, y, k) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(k || 1, k || 1); ctx.fillStyle = 'rgba(255,226,120,.28)'; ctx.beginPath(); ctx.arc(0, 0, 26, 0, 7); ctx.fill();
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#7a4e26'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-13, -15); ctx.lineTo(10, 14); ctx.stroke();
+  ctx.strokeStyle = '#dfe3ea'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-8, 22); ctx.quadraticCurveTo(14, 24, 22, 2); ctx.stroke(); ctx.restore();
+}
+function drawItems(x0, x1) {
+  for (const w of track.walls) { if (w.broken || w.x + 80 < x0 || w.x - 80 > x1) continue; const y = track.h(w.x), rows = Math.max(1, Math.round(w.h / 36)), bh = (w.h + 6) / rows;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < 2; c++) { const bx = w.x + c * w.w / 2 + (r % 2 ? -8 : 0), by = y - 6 + r * bh;
+      ctx.fillStyle = (r + c) % 2 ? '#8a8a94' : '#7a7a84'; ctx.fillRect(bx, by, w.w / 2 + (r % 2 && c ? 8 : 0), bh); ctx.strokeStyle = '#4a4a54'; ctx.lineWidth = 2; ctx.strokeRect(bx, by, w.w / 2, bh);
+      ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(bx + 2, by + bh - 6, w.w / 2 - 4, 4); } }
+  for (const it of track.items) { if (it.taken || it.x < x0 - 40 || it.x > x1 + 40) continue; const y = track.h(it.x) + 36 + 4 * Math.sin(skyT * 3 + it.x * 0.01);
+    if (it.type === 'pick') drawPick(it.x, y, 1);
+    else if (it.type === 'ore') { const o = ORE[it.kind]; ctx.fillStyle = '#8a8a92'; ctx.fillRect(it.x - 11, y - 11, 22, 22); ctx.strokeStyle = '#4a4a54'; ctx.lineWidth = 2; ctx.strokeRect(it.x - 11, y - 11, 22, 22);
+      ctx.fillStyle = o.col; ctx.fillRect(it.x - 7, y - 6, 7, 7); ctx.fillRect(it.x + 1, y + 1, 7, 7); ctx.fillRect(it.x - 6, y + 3, 5, 5); if (it.kind === 'd') { ctx.fillStyle = '#fff'; ctx.fillRect(it.x - 5, y - 4, 2, 2); } }
+    else if (it.type === 'gem') { const pu = 1 + 0.08 * Math.sin(skyT * 4); ctx.fillStyle = 'rgba(80,230,240,.28)'; ctx.beginPath(); ctx.arc(it.x, y + 6, 46 * pu, 0, 7); ctx.fill();
+      ctx.fillStyle = '#4ae0e8'; ctx.beginPath(); ctx.moveTo(it.x, y + 30); ctx.lineTo(it.x + 24, y + 6); ctx.lineTo(it.x, y - 22); ctx.lineTo(it.x - 24, y + 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#c8fbff'; ctx.beginPath(); ctx.moveTo(it.x, y + 30); ctx.lineTo(it.x - 8, y + 6); ctx.lineTo(it.x, y - 22); ctx.lineTo(it.x - 24, y + 6); ctx.closePath(); ctx.fill(); } }
+}
+function drawCrumble(cx) {   // blocks breaking off the back edge of the track and falling
+  for (let k = 0; k < 8; k++) { const ph = (skyT * 1.4 + k * 0.37) % 1, x = cx + 2 + k * 15, y = track.h(cx + 20) - 12 - ph * 240, sz = 17 - ph * 7;
+    ctx.globalAlpha = 1 - ph; ctx.fillStyle = k % 2 ? '#7a5030' : '#63b34a'; ctx.fillRect(x - sz / 2, y - sz / 2, sz, sz); } ctx.globalAlpha = 1;
+}
+function drawBuilder(fx) {   // new blocks dropping into place at the edge of the screen
+  for (let k = 0; k < 9; k++) { const x = fx + 12 + k * 34, off = (k + 1) * 30 + 8 * Math.sin(skyT * 3 + k), y = track.h(x) + off; ctx.globalAlpha = Math.max(0.05, 0.95 - k * 0.1);
+    ctx.fillStyle = '#8b5a34'; ctx.fillRect(x - 17, y - 34, 34, 34); ctx.fillStyle = '#63b34a'; ctx.fillRect(x - 17, y - 9, 34, 9); ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.strokeRect(x - 17, y - 34, 34, 34); } ctx.globalAlpha = 1;
+}
+function drawLava(x0, x1, yBot) {
+  if (!run || run.lavaY == null) return; const y = run.lavaY, g = ctx.createLinearGradient(0, y, 0, y - 500); g.addColorStop(0, '#ffd04a'); g.addColorStop(0.1, '#ff7a1a'); g.addColorStop(1, '#a01806');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x0, yBot - 200); for (let x = x0; x <= x1 + 20; x += 20) ctx.lineTo(x, y + 6 * Math.sin(x * 0.03 + skyT * 3)); ctx.lineTo(x1 + 20, yBot - 200); ctx.closePath(); ctx.fill();
+  const gl = ctx.createLinearGradient(0, y, 0, y + 90); gl.addColorStop(0, 'rgba(255,130,30,.4)'); gl.addColorStop(1, 'rgba(255,130,30,0)'); ctx.fillStyle = gl; ctx.fillRect(x0, y, x1 - x0, 90);
+  ctx.strokeStyle = 'rgba(255,210,120,.8)'; ctx.lineWidth = 2; for (let k = 0; k < 10; k++) { const bx = x0 + ((k * 137 + skyT * 25) % (x1 - x0)), by = y - ((skyT * 45 + k * 53) % 110), r = 3 + (k % 3) * 2; ctx.beginPath(); ctx.arc(bx, by, r, 0, 7); ctx.stroke(); }
+}
+function drawOre(x0, x1, yBot) {   // flecks of ore in the rock: coal near the top, then iron, gold and diamond deeper down
+  const S = 56, c0 = Math.floor(x0 / S), c1 = Math.ceil(x1 / S), r0 = Math.floor(yBot / S), r1 = Math.ceil((cam.y + H / 2 / cam.z) / S), cols = ['#15151a', '#e0b090', '#f2c230', '#4ae0e8'];
+  for (let c = c0; c <= c1; c++) for (let r = r0; r <= r1; r++) { const h = hash1(c * 73 + r * 131 + 5); if (h > 0.16) continue;
+    const x = c * S + 8 + hash1(c + r * 7) * 30, y = r * S + 8 + hash1(r + c * 5) * 30; if (y > track.h(x) - 40) continue;
+    const d = -y, kind = d < 150 ? 0 : d < 500 ? (h < 0.07 ? 1 : 0) : d < 900 ? (h < 0.05 ? 2 : h < 0.1 ? 1 : 0) : (h < 0.03 ? 3 : h < 0.07 ? 2 : h < 0.11 ? 1 : 0);
+    ctx.fillStyle = cols[kind]; ctx.fillRect(x, y, 14, 14); ctx.fillRect(x + 14, y + 7, 8, 8); ctx.fillRect(x - 8, y + 10, 8, 8); }
+}
+/* A fallen Christmas tree as a kicker: the trunk climbs to the lip, boughs fill the space under it, lights run along the top. */
+function drawTree(w) {
+  const dEnd = w.deck || w.x1, base = w.b0, top = x => track.h(x), trace = off => { ctx.beginPath(); for (let x = w.x0; x <= dEnd + 0.1; x += DX) x === w.x0 ? ctx.moveTo(x, top(x) + off) : ctx.lineTo(x, top(x) + off); };
+  ctx.fillStyle = '#17512f'; ctx.beginPath(); ctx.moveTo(w.x0, base); for (let x = w.x0; x <= dEnd; x += 16) ctx.lineTo(x, top(x) - 30 - 8 * ((x - w.x0) / 16 % 2 | 0)); ctx.lineTo(dEnd, base); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1f7a3e'; for (let x = w.x0 + 18; x < dEnd - 8; x += 30) { const y = top(x) - 30; ctx.beginPath(); ctx.moveTo(x - 17, y); ctx.lineTo(x + 17, y); ctx.lineTo(x - 3, Math.max(base, y - 78)); ctx.fill(); }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; trace(-17); ctx.strokeStyle = '#6b4526'; ctx.lineWidth = 32; ctx.stroke();
+  trace(-17); ctx.strokeStyle = '#8a5a30'; ctx.lineWidth = 20; ctx.stroke(); ctx.strokeStyle = 'rgba(40,24,10,.5)'; ctx.lineWidth = 2; for (const k of [-24, -17, -10]) { trace(k); ctx.stroke(); }
+  trace(-3); ctx.strokeStyle = '#2f9a4a'; ctx.lineWidth = 7; ctx.stroke();   // needles along the riding line
+  trace(2); ctx.strokeStyle = '#10281a'; ctx.lineWidth = 1.5; ctx.stroke();
+  for (let x = w.x0 + 22, k = 0; x < dEnd - 6; x += 22, k++) { const on = Math.sin(skyT * 3 + k * 1.7) > -0.25, y = top(x) + 4 + 3 * Math.sin(k * 2.1);
+    ctx.fillStyle = on ? 'rgba(255,240,170,.28)' : 'rgba(0,0,0,0)'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = ['#ff5a5a', '#ffd23a', '#6ab8ff', '#ffffff'][k % 4]; ctx.beginPath(); ctx.arc(x, y, on ? 3.8 : 2.6, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#4a3018'; ctx.beginPath(); ctx.ellipse(w.x0 + 2, top(w.x0) - 16, 16, 30, 0, 0, 7); ctx.fill();   // the root ball
+  ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 4; for (const [dx, dy] of [[-18, 30], [-12, -20], [-22, 4], [-8, 36]]) { ctx.beginPath(); ctx.moveTo(w.x0 + 2, top(w.x0) - 16); ctx.lineTo(w.x0 + dx, top(w.x0) - 16 + dy); ctx.stroke(); }
+  ctx.fillStyle = '#d8b080'; ctx.beginPath(); ctx.ellipse(dEnd, top(dEnd) - 17, 8, 17, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#a07848'; ctx.lineWidth = 1.5; for (const r of [4, 9]) { ctx.beginPath(); ctx.ellipse(dEnd, top(dEnd) - 17, r * 0.5, r, 0, 0, 7); ctx.stroke(); }
+}
 function drawBlocks(w) {
   const S = 34, x1 = w.bx1 || w.x1, [cB, cH, cM] = theme.brick || ['#b8562a', '#e08a4a', '#6e2c12'];
   if (theme.blockStyle === 'cloud') {   // cloud platforms: a row of white puffs with a soft blue underside
@@ -2222,6 +2391,17 @@ function prop(type, x, y, s, i) {
     case 'cactus': C('#4f7d3e'); Rr(-5, 0, 10, 58, 5); Rr(-18, 22, 8, 22, 4); Rr(-18, 22, 16, 7, 3); Rr(10, 28, 8, 20, 4); Rr(2, 28, 16, 7, 3); break;
     case 'hay': C('#d9b44a'); Rr(-20, 0, 40, 26, 8); C('#b8922e'); Rr(-20, 10, 40, 3, 1); break;
     case 'fence': C('#7a5a3a'); Rr(-30, 0, 5, 34, 1); Rr(25, 0, 5, 34, 1); Rr(-30, 24, 60, 4, 1); Rr(-30, 12, 60, 4, 1); break;
+    case 'xmastree': { C('#5a3a22'); Rr(-5, 0, 10, 14, 1);   // a decorated Christmas tree with a star and twinkling lights
+      for (let k = 0; k < 4; k++) { const w2 = 36 - k * 8, y0 = 12 + k * 24; C(k % 2 ? '#1f7a3a' : '#17652f'); ctx.beginPath(); ctx.moveTo(x - w2 * s, y + y0 * s); ctx.lineTo(x + w2 * s, y + y0 * s); ctx.lineTo(x, y + (y0 + 36) * s); ctx.fill(); }
+      C('#ffd23a'); ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = Math.PI / 2 + k * Math.PI / 5, r = (k % 2 ? 4 : 9) * s; ctx.lineTo(x + Math.cos(a) * r, y + 124 * s + Math.sin(a) * r); } ctx.fill();
+      for (let k = 0; k < 10; k++) { const row = k % 4, w3 = (32 - row * 8) * (0.25 + 0.65 * hash1(i * 7 + k)), bx = x + (hash1(i * 3 + k) * 2 - 1) * w3 * s, by = y + (16 + row * 24 + 6 + hash1(i + k * 5) * 16) * s, on = Math.sin(skyT * 3 + k * 1.7 + i) > -0.2;
+        C(['#ff4a4a', '#ffd23a', '#5ab4ff', '#ffffff'][k % 4]); ctx.beginPath(); ctx.arc(bx, by, (on ? 3.4 : 2) * s, 0, 7); ctx.fill(); } break; }
+    case 'candycane': C('#ffffff'); Rr(-2.5, 0, 5, 36, 2); C('#e83a3a'); for (let k = 0; k < 4; k++) Rr(-2.5, 3 + k * 9, 5, 4, 0); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5 * s; ctx.beginPath(); ctx.arc(x + 7 * s, y + 36 * s, 7 * s, 0, Math.PI); ctx.stroke(); break;
+    case 'gifts': C('#d63a3a'); Rr(-16, 0, 17, 15, 1); C('#2c64d8'); Rr(2, 0, 13, 11, 1); C('#f2c230'); Rr(-9, 0, 3, 15, 0); Rr(7, 0, 3, 11, 0); Rr(-16, 6, 17, 3, 0); Rr(2, 4, 13, 3, 0); break;
+    case 'blocktree': C('#6b4a2c'); Rr(-6, 0, 12, 46, 0); C('#3f9a3a'); Rr(-26, 46, 52, 26, 0); Rr(-16, 72, 32, 22, 0); C('#52b24a'); Rr(-26, 66, 52, 6, 0); Rr(-16, 88, 32, 6, 0); break;
+    case 'blockflower': C('#3f9a3a'); Rr(-1.5, 0, 3, 14, 0); C(i % 2 ? '#e8402a' : '#f2c218'); Rr(-5, 14, 10, 8, 0); C('#ffffff'); Rr(-1.5, 16, 3, 3, 0); break;
+    case 'blockrock': C('#8a8a94'); Rr(-13, 0, 26, 16, 0); C('#a2a2ac'); Rr(-6, 16, 14, 8, 0); break;
+    case 'torch': { C('#6a4a2a'); Rr(-2, 0, 4, 22, 0); const fl = 1 + 0.25 * Math.sin(skyT * 11 + i * 3); C('rgba(255,170,60,.16)'); E(0, 30, 30 * fl, 30 * fl); C('#ff7a1a'); Rr(-4, 22, 8, 10 * fl, 0); C('#ffd23a'); Rr(-2.5, 23, 5, 6 * fl, 0); break; }
     case 'seaweed': C('#2f8a5a'); for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 8 * s, y);
         for (let t = 1; t <= 6; t++) ctx.lineTo(x + (k * 8 + 5 * Math.sin(t * 1.3 + skyT * 2 + k)) * s, y + t * 9 * s * (1 + 0.2 * k)); ctx.lineWidth = 4 * s; ctx.strokeStyle = '#2f8a5a'; ctx.stroke(); } break;
     case 'coral': C('#e8607a'); Rr(-3, 0, 6, 30, 3); Rr(-14, 12, 6, 22, 3); Rr(8, 10, 6, 24, 3); C('#ffa8b8'); E(0, 32, 5, 4); E(-11, 35, 4, 3); E(11, 35, 4, 3); break;
@@ -2819,7 +2999,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-08a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-08b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
