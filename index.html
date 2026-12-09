@@ -207,6 +207,23 @@
     transition: background-color 0.5s ease, opacity 0.5s ease;
   }
 
+  /* ── Holiday carpet (through 7 January 2027) ──────────────────────
+     The moose / train / glove / tree artwork (textures/masks/
+     moose-train-glove-tree.webp, see textures/patterns.json) replaces
+     the 1898 Crowe weave while <html> carries .holiday-carpet. The class
+     is set by the HOLIDAY CARPET script in <head>, which stops adding it
+     after 7 January 2027, so the Crowe weave returns on its own; no
+     second edit is needed. Still tinted with the theme's --accent.
+     The artwork's linework is full ink (the weave's is not), so it runs
+     at ~1.45x the theme's --carpet-ink: 8% on the light themes, which is
+     the registry's default for this pattern. */
+  .holiday-carpet .page-carpet {
+    -webkit-mask-image: url('/textures/masks/moose-train-glove-tree.webp');
+    mask-image: url('/textures/masks/moose-train-glove-tree.webp');
+    -webkit-mask-size: 520px auto; mask-size: 520px auto;
+    opacity: calc(var(--carpet-ink) * 1.45);
+  }
+
   /* ═══════════════════════════════════════════════════════════════
      NAV
   ═══════════════════════════════════════════════════════════════ */
@@ -1169,6 +1186,19 @@
        block in the CSS above. Nothing else needs to change — the
        cycle button reads its list from here.
   ═══════════════════════════════════════════════════════════════ -->
+  <!-- HOLIDAY CARPET: swaps the page-wide background pattern for the
+       moose / train / glove / tree artwork until the end of 7 January
+       2027 (the visitor's local time). After that the class is never
+       added and the normal 1898 Crowe weave shows. Safe to delete this
+       script and the .holiday-carpet CSS rule any time after that date. -->
+  <script>
+  (function () {
+    // Month is 0-based: (2027, 0, 8) is 8 January 2027, 00:00 local.
+    if (new Date() < new Date(2027, 0, 8)) {
+      document.documentElement.classList.add('holiday-carpet');
+    }
+  })();
+  </script>
   <script>
   window.PMR_THEME = (function () {
     // Click-cycle order. Also the list of themes considered valid.
