@@ -114,6 +114,7 @@ TOOLS = [
     ('parks-us', 'BIKE PARKS', 'US Lift-Served Bike Parks', '99 lift-served bike parks across 30 states, with a map, stats and a road-trip planner.'),
     ('parks-ca', 'BIKE PARKS', 'Canadian Bike Parks', '30 lift-served bike parks across Canada, in English and French, with a map and a road-trip planner.'),
     ('kiwi', 'BIKE PARKS', 'New Zealand Bike Parks', 'All five lift-served bike parks in New Zealand, with a map, stats and a mountain view.'),
+    ('euro', 'BIKE PARKS', 'Europe Bike Parks', 'Lift-served bike parks in 12 European countries, from the Alps to Scandinavia, with a map, stats and a mountain view.'),
     ('suspension-lab', 'ENGINEERING', 'Interactive Suspension Dynamics Laboratory', 'High- and low-speed compression damping over different terrain, with a fork schematic.'),
     ('viscosity-ledger', 'ENGINEERING', 'The Viscosity Ledger', "What oil choice and temperature do to a mountain bike fork's damping curve."),
     ('geometry', 'ENGINEERING', 'MTB Steering Geometry', 'A six-axis radar chart of steering geometry, with bike presets and a bar sweep correction.'),
