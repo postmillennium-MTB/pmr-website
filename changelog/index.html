@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" href="/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <title>Changelog — Post Millennium Renaissance</title>
+  <meta name="description" content="Dated changes to postmillenniumrenaissance.com: new tools, fixes, corrections and updated figures.">
+  <link rel="canonical" href="https://www.postmillenniumrenaissance.com/changelog/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.postmillenniumrenaissance.com/changelog/">
+  <meta property="og:title" content="Changelog — Post Millennium Renaissance">
+  <meta property="og:description" content="What changed on postmillenniumrenaissance.com, and when: new tools, fixes, corrections and updated figures.">
+  <meta property="og:image" content="https://www.postmillenniumrenaissance.com/og-image.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500&family=Space+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:         #ECEAE4;
+      --bg-card:    #F4F1EC;
+      --text:       #1A1814;
+      --text-muted: #5C574E;
+      --bg-rule:    #CECCCA;
+      --accent:     #7A3828;
+      --blue:       #3A5C6E;
+      --castle-fill:#2E2416;
+      --ff-display: 'Audiowide', 'Space Grotesk', sans-serif;
+      --ff-sans:  'Space Grotesk', sans-serif;
+      --ff-body:  'Inter', sans-serif;
+      --ff-mono:  'Space Mono', monospace;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: var(--ff-body); }
+
+    nav {
+      max-width: 1200px; margin: 0 auto; padding: 1.5rem 2.5rem;
+      display: flex; align-items: center; border-bottom: 1px solid var(--bg-rule);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 0.625rem; text-decoration: none; color: var(--text); }
+    .nav-mark { height: 26px; width: auto; display: block; }
+    .nav-mark .castle-fill { fill: var(--castle-fill); }
+    .nav-wordmark {
+      font-family: var(--ff-sans); font-weight: 700; font-size: 0.875rem;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--text);
+    }
+    .nav-wordmark em { color: var(--accent); font-style: normal; }
+
+    main { max-width: 680px; margin: 0 auto; padding: 3.5rem 2.5rem 5rem; }
+
+    .eyebrow {
+      font-family: var(--ff-mono); font-size: 0.72rem; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 1rem;
+    }
+    h1 {
+      font-family: var(--ff-display); font-weight: 400; text-transform: uppercase;
+      letter-spacing: 0.01em; font-size: clamp(1.6rem, 4vw, 2.1rem);
+      line-height: 1.3; margin-bottom: 0.75rem;
+    }
+    .updated {
+      font-family: var(--ff-mono); font-size: 0.76rem; color: var(--text-muted);
+      letter-spacing: 0.04em; margin-bottom: 2.75rem;
+    }
+
+    .intro {
+      background: var(--bg-card); border-left: 3px solid var(--accent);
+      padding: 1.25rem 1.5rem; font-size: 1rem; line-height: 1.7;
+      margin-bottom: 3rem;
+    }
+
+    section { margin-bottom: 2.5rem; }
+    section:last-of-type { margin-bottom: 0; }
+    h2 {
+      font-family: var(--ff-display); font-weight: 400; text-transform: uppercase;
+      letter-spacing: 0.01em; font-size: 1.05rem;
+      margin-bottom: 0.75rem;
+    }
+    p { font-size: 0.98rem; line-height: 1.75; color: var(--text); margin-bottom: 0.9rem; }
+    p:last-child { margin-bottom: 0; }
+    p.muted { color: var(--text-muted); font-size: 0.92rem; }
+    a { color: var(--accent); }
+    a:hover { color: var(--blue); }
+
+    ul { margin: 0 0 0.9rem 1.25rem; }
+    li { font-size: 0.98rem; line-height: 1.75; margin-bottom: 0.35rem; }
+
+    .disclaimer {
+      /* Full-sentence disclaimer — kept in mixed case, unlike the h1/h2 labels
+         above. An all-caps display face across a whole sentence reads as
+         shouting, not fine print. */
+      margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--bg-rule);
+      font-family: var(--ff-display); font-size: 0.9rem;
+      color: var(--text-muted); line-height: 1.7;
+    }
+
+    footer {
+      max-width: 1200px; margin: 0 auto; padding: 1.75rem 2.5rem;
+      border-top: 1px solid var(--bg-rule); display: flex;
+      justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+    }
+    .footer-meta {
+      font-family: var(--ff-mono); font-size: 0.66rem; color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+    .footer-meta a { color: var(--text-muted); }
+    .back-link {
+      font-size: 0.8rem; font-weight: 500; color: var(--text-muted);
+      text-decoration: none; border-bottom: 1px solid var(--bg-rule);
+    }
+    .back-link:hover { color: var(--accent); border-color: var(--accent); }
+
+    @media (max-width: 520px) {
+      nav, main, footer { padding-left: 1.25rem; padding-right: 1.25rem; }
+    }
+
+    /* Tier examples table (methodology) and dated entries (changelog). */
+    table { width: 100%; border-collapse: collapse; margin: 0.25rem 0 1rem; font-size: 0.92rem; }
+    th, td { text-align: left; vertical-align: top; padding: 0.55rem 0.6rem; border-bottom: 1px solid var(--bg-rule); line-height: 1.55; }
+    th { font-family: var(--ff-mono); font-weight: 400; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+    td:first-child { white-space: nowrap; }
+    .cite {
+      background: var(--bg-card); padding: 1rem 1.25rem; margin: 0.25rem 0 1rem;
+      font-family: var(--ff-mono); font-size: 0.8rem; line-height: 1.7; overflow-wrap: anywhere;
+    }
+    .entry { margin-bottom: 2.25rem; }
+    .entry-date {
+      font-family: var(--ff-mono); font-size: 0.76rem; letter-spacing: 0.08em;
+      color: var(--accent); margin-bottom: 0.5rem; text-transform: uppercase;
+    }
+    @media (max-width: 520px) { td:first-child { white-space: normal; } }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-logo" aria-label="Post Millennium Renaissance MTB — home">
+      <svg class="nav-mark" viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path class="castle-fill" d="M 10 230 A 190 190 0 0 1 390 230
+          L 382 222 L 372 215 L 358 219 L 344 210 L 330 203 L 318 208
+          L 304 199 L 290 192 L 276 187 L 262 183 L 247 180 L 232 176
+          L 218 172 L 206 168 L 196 161 L 186 154 L 177 149 L 168 145
+          L 158 143 L 148 143 L 138 146 L 128 155 L 119 164 L 110 173
+          L 100 179 L 89 184 L 78 189 L 67 195 L 56 202 L 45 210
+          L 33 218 L 20 225 L 10 230 Z"/>
+      </svg>
+      <span class="nav-wordmark">PMR<em>.</em></span>
+    </a>
+  </nav>
+
+  <main>
+    <p class="eyebrow">Site updates</p>
+    <h1>Changelog</h1>
+    <p class="updated">Last updated December 12, 2026</p>
+
+    <div class="intro">
+      <p>Changes to this site, newest first. Each tool also keeps its own detailed notes, and the MTB Patent
+      Atlas lists its newest cards in its own What's new strip. To report an error, see
+      <a href="/methodology/#corrections">Corrections</a>.</p>
+    </div>
+
+    <section class="entry">
+      <p class="entry-date">December 12, 2026</p>
+      <ul>
+        <li>The <a href="/roi/">Trail Investment ROI Calculator</a> page now opens on the calculator's own
+        Moderate defaults, the same as the calculator opened directly.</li>
+        <li>The old <code>/autonomy-paradox.html</code> address now forwards to
+        <a href="/autonomy-paradox/">The Rail Automation Paradox</a>.</li>
+        <li>Link-preview text refreshed with current counts for the Patent Atlas, the ROI calculator, the
+        Trail Visitor Spending Ledger and Singletrack Density.</li>
+        <li>Added this changelog and a <a href="/methodology/">methodology page</a> covering sources,
+        confidence tiers and how to cite a tool.</li>
+        <li>Every tool page now has its own link-preview image.</li>
+      </ul>
+    </section>
+
+    <section class="entry">
+      <p class="entry-date">December 11, 2026</p>
+      <ul>
+        <li><a href="/parks-us/">US</a> and <a href="/parks-ca/">Canadian</a> bike park pages: link-preview
+        text shows current park counts.</li>
+        <li><a href="/wheel-lab/">Wheel Strength Lab</a> page updated with the rim radius fix.</li>
+        <li><a href="/trail-advocacy-atlas/">Trail Advocacy Atlas</a> page: fits the screen height on iPhone,
+        with its own link preview.</li>
+      </ul>
+    </section>
+
+    <section class="entry">
+      <p class="entry-date">December 9, 2026</p>
+      <ul>
+        <li>Holiday background pattern on the homepage, through January 7, 2027.</li>
+      </ul>
+    </section>
+
+    <section class="entry">
+      <p class="entry-date">November 23, 2026</p>
+      <ul>
+        <li><a href="/wheel-lab/">Wheel Strength Lab</a>: clearer wording on the offset-rim caveat.</li>
+      </ul>
+    </section>
+
+    <section class="entry">
+      <p class="entry-date">November 22, 2026</p>
+      <ul>
+        <li>Share links and link previews across the site now use the www address consistently.</li>
+      </ul>
+    </section>
+
+    <section class="entry">
+      <p class="entry-date">November 13, 2026</p>
+      <ul>
+        <li><a href="/privacy/">Privacy policy</a> updated.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p class="footer-meta"><a href="https://www.postmillenniumrenaissance.com/">postmillenniumrenaissance.com</a> &nbsp;&middot;&nbsp; Castle Rock, CO &nbsp;&middot;&nbsp; <a href="/methodology/">Methodology</a> &nbsp;&middot;&nbsp; <a href="/changelog/">Changelog</a> &nbsp;&middot;&nbsp; <a href="/privacy/">Privacy</a></p>
+    <a href="/" class="back-link">&larr; Back to homepage</a>
+  </footer>
+
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
