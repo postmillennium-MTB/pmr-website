@@ -131,14 +131,32 @@ p{line-height:1.5;color:var(--ink-dim)}
 .levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .lvl{text-align:left;border:2px solid var(--line);background:var(--panel-2);border-radius:12px;padding:12px;min-height:96px}
 .lvl:hover,.lvl:focus-visible{border-color:var(--accent)}
-.lvl.locked{opacity:.55;cursor:not-allowed} .lvl.locked b svg{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
-.lvl.done b::after{content:' \2713';color:#9fe08a}
-.tabs{display:flex;gap:8px;margin-bottom:10px}
-.tab{flex:1;border:2px solid var(--line);background:var(--panel-2);border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}
+.lvl.locked{opacity:.6;cursor:not-allowed;border-style:dashed} .lvl svg{width:15px;height:15px;vertical-align:-2px;margin-right:4px;flex:0 0 auto}
+.lvl.done{border-color:#4f7a45} .lvl.done em{color:#b9eaa8}
+.lvl.next{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.lvtop{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px} .lvtop b{margin:0}
+.lvl .num{font-size:1.15rem;min-width:2ch} .style{display:inline-flex;align-items:center;font-weight:700;font-size:.85rem;color:var(--ink)}
+.pill2{display:inline-flex;align-items:center;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:99px;border:1px solid var(--line);margin-left:auto}
+.nextpill{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.under{white-space:nowrap} .under svg{margin-left:4px}
+.grouphead{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:8px 0 -2px;font-size:.95rem} .grouphead span{color:var(--ink-dim);font-size:.82rem}
+.skill{display:inline-flex;gap:2px;align-items:flex-end;height:14px} .skill i{display:block;width:4px;background:var(--line);border-radius:1px}
+.skill i:nth-child(1){height:5px} .skill i:nth-child(2){height:8px} .skill i:nth-child(3){height:11px} .skill i:nth-child(4){height:14px}
+.skill.s1 i:nth-child(-n+1),.skill.s2 i:nth-child(-n+2),.skill.s3 i:nth-child(-n+3),.skill.s4 i{background:var(--accent)}
+.nextup{display:flex;align-items:center;gap:14px;width:100%%;text-align:left;margin-bottom:12px;padding:12px 16px;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);min-height:64px}
+.nextup>svg{width:30px;height:30px;flex:0 0 auto;fill:currentColor} .nextup span{min-width:0}
+.nextup small{display:block;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.nextup b{display:block;font-size:1.15rem} .nextup em{display:block;font-style:normal;font-size:.8rem;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nextup:hover,.nextup:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tabnote{font-size:.85rem;margin:-2px 0 10px}
+.diffbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:.9rem} .diffbar i{flex:1;height:8px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden} .diffbar i b{display:block;height:100%%;background:var(--accent)}
+.levels.dgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+.tab{flex:1 1 0;min-width:0;white-space:nowrap;border:2px solid var(--line);background:var(--panel-2);border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}
 .tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:#1d130c}
 .tab small{font-weight:600;opacity:.85}
 .diffPages{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
-.diffPages .tab svg{width:16px;height:16px;vertical-align:-3px} .worldName{align-self:center;margin-left:6px} .lvl.world{border-width:2px}
+.diffPages .tab svg{width:14px;height:14px;vertical-align:-2px;margin-right:3px}
 .diffPages .tab{flex:0 0 auto;min-height:40px;padding:6px 10px;font-size:.85rem} .diffPages .tab[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:#1d130c}
 .lvl b{display:block;font-size:1rem;margin-bottom:4px}
 .lvl small{display:block;color:var(--ink-dim);font-size:.78rem;line-height:1.35}
@@ -183,6 +201,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   h1{font-size:1.8rem} .tag{margin:4px 0 10px;font-size:.85rem}
   .levels{grid-template-columns:repeat(5,1fr);gap:8px}
   .lvl{min-height:0;padding:8px 10px} .lvl b{font-size:.88rem} .lvl small{display:none} .lvl em{margin-top:2px}
+  .levels.dgrid{grid-template-columns:repeat(4,1fr)} .grouphead{margin:4px 0 -4px}
+  .nextup{min-height:0;padding:8px 14px;margin-bottom:8px} .nextup b{font-size:1rem} .nextup>svg{width:22px;height:22px} .tabnote{font-size:.78rem;margin:0 0 6px}
   .row{margin-top:10px;gap:8px} .btn{min-height:40px;padding:6px 12px}
   .license{margin-top:10px;font-size:.66rem}
   .pill{padding:4px 8px;font-size:.85rem} .iconbtn{width:40px;height:40px}
@@ -191,6 +211,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   .screen{padding:calc(env(safe-area-inset-top) + 6px) 6px calc(env(safe-area-inset-bottom) + 6px)}
   .card{padding:16px}
   .levels{grid-template-columns:1fr 1fr}
+  .levels.dgrid{grid-template-columns:1fr 1fr} .tabs .tab{flex:1 1 calc(50% - 6px)} .lvl{padding:10px}
   .bind{grid-template-columns:1fr repeat(3,minmax(64px,auto));font-size:.8rem} .kb{font-size:.72rem;padding:5px}
   .set:has(select),.set:has(input[type=range]){grid-template-columns:1fr} .set select,input[type=range]{width:100%}
   .pill{padding:4px 8px;font-size:.85rem}
@@ -296,10 +317,17 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   <div class="card">
     <h1>Red Dirt <span>MX</span></h1>
     <p class="tag">Twist the throttle, hit the jumps, throw tricks, land on two wheels.</p>
-    <div class="tabs" role="tablist" aria-label="Level sets">
-      <button class="tab" role="tab" id="tabTracks" aria-controls="levelList">Tracks</button>
+    <button class="nextup" id="btnNextUp">
+      <svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>
+      <span><small id="nextUpVerb">Start here</small><b id="nextUpTitle"></b><em id="nextUpSub"></em></span>
+    </button>
+    <div class="tabs" role="tablist" aria-label="Level sets" id="levelTabs">
+      <button class="tab" role="tab" id="tabTracks" aria-controls="levelList">Tracks <small id="tracksCount"></small></button>
       <button class="tab" role="tab" id="tabDiff" aria-controls="levelList">Difficulty <small id="diffCount"></small></button>
+      <button class="tab" role="tab" id="tabWorld" aria-controls="levelList">Paradise <small id="worldCount"></small></button>
+      <button class="tab" role="tab" id="tabFree" aria-controls="levelList">Practice</button>
     </div>
+    <p class="tabnote" id="tabNote"></p>
     <div class="levels" id="levelList" role="tabpanel"></div>
     <div class="row">
       <button class="btn" id="btnHow">
@@ -334,15 +362,15 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Coins, the Store and the Mod Bench</h3>
     <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade the engine, exhaust, tyres, suspension and turbo tank, up to level 5 each, or buy new paint. Your coins and mods are saved on this device.</p>
     <h3>Practice</h3>
-    <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also at the end of the Tracks list.</p>
+    <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also on the <b>Practice</b> tab of the main menu, with Endless Freeride.</p>
     <h3>Difficulty levels</h3>
-    <p>Tap <b>Difficulty</b> on the main menu for 100 levels. Levels 1 to 20 get harder one by one; 21 to 100 stay hard and get longer, with more drops and canyons. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
+    <p>Tap <b>Difficulty</b> on the main menu for 500 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they stay hard and get longer, and every tenth level ends with a big finish jump. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Wheelies</h3>
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
     <h3>Stoppies</h3>
     <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
     <h3>Plumber's Paradise</h3>
-    <p>Open <b>Plumber's Paradise</b> in the Tracks list for a world of eleven retro platform levels, from a brick meadow to an underwater reef to the final lava castle. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
+    <p>Tap <b>Paradise</b> on the main menu for a world of eleven retro platform levels, from a brick meadow to an underwater reef to the final lava castle. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
     <h3>Block Builder Run, Deep Dig and Saint Nick</h3>
     <p><b>Block Builder Run</b>: the blocks behind you crumble, so keep moving. Grab a <b>pickaxe</b> to smash the next stone wall (or jump it). <b>Deep Dig</b>: ride down into the earth, grab ore blocks for coins, then grab the <b>diamond</b>. The lava starts rising, so climb out before it catches you. <b>Saint Nick</b>: jump the gaps from the lit-up fallen Christmas trees onto the wooden landings.</p>
     <h3>Bunny hop</h3>
@@ -784,7 +812,15 @@ const PRACTICE = [
   { id:'rockgarden', theme:'mars', name:'Rock Garden', icon:'rockpick', blurb:'Rock gardens, stair steps and climbs forever. Keep your balance.', practice:true, gen:'rocks', smooth:true, seed:10 },
   { id:'mix', theme:'tropics', name:'Everything Mix', icon:'mix', blurb:'A random mix of every feature forever. Never the same twice.', practice:true, gen:'mix', smooth:true, random:true, seed:11 },
 ];
+/* How hard each hand-built track is, for the menu's groups: 1 Easy, 2 Medium, 3 Hard, 4 Expert. A new track needs a line here. */
+const SKILL_NAME = { 1: 'Easy', 2: 'Medium', 3: 'Hard', 4: 'Expert' };
+const TRACK_SKILL = {
+  back40: 1, cherry: 1, pumpkin: 1, bayou: 1,
+  redrock: 2, mesa: 2, cottonwood: 2, sunriver: 2, stairs: 2, dunerun: 2, aspen: 2, powder: 2, badlands: 2, safari: 2, quarry: 2, redplanet: 2, ghosttown: 2, icefall: 2, blockrun: 2,
+  thunder: 3, park: 3, coast: 3, moon: 3, jungle: 3, city: 3, neon: 3, island: 3, timber: 3, saintnick: 3, lava: 3, deepdig: 3, saltflats: 3,
+  canyon: 4, chasm: 4, grand: 4, frontrange: 4 };
 const ENDLESS = { id:'endless', name:'Endless Freeride', blurb:'Random jumps forever. Three lives. How far can you go?', seed:0, endless:true };
+const TRACKS_BY_SKILL = TRACKS.map(d => (TRACK_SKILL[d.id] = TRACK_SKILL[d.id] || 2, d)).sort((a, b) => TRACK_SKILL[a.id] - TRACK_SKILL[b.id]);
 
 const ACTIONS = [
   ['throttle','Gas'],['brake','Brake'],['leanBack','Lean back'],['leanFwd','Lean forward'],
@@ -861,6 +897,9 @@ const ICON = {
   coins: '<svg class="lucide lucide-coins" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></svg>',
   lock: '<svg class="lucide lucide-lock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>',
   check: '<svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>',
+  play: '<svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>',
+  flag: '<svg class="lucide lucide-flag" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></svg>',
+  trophy: '<svg class="lucide lucide-trophy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg>',
   wrench: '<svg class="lucide lucide-wrench" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>',
 };
 const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, assist:'normal', touch:'auto',
@@ -878,7 +917,7 @@ try {
   if (raw.settings) S = Object.assign(clone(DEFAULTS), raw.settings,
     { keys: Object.assign(clone(DEFAULT_KEYS), raw.settings.keys || {}), pad: Object.assign(clone(DEFAULT_PAD), raw.settings.pad || {}) });
   BEST = raw.best || {};
-  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0, worldDone: raw.garage.worldDone | 0 };
+  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0, worldDone: raw.garage.worldDone | 0, last: typeof raw.garage.last === 'string' ? raw.garage.last : '' };
 } catch (e) { /* private mode or bad JSON: run on defaults */ }
 function save() { try { localStorage.setItem(STORE, JSON.stringify({ settings:S, best:BEST, garage:G })); } catch (e) {} }
 let BK = null;   // current bike stats (set from the mod bench at each start)
@@ -1276,6 +1315,8 @@ window.addEventListener('keydown', e => {
   } else if (e.code === 'Escape') {
     const scr = topScreen(); if (!scr) return; e.preventDefault();
     if (scr.id === 'scrPause') resumeGame(); else { const b = scr.querySelector('[data-back]'); if (b) b.click(); }
+  } else if (/^Arrow(Up|Down|Left|Right)$/.test(e.code) && topScreen() && topScreen().id === 'scrMenu') {   // arrow keys move around the level cards
+    e.preventDefault(); moveFocus(topScreen(), { ArrowUp: 1, ArrowDown: 2, ArrowLeft: 3, ArrowRight: 4 }[e.code]);
   }
 });
 window.addEventListener('keyup', e => keysDown.delete(e.code));
@@ -1337,69 +1378,137 @@ function rotateHint() {
   $('rotHint').classList.toggle('on', show); clearTimeout(rotTimer);
   if (show) rotTimer = setTimeout(() => $('rotHint').classList.remove('on'), 5000);
 }
-/* Difficulty: 20 generated levels, each a little harder; finish one to unlock the next. Same seed = same level every time. */
+/* Difficulty: 500 generated levels; finish one to unlock the next. Same seed = same level every time.
+   How hard a level is (d) climbs the same way as before: 1-20 go from easy to hard, then they stay hard and get longer.
+   What changes from level to level is its STYLE: each style picks its own mix of features, its length and its scenery,
+   so two levels side by side ride differently (a hill climb, then a rhythm section, then a canyon run...). */
 const DIFF_THEMES = ['farm','prairie','creek','autumn','redrock','coast','dunes','sunset','oregon','badlands','canyon','alpine','night','snow','storm','gorge','dusk','frontrange','aurora','lava'];
+const DIFF_FIRST = ['flow','air','rhythm','rock','mixed','sprint','climb','drops','air','rock','canyon','climb','air','rhythm','mixed','canyon','sprint','climb','drops','canyon'];   // styles of levels 1-20, matched to their scenery
 const ALL_THEMES = ['farm','redrock','sunset','canyon','creek','storm','night','gorge','alpine','oregon','dusk','frontrange','snow','dunes','autumn','coast',
   'lava','aurora','prairie','badlands','moon','jungle','saltflats','quarry','cherry','city','swamp','savanna','glacier','ghosttown','tropics','mars','synthwave','harvest'];
-/* Levels 101-500 lean on the newest backgrounds: every other level takes one of them. */
-const NEW_THEMES = ['swamp','savanna','glacier','ghosttown','tropics','mars','synthwave','harvest'];
+/* pool: feature -> how often it comes up. len / per: sections and features per section, added to the usual count.
+   runup: extra straight before each feature (a speed run). canyons: extra canyon jumps allowed. */
+const DIFF_STYLES = {
+  flow:   { name:'Flow Trail',     icon:'flow',     pool:{ rollers:3, table:3, hill:2, berm:2, double:1, whaletail:1 },
+            themes:['farm','prairie','cherry','harvest','savanna','autumn','coast'] },
+  air:    { name:'Air Time',       icon:'jumps',    pool:{ table:4, double:4, gap:2, whaletail:1, canyon:1 },
+            themes:['night','synthwave','moon','sunset','city','prairie','oregon'] },
+  climb:  { name:'Hill Climb',     icon:'climbs',   pool:{ climb:5, stepup:2, rocks:2, hill:1, table:1, stairs:1 }, len:-1,
+            themes:['frontrange','alpine','storm','dunes','badlands','glacier','aurora'] },
+  rhythm: { name:'Rhythm Section', icon:'rhythm',   pool:{ whoops:3, rollers:2, rhythm:3, double:2, table:1 }, per:1,
+            themes:['city','synthwave','creek','snow','night','tropics'] },
+  drops:  { name:'Drop Zone',      icon:'drops',    pool:{ stepdown:4, gapup:3, whaletail:2, stairs:1, stepup:1, table:1 },
+            themes:['sunset','swamp','ghosttown','oregon','badlands','quarry'] },
+  canyon: { name:'Canyon Run',     icon:'canyons',  pool:{ canyon:3, gap:3, table:2, double:2 }, canyons:2,
+            themes:['canyon','gorge','redrock','lava','dusk','mars','tropics','glacier'] },
+  rock:   { name:'Rock Garden',    icon:'rockpick', pool:{ rocks:4, stairs:2, stepup:2, climb:2, whoops:1 },
+            themes:['quarry','mars','moon','jungle','ghosttown','alpine','autumn'] },
+  sprint: { name:'Speed Run',      icon:'straight', pool:{ double:3, table:3, gap:2, rollers:1 }, len:-2, per:-1, runup:420,
+            themes:['saltflats','savanna','dunes','coast','prairie','harvest'] },
+  mixed:  { name:'Mixed Bag',      icon:'mix',      pool:{ rollers:1, table:2, double:3, climb:3, stepup:1, whoops:1, rocks:1, stepdown:2, gapup:2, whaletail:1, gap:1, stairs:1, canyon:2 },
+            themes:ALL_THEMES },
+};
+const DIFF_STYLE_KEYS = Object.keys(DIFF_STYLES);
+const PLACE = { farm:'Farm Fields', prairie:'Prairie', creek:'Creek Bed', autumn:'Covered Bridge', redrock:'Red Rock Arch', coast:'Lighthouse Coast', dunes:'Desert Oasis',
+  sunset:'Saguaro Sunset', oregon:'Volcano Pines', badlands:'Dino Badlands', canyon:'Hoodoo Canyon', alpine:'Ski Hill', night:'Stadium Night', snow:'Snowy Lodge',
+  storm:'Storm Ridge', gorge:'Trestle Gorge', dusk:'Balloon Dusk', frontrange:'Front Range', aurora:'Northern Lights', lava:'Lava Fields', moon:'Moon Base',
+  jungle:'Jungle Falls', saltflats:'Salt Flats', quarry:'Rock Quarry', cherry:'Cherry Blossoms', city:'City Lights', swamp:'Bayou', savanna:'Savanna', glacier:'Glacier',
+  ghosttown:'Ghost Town', tropics:'Tiki Island', mars:'Red Planet', synthwave:'Neon Grid', harvest:'Pumpkin Farm' };
 const DIFF_LABEL = { rollers:'rollers', table:'tabletops', double:'doubles', climb:'steep climbs', stepup:'step-ups', whoops:'whoops', rocks:'rock gardens',
-  stepdown:'drops', gapup:'gap step-ups', whaletail:'whale tails', woodgap:'a giant wood gap', gap:'gaps', stairs:'stair steps', canyon:'a canyon jump' };
-function makeDiff(n) {
+  stepdown:'drops', gapup:'gap step-ups', whaletail:'whale tails', woodgap:'a giant wood gap', gap:'gaps', stairs:'stair steps', canyon:'a canyon jump',
+  hill:'big hills', berm:'berms', rhythm:'rhythm doubles' };
+/* Levels 21-500 take the styles in shuffled rounds of nine, so every style comes up about once every nine levels and never twice in a row. */
+function diffStyle(n, prev) {
+  if (n <= 20) return DIFF_FIRST[n - 1];
+  if (n === 500) return prev === 'canyon' ? 'air' : 'canyon';   // the last level: big air, then the giant flagpole
+  const k = DIFF_STYLE_KEYS.length, round = Math.floor((n - 21) / k), r = mulberry32(7000 + round * 31), order = DIFF_STYLE_KEYS.slice();
+  for (let i = k - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const i = (n - 21) % k; return order[i] === prev ? order[(i + 1) % k] : order[i];
+}
+function makeDiff(n, prevDef, seen) {
   // 1-20 ramp from easy to hard; 21-100 stay hard and get longer (up to 8 sections), with more drops and canyons
   const d = n <= 20 ? (n - 1) / 19 : Math.min(1, 0.65 + (n - 21) / 29 * 0.35), r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
+  const style = diffStyle(n, prevDef && prevDef.style), ST = DIFF_STYLES[style], boss = n % 10 === 0 && n < 500;   // every tenth level ends with a big finish
   const f = [['flat', 520]], used = [];
   // past level 20 the jumps keep growing: gaps up to twice as long and kickers up to 40% taller by level 400.
   // A stock bike runs out of speed for them somewhere past level 100; the mod bench (engine, gearing, pipe, big bore, turbo) gets you over.
   const B = n <= 20 ? 1 : 1 + 1.0 * Math.min(1, (n - 20) / 380), Bh = 1 + (B - 1) * 0.4;
-  const sections = n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 350 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10)), per = 3 + Math.round(d * 2);
+  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 350 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
+  const per = Math.max(2, 3 + Math.round(d * 2) + (ST.per || 0));
+  const canyonMax = (n > 60 ? 4 : n > 30 ? 3 : d > 0.8 ? 2 : 1) + Math.min(ST.canyons || 0, n <= 20 ? 1 : 9);
+  // which features this level may use yet: the same unlock order as always, whatever the style
+  const allowed = t => t === 'whoops' ? n > 1 : t === 'rocks' || t === 'stepdown' ? d > 0.15 : t === 'gapup' ? d > 0.2 : t === 'whaletail' ? d > 0.1
+    : t === 'gap' || t === 'stairs' ? d > 0.3 : t === 'rhythm' ? d > 0.08 : t === 'canyon' ? d > 0.45 : true;
+  const KICK = ['table', 'double', 'gap', 'climb', 'gapup', 'rhythm'];
   let canyons = 0, prev = '';
+  const add = (t, prev0) => {   // lay one feature, with the right run-up in front of it
+    const slow = (['stepup', 'stairs', 'rocks', 'whoops'].includes(prev0) || (n > 20 && prev0 === 'rollers') || prev0 === 'cp') && KICK.includes(t);   // lost speed (or a restart at the checkpoint): longer run-up
+    used.push(t);
+    // coming in hot (off a drop, a descent or a big jump): room to land before the next kicker or climb
+    const next = ['table', 'double', 'gap', 'gapup', 'stepup', 'climb', 'whaletail', 'canyon', 'rhythm', 'hill'].includes(t) || (n > 40 && t === 'stepdown');
+    const fast = next ? (['stepdown', 'canyon', 'climb', 'hill'].includes(prev0) ? 400 + (n > 40 ? 150 : 0) : ['table', 'gap', 'double', 'gapup', 'whaletail', 'rhythm'].includes(prev0) && d > 0.5 ? (n > 40 ? 600 * B : 450) : n > 40 && prev0 === 'stepup' ? 300 : 0) : 0;   // a maxed bike flies a long way
+    // a gap you can't bail out of straight after another jump: extra room, so a fast bike that flies long still lands before the lip
+    const pit = ['gap', 'gapup', 'canyon'].includes(t) && ['table', 'gap', 'double', 'gapup', 'whaletail', 'rhythm', 'hill', 'stepdown'].includes(prev0) ? 350 : 0;
+    f.push(['flat', R(280, 380) + (slow ? 380 : 0) + fast + pit + (ST.runup || 0)]);
+    const j = () => R(0.94, 1.06);
+    switch (t) {
+      case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
+      case 'whoops': f.push(['whoops', 6 + Math.round(6 * d), L(10, 14), R(95, 110)]); break;
+      case 'table': { const h = Math.min(150, L(55, 130) * j() * Bh); f.push(['table', h, 150 + 1.05 * h, L(160, 320) * B, 240 + 1.1 * h]); break; }
+      case 'double': { const h = L(55, 108) * j() * Bh; f.push(['flat', 220], ['double', h, 150 + 1.1 * h, L(140, 245) * B, h * 0.96, 250 + h]); break; }
+      case 'rhythm': { const h = L(52, 88) * j(); f.push(['flat', 220]);   // three doubles in a row with short gaps between: pump the backsides
+        for (let k = 0; k < 3; k++) f.push(['double', h, 150 + 1.1 * h, L(140, 195) * B, h * 0.96, 250 + h], ['flat', 120 + 300 * (B - 1)]); break; }
+      case 'climb': { const h = L(150, 520) * j(), g = L(0.6, 1.3) * R(0.92, 1.03);
+        f.push(['climb', h, h * 1.57 / g], ['flat', 200], ['slope', R(550, 800), -h * R(0.75, 1)]); break; }
+      case 'hill': f.push(['hill', L(70, 160) * j(), R(700, 950)]); break;
+      case 'berm': f.push(['berm']); break;
+      case 'stepup': f.push(['stepup', L(50, 95) * j(), 150 + 1.5 * L(50, 95)]); break;
+      case 'stepdown': { const dr = L(100, 320) * j(); f.push(['stepdown', L(35, 60), dr, 380 + dr]); break; }
+      case 'whaletail': { const h = Math.min(105, L(50, 90) * j() * Bh); f.push(['whaletail', h, 140 + 1.2 * h]); break; }
+      case 'rocks': f.push(['rocks', R(350, 550), Math.min(L(8, 18), n > 100 ? 14 : 99)]); break;
+      case 'gapup': { const h = L(60, 110) * j() * Bh; f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240) * B, h * R(1.15, 1.3)], ['flat', 200]); break; }
+      case 'gap': { const h = L(80, 125) * j() * Bh; f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250) * B, L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
+      case 'stairs': f.push(['stairs', 2 + Math.round(2 * d), L(45, 65), 230, 250]); break;
+      case 'canyon': { canyons++; const gap = Math.min(n > 100 ? 690 : 740, L(160, 760) * j()), q = (gap - 300) / 440;
+        const wd = r() < 0.5; if (wd) used[used.length - 1] = 'woodgap';   // half of them are wooden gaps
+        f.push(['slope', 700 + 300 * q, -(160 + 240 * q)], ['flat', 250], [wd ? 'woodgap' : 'canyon', 90 + 30 * q, 260 + 40 * q, gap, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q], ['flat', 300]); break; }
+    }
+  };
+  const pool = Object.entries(ST.pool).flatMap(([t, w]) => Array(w).fill(t));
   for (let sc = 0; sc < sections; sc++) {
-    if (sc) f.push(['cp']);
+    if (sc) { f.push(['cp']); prev = 'cp'; }
     for (let k = 0; k < per; k++) {
-      const opts = ['rollers', 'table', 'double', 'climb', 'stepup', 'table', 'double'];
-      if (n > 1) opts.push('whoops', 'climb');
-      if (d > 0.15) opts.push('rocks', 'stepdown', 'climb', 'stepdown');
-      if (d > 0.2) opts.push('gapup', 'gapup');
-      if (d > 0.1) opts.push('whaletail');
-      if (d > 0.3) opts.push('gap', 'stairs', 'double');
-      if (d > 0.45 && canyons < (n > 60 ? 4 : n > 30 ? 3 : d > 0.8 ? 2 : 1) && k === per - 1) opts.push('canyon', 'canyon', 'canyon');
-      let t; do t = opts[Math.floor(r() * opts.length)]; while (t === prev && opts.length > 1);
-      const prev0 = prev;
-      const slow = (['stepup', 'stairs', 'rocks', 'whoops'].includes(prev) || (n > 20 && prev === 'rollers') || (k === 0 && sc > 0)) && ['table', 'double', 'gap', 'climb', 'gapup'].includes(t);   // lost speed (or a restart at the checkpoint): longer run-up
-      prev = t; if (!used.includes(t)) used.push(t);
-      // coming in hot (off a drop, a descent or a big jump): room to land before the next kicker or climb
-      const next = ['table', 'double', 'gap', 'gapup', 'stepup', 'climb', 'whaletail', 'canyon'].includes(t) || (n > 40 && t === 'stepdown');
-      const fast = next ? (['stepdown', 'canyon', 'climb'].includes(prev0) ? 400 + (n > 40 ? 150 : 0) : ['table', 'gap', 'double', 'gapup', 'whaletail'].includes(prev0) && d > 0.5 ? (n > 40 ? 600 * B : 250) : n > 40 && prev0 === 'stepup' ? 300 : 0) : 0;   // a maxed bike flies a long way
-      f.push(['flat', R(280, 380) + (slow ? 380 : 0) + fast]);
-      const j = () => R(0.94, 1.06);
-      switch (t) {
-        case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
-        case 'whoops': f.push(['whoops', 6 + Math.round(6 * d), L(10, 14), R(95, 110)]); break;
-        case 'table': { const h = Math.min(150, L(55, 130) * j() * Bh); f.push(['table', h, 150 + 1.05 * h, L(160, 320) * B, 240 + 1.1 * h]); break; }
-        case 'double': { const h = L(55, 108) * j() * Bh; f.push(['flat', 220], ['double', h, 150 + 1.1 * h, L(140, 245) * B, h * 0.96, 250 + h]); break; }
-        case 'climb': { const h = L(150, 520) * j(), g = L(0.6, 1.3) * R(0.92, 1.03);
-          f.push(['climb', h, h * 1.57 / g], ['flat', 200], ['slope', R(550, 800), -h * R(0.75, 1)]); break; }
-        case 'stepup': f.push(['stepup', L(50, 95) * j(), 150 + 1.5 * L(50, 95)]); break;
-        case 'stepdown': { const dr = L(100, 320) * j(); f.push(['stepdown', L(35, 60), dr, 380 + dr]); break; }
-        case 'whaletail': { const h = Math.min(105, L(50, 90) * j() * Bh); f.push(['whaletail', h, 140 + 1.2 * h]); break; }
-        case 'rocks': f.push(['rocks', R(350, 550), Math.min(L(8, 18), n > 100 ? 14 : 99)]); break;
-        case 'gapup': { const h = L(60, 110) * j() * Bh; f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240) * B, h * R(1.15, 1.3)], ['flat', 200]); break; }
-        case 'gap': { const h = L(80, 125) * j() * Bh; f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250) * B, L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
-        case 'stairs': f.push(['stairs', 2 + Math.round(2 * d), L(45, 65), 230, 250]); break;
-        case 'canyon': { canyons++; const gap = Math.min(n > 100 ? 690 : 740, L(160, 760) * j()), q = (gap - 300) / 440;
-          const wd = r() < 0.5; if (wd && !used.includes('woodgap')) used.push('woodgap');   // half of them are wooden gaps
-          f.push(['slope', 700 + 300 * q, -(160 + 240 * q)], ['flat', 250], [wd ? 'woodgap' : 'canyon', 90 + 30 * q, 260 + 40 * q, gap, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q], ['flat', 300]); break; }
-      }
+      // canyons go at the end of a section (a Canyon Run can also put one in the middle), and only so many per level
+      const canyonOK = canyons < canyonMax && (k === per - 1 || (ST.canyons && k === 1));
+      let opts = pool.filter(t => allowed(t) && (t !== 'canyon' || canyonOK));
+      if (new Set(opts).size < 2) opts = opts.concat(['table', 'double', 'rollers']);   // early levels: the style's big features aren't unlocked yet
+      let t; do t = opts[Math.floor(r() * opts.length)]; while (t === prev);
+      if (ST.canyons && k === per - 1 && opts.includes('canyon')) t = 'canyon';   // a Canyon Run ends every section with one
+      add(t, prev); prev = t;
     }
   }
+  let finale = '';
+  if (boss) {   // big finish: a canyon (or giant wood gap) once they're unlocked, a monster tabletop before that
+    f.push(['cp']);
+    if (d > 0.45) { add('canyon', 'cp'); used.pop(); finale = 'Big finish: a giant canyon jump.'; }
+    else { const h = Math.min(150, L(90, 140) * Bh); f.push(['flat', 700], ['table', h, 150 + 1.05 * h, L(260, 360) * B, 260 + 1.1 * h]); finale = 'Big finish: a monster tabletop.'; }
+  }
   if (n === 500) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
-  const list = used.slice(0, 3).map(u => DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.';
-  const def = { id: 'd' + n, diff: n, theme: n <= 20 ? DIFF_THEMES[n - 1] : n > 100 && n % 2 ? NEW_THEMES[((n - 1) / 2 | 0) % NEW_THEMES.length] : ALL_THEMES[(n * 7) % ALL_THEMES.length], name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
+  // the card names the three features the level has most of; canyon jumps always make the list
+  const count = {}; used.forEach(u => { u = u === 'woodgap' ? 'canyon' : u; count[u] = (count[u] || 0) + (u === 'canyon' ? 100 : 1); });
+  const list = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 3).map(u => u === 'canyon' && count[u] >= 200 ? (count[u] / 100 | 0) + ' canyon jumps' : DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.' + (finale ? ' ' + finale : '');
+  let theme = DIFF_THEMES[n - 1];
+  if (n > 20) {   // each style works through its own scenery list in turn, so the same place doesn't keep coming back
+    const th = ST.themes, step = th.length > 12 ? 7 : 1; let i = (seen[style] || 0) * step % th.length;
+    if (prevDef && th[i] === prevDef.theme) i = (i + 1) % th.length; theme = th[i]; }
+  seen[style] = (seen[style] || 0) + 1;
+  // ids carry a v2: the layouts changed, so best times from the old levels don't count against the new ones (unlocked levels carry over)
+  const def = { id: 'd' + n + 'v2', diff: n, style, sub: ST.name, place: PLACE[theme] || '', boss, theme, name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
   let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
   return def;
 }
-const DIFF = Array.from({ length: 500 }, (_, i) => makeDiff(i + 1)), NDIFF = DIFF.length, DIFF_PAGE = 50;
+const DIFF = [], NDIFF = 500, DIFF_PAGE = 50, diffSeen = {};
+for (let n = 1; n <= NDIFF; n++) DIFF.push(makeDiff(n, DIFF[n - 2], diffSeen));
 [...TRACKS, ...WORLD].forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
 let wakeLock = null;
@@ -1414,6 +1523,7 @@ function setTheme(def) {
 }
 function startTrack(def) {
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
+  if (G.last !== def.id) { G.last = def.id; save(); }
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = []; floats = [];
   run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? 5 : Infinity, best: 0, coins: 0 };
   if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
@@ -2611,51 +2721,101 @@ document.addEventListener('click', e => {
 function fmtTime(t) { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
 let menuTab = 'tracks', diffPage = null;
 const worldOpen = d => d.wl <= (G.worldDone || 0);
+const TAB_NOTE = {
+  tracks: 'Hand-built tracks, easiest first. Ride any of them, any time.',
+  diff: '500 levels in a row, each in its own style. 5 lives per level: finish one to unlock the next.',
+  world: WORLD_NAME + ': retro platform levels, unlocked one by one. Each ends at the flagpole.',
+  free: 'No finish line. Practise one kind of feature, or see how far you get in Endless.' };
+const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer.'
+  : n <= 200 ? 'The jumps start to outgrow a stock bike: upgrades from the Store help.' : 'Huge jumps: you need a well-upgraded bike.';
+const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS];
+function bestLine(d, done) {   // the status line under a card: best time and par, with a check once it's done
+  const best = BEST[d.id];
+  if (d.practice) return 'Practice · never ends';
+  if (d.endless) return best ? 'Best: ' + best.dist + ' m · ' + best.score.toLocaleString() + ' pts' : 'Three lives · no run yet';
+  if (!best) return (done ? ICON.check + 'Done · par ' : 'Par ') + fmtTime(d.par);
+  const under = best.time <= d.par;
+  return ICON.check + 'Best ' + fmtTime(best.time) + ' · par ' + fmtTime(d.par) + (under ? ' <span class="under">' + ICON.trophy + 'Under par</span>' : '');
+}
+/* What the big button at the top starts: carry on where you left off. */
+function nextUp() {
+  const last = G.last && allDefs().find(d => d.id === G.last);
+  const nextTrack = () => TRACKS_BY_SKILL.find(d => !BEST[d.id]);
+  if ((last && last.diff) || (!last && G.diffDone)) { const d = DIFF[Math.min(NDIFF, (G.diffDone || 0) + 1) - 1];
+    return { d, verb: 'Continue', title: d.name + ' · ' + d.sub, sub: 'Difficulty · ' + d.place }; }
+  if (last && last.world) { const d = WORLD[Math.min(WORLD.length - 1, G.worldDone || 0)];
+    return { d, verb: 'Continue', title: d.name, sub: WORLD_NAME + ' · level ' + (d.wl + 1) + ' of ' + WORLD.length }; }
+  if (last && (last.practice || last.endless)) return { d: last, verb: 'Ride again', title: last.name, sub: last.endless ? 'Endless' : 'Practice' };
+  if (last && !BEST[last.id]) return { d: last, verb: 'Try again', title: last.name, sub: SKILL_NAME[TRACK_SKILL[last.id]] + ' track' };
+  const d = nextTrack() || last || TRACKS_BY_SKILL[0];
+  return { d, verb: last ? 'Next track' : 'Start here', title: d.name, sub: SKILL_NAME[TRACK_SKILL[d.id]] + ' track · ' + d.blurb };
+}
+function card(d, cls, html, onClick) {
+  const b = document.createElement('button'); b.className = 'lvl ' + cls; b.innerHTML = html;
+  b.addEventListener('click', onClick); return b;
+}
+function groupHead(el, text, sub) { const h = document.createElement('div'); h.className = 'grouphead'; h.innerHTML = '<b>' + text + '</b>' + (sub ? ' <span>' + sub + '</span>' : ''); el.appendChild(h); }
 function renderLevels() {
   $('menuCoins').textContent = G.coins.toLocaleString();
-  $('tabTracks').setAttribute('aria-selected', menuTab !== 'diff'); $('tabDiff').setAttribute('aria-selected', menuTab === 'diff');
-  $('diffCount').textContent = (G.diffDone || 0) + '/' + NDIFF;
-  const el = $('levelList'); el.innerHTML = '';
+  const tabs = { tracks: 'tabTracks', diff: 'tabDiff', world: 'tabWorld', free: 'tabFree' };
+  for (const k in tabs) { const t = $(tabs[k]); t.setAttribute('aria-selected', menuTab === k); t.tabIndex = menuTab === k ? 0 : -1; }
+  const tracksDone = TRACKS.filter(d => BEST[d.id]).length, worldDone = Math.min(WORLD.length, G.worldDone || 0);
+  $('tracksCount').textContent = tracksDone + '/' + TRACKS.length; $('diffCount').textContent = (G.diffDone || 0) + '/' + NDIFF; $('worldCount').textContent = worldDone + '/' + WORLD.length;
+  $('tabNote').textContent = TAB_NOTE[menuTab];
+  const nu = nextUp(); $('nextUpVerb').textContent = nu.verb; $('nextUpTitle').textContent = nu.title; $('nextUpSub').textContent = nu.sub;
+  $('btnNextUp').onclick = () => { SND.init(); startTrack(nu.d); };
+  const el = $('levelList'); el.innerHTML = ''; el.className = 'levels' + (menuTab === 'diff' ? ' dgrid' : '');
   if (menuTab === 'diff') {
-    if (diffPage == null) diffPage = Math.floor(Math.min(NDIFF - 1, G.diffDone || 0) / DIFF_PAGE);
+    const done = G.diffDone || 0, nextN = Math.min(NDIFF, done + 1);
+    if (diffPage == null) diffPage = Math.floor((nextN - 1) / DIFF_PAGE);
+    const bar = document.createElement('div'); bar.className = 'diffbar';
+    bar.innerHTML = `<span><b>${done}</b> of ${NDIFF} done</span><i role="progressbar" aria-label="Levels done" aria-valuemin="0" aria-valuemax="${NDIFF}" aria-valuenow="${done}"><b style="width:${100 * done / NDIFF}%"></b></i>`;
+    el.appendChild(bar);
     const nav = document.createElement('div'); nav.className = 'diffPages'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Level pages');
-    for (let p = 0; p < NDIFF / DIFF_PAGE; p++) { const pb = document.createElement('button'); pb.className = 'tab'; pb.textContent = (p * DIFF_PAGE + 1) + '–' + (p + 1) * DIFF_PAGE;
+    for (let p = 0; p < NDIFF / DIFF_PAGE; p++) { const a = p * DIFF_PAGE + 1, z = (p + 1) * DIFF_PAGE, pb = document.createElement('button'); pb.className = 'tab';
+      const all = done >= z, here = nextN >= a && nextN <= z && done < NDIFF;
+      pb.innerHTML = (all ? ICON.check : here ? ICON.play : a > nextN ? ICON.lock : '') + a + '–' + z;
+      pb.setAttribute('aria-label', 'Levels ' + a + ' to ' + z + (all ? ', all done' : here ? ', your next level is here' : a > nextN ? ', locked' : ''));
       pb.setAttribute('aria-pressed', p === diffPage); pb.addEventListener('click', () => { diffPage = p; renderLevels(); $('levelList').querySelector('[aria-pressed=true]').focus(); }); nav.appendChild(pb); }
     el.appendChild(nav);
+    const a = diffPage * DIFF_PAGE + 1; groupHead(el, 'Levels ' + a + ' to ' + (a + DIFF_PAGE - 1), DIFF_TIER(a));
     DIFF.slice(diffPage * DIFF_PAGE, (diffPage + 1) * DIFF_PAGE).forEach(d => {
-      const b = document.createElement('button'), open = diffOpen(d.diff), best = BEST[d.id];
-      b.className = 'lvl' + (open ? '' : ' locked') + (d.diff <= (G.diffDone || 0) ? ' done' : '');
+      const open = diffOpen(d.diff), isDone = d.diff <= done, isNext = d.diff === nextN && !isDone;
+      const st = DIFF_STYLES[d.style], tag = isNext ? '<span class="pill2 nextpill">Up next</span>' : d.boss ? '<span class="pill2">' + ICON.flag + 'Big finish</span>' : '';
+      const html = `<span class="lvtop"><b class="num">${open ? '' : ICON.lock}${d.diff}</b><span class="style">${ICON[st.icon]}${d.sub}</span>${tag}</span>`
+        + (open ? `<small>${d.place} · ${d.blurb}</small><em>${isDone ? bestLine(d, true) : 'Par ' + fmtTime(d.par)}</em>` : `<small>${d.place}</small><em>Locked · finish Level ${d.diff - 1} first</em>`);
+      const b = card(d, (isDone ? 'done' : '') + (isNext ? ' next' : '') + (open ? '' : ' locked'), html,
+        () => { if (!diffOpen(d.diff)) { toast('Finish Level ' + (d.diff - 1) + ' first'); return; } SND.init(); startTrack(d); });
+      b.setAttribute('aria-label', d.name + ', ' + d.sub + ', ' + d.place + (isDone ? ', done' : isNext ? ', up next' : open ? '' : ', locked'));
       if (!open) b.setAttribute('aria-disabled', 'true');
-      b.innerHTML = `<b>${open ? '' : ICON.lock}${d.name}</b><small>${open ? d.blurb : 'Finish Level ' + (d.diff - 1) + ' to unlock'}</small><em>${best ? 'Best: ' + fmtTime(best.time) + ' · ' + best.score.toLocaleString() + ' pts' : open ? 'Par ' + fmtTime(d.par) : 'Locked'}</em>`;
-      b.addEventListener('click', () => { if (!diffOpen(d.diff)) { toast('Finish Level ' + (d.diff - 1) + ' first'); return; } SND.init(); startTrack(d); });
       el.appendChild(b);
     });
     return;
   }
   if (menuTab === 'world') {   // Plumber's Paradise: its own list of levels, unlocked one by one
-    const nav = document.createElement('div'); nav.className = 'diffPages'; const bk = document.createElement('button'); bk.className = 'tab';
-    bk.innerHTML = ICON.back + ' All tracks'; bk.setAttribute('aria-label', 'Back to all tracks'); bk.addEventListener('click', () => { menuTab = 'tracks'; renderLevels(); $('levelList').querySelector('.lvl').focus(); });
-    const h = document.createElement('b'); h.className = 'worldName'; h.textContent = WORLD_NAME + ' · ' + Math.min(WORLD.length, G.worldDone || 0) + '/' + WORLD.length; nav.append(bk, h); el.appendChild(nav);
+    groupHead(el, WORLD_NAME, worldDone + ' of ' + WORLD.length + ' done');
     WORLD.forEach(d => {
-      const b = document.createElement('button'), open = worldOpen(d), best = BEST[d.id], prev = WORLD[d.wl - 1];
-      b.className = 'lvl' + (open ? '' : ' locked') + (d.wl < (G.worldDone || 0) ? ' done' : ''); if (!open) b.setAttribute('aria-disabled', 'true');
-      b.innerHTML = `<b>${open ? '' : ICON.lock}${d.wl + 1}. ${d.name}</b><small>${open ? d.blurb : 'Finish ' + prev.name + ' to unlock'}</small><em>${best ? 'Best: ' + fmtTime(best.time) + ' · ' + best.score.toLocaleString() + ' pts' : open ? 'Par ' + fmtTime(d.par) : 'Locked'}</em>`;
-      b.addEventListener('click', () => { if (!worldOpen(d)) { toast('Finish ' + prev.name + ' first'); return; } SND.init(); startTrack(d); });
+      const open = worldOpen(d), prev = WORLD[d.wl - 1], isDone = d.wl < worldDone, isNext = d.wl === worldDone;
+      const html = `<span class="lvtop"><b>${open ? '' : ICON.lock}${d.wl + 1}. ${d.name}</b>${isNext ? '<span class="pill2 nextpill">Up next</span>' : ''}</span>`
+        + `<small>${open ? d.blurb : 'Finish ' + prev.name + ' to unlock'}</small><em>${open ? bestLine(d, isDone) : 'Locked'}</em>`;
+      const b = card(d, (isDone ? 'done' : '') + (isNext ? ' next' : '') + (open ? '' : ' locked'), html,
+        () => { if (!worldOpen(d)) { toast('Finish ' + prev.name + ' first'); return; } SND.init(); startTrack(d); });
+      if (!open) b.setAttribute('aria-disabled', 'true');
       el.appendChild(b); });
     return;
   }
-  [...TRACKS, 'world', ENDLESS, ...PRACTICE].forEach((d, i) => {
-    const b = document.createElement('button'); b.className = 'lvl';
-    if (d === 'world') { const n = Math.min(WORLD.length, G.worldDone || 0);
-      b.className = 'lvl world'; b.innerHTML = `<b>${WORLD_NAME}</b><small>A world of ${WORLD.length} retro platform levels: brick, cloud, cave, desert, ice, an underwater reef, Antarctica, Kyoto, a jungle temple, New York rooftops and a lava castle. Each ends at the flagpole.</small><em>${n}/${WORLD.length} levels done · Open the world</em>`;
-      b.addEventListener('click', () => { SND.init(); menuTab = 'world'; renderLevels(); $('levelList').querySelector('.lvl').focus(); }); el.appendChild(b); return; }
-    const best = BEST[d.id];
-    const bestTxt = d.practice ? 'Practice · never ends' : d.endless ? (best ? 'Best: ' + best.dist + ' m · ' + best.score.toLocaleString() + ' pts' : 'No run yet')
-      : (best ? 'Best: ' + fmtTime(best.time) + ' · ' + best.score.toLocaleString() + ' pts' : 'Par ' + fmtTime(d.par));
-    b.innerHTML = `<b>${d.endless || d.practice ? '' : (i + 1) + '. '}${d.name}</b><small>${d.blurb}</small><em>${bestTxt}</em>`;
-    b.addEventListener('click', () => { SND.init(); startTrack(d); });
-    el.appendChild(b);
-  });
+  if (menuTab === 'free') {
+    groupHead(el, 'Endless');
+    el.appendChild(card(ENDLESS, '', `<span class="lvtop"><b>${ENDLESS.name}</b></span><small>${ENDLESS.blurb}</small><em>${bestLine(ENDLESS)}</em>`, () => { SND.init(); startTrack(ENDLESS); }));
+    groupHead(el, 'Practice', 'no lives, no par');
+    PRACTICE.forEach(d => el.appendChild(card(d, '', `<span class="lvtop"><b><span class="style">${ICON[d.icon]}</span>${d.name}</b></span><small>${d.blurb}</small>`, () => { SND.init(); startTrack(d); })));
+    return;
+  }
+  for (let s = 1; s <= 4; s++) {   // tracks, grouped easiest first
+    const list = TRACKS_BY_SKILL.filter(d => TRACK_SKILL[d.id] === s); if (!list.length) continue;
+    groupHead(el, '<span class="skill s' + s + '" aria-hidden="true">' + '<i></i>'.repeat(4) + '</span>' + SKILL_NAME[s], list.filter(d => BEST[d.id]).length + ' of ' + list.length + ' done');
+    list.forEach(d => el.appendChild(card(d, BEST[d.id] ? 'done' : '', `<span class="lvtop"><b>${d.name}</b></span><small>${d.blurb}</small><em>${bestLine(d)}</em>`, () => { SND.init(); startTrack(d); })));
+  }
 }
 function renderHow() {
   const kRows = ACTIONS.map(([a, label]) => `<span>${label}</span><span>${S.keys[a].filter(Boolean).map(k => '<kbd>' + keyName(k) + '</kbd>').join(' or ')}</span>`).join('');
@@ -2663,8 +2823,13 @@ function renderHow() {
   $('howPad').innerHTML = `<span>Lean</span><span>Left stick or D-pad</span><span>360 spin</span><span>Flick the right stick</span>` + ACTIONS.map(([a, label]) => `<span>${label}</span><span><kbd>${padName(S.pad[a])}</kbd></span>`).join('');
 }
 $('btnHow').addEventListener('click', () => openScreen('scrHow'));
-$('tabTracks').addEventListener('click', () => { menuTab = 'tracks'; renderLevels(); });
-$('tabDiff').addEventListener('click', () => { menuTab = 'diff'; diffPage = null; renderLevels(); });
+const TAB_IDS = { tracks: 'tabTracks', diff: 'tabDiff', world: 'tabWorld', free: 'tabFree' }, TAB_ORDER = Object.keys(TAB_IDS);
+function pickTab(k, focus) { menuTab = k; if (k === 'diff') diffPage = null; renderLevels(); if (focus) $(TAB_IDS[k]).focus(); }
+TAB_ORDER.forEach(k => $(TAB_IDS[k]).addEventListener('click', () => pickTab(k)));
+$('levelTabs').addEventListener('keydown', e => {   // arrow keys move between the tabs
+  const i = TAB_ORDER.indexOf(menuTab), n = TAB_ORDER.length;
+  const k = e.key === 'ArrowRight' ? TAB_ORDER[(i + 1) % n] : e.key === 'ArrowLeft' ? TAB_ORDER[(i + n - 1) % n] : e.key === 'Home' ? TAB_ORDER[0] : e.key === 'End' ? TAB_ORDER[n - 1] : null;
+  if (k) { e.preventDefault(); e.stopPropagation(); pickTab(k, true); } });
 $('btnResume').addEventListener('click', resumeGame);
 $('btnRestart').addEventListener('click', () => startTrack(trackDef));
 $('btnCheckpoint').addEventListener('click', () => { showScreen(null); toCheckpoint(); });
@@ -2682,7 +2847,7 @@ $('btnNext').addEventListener('click', () => {
   if (run.failed) { startTrack(trackDef); return; }
   if (trackDef.diff) { if (trackDef.diff < NDIFF && diffOpen(trackDef.diff + 1)) startTrack(DIFF[trackDef.diff]); else if (trackDef.diff < NDIFF) startTrack(trackDef); else { menuTab = 'diff'; toMenu(); } return; }
   if (trackDef.world) { const nx = WORLD[trackDef.wl + 1]; if (nx) startTrack(nx); else { menuTab = 'world'; toMenu(); } return; }
-  const i = TRACKS.indexOf(trackDef); startTrack(i >= 0 && i < TRACKS.length - 1 ? TRACKS[i + 1] : ENDLESS); });
+  const i = TRACKS_BY_SKILL.indexOf(trackDef); startTrack(i >= 0 && i < TRACKS.length - 1 ? TRACKS_BY_SKILL[i + 1] : ENDLESS); });
 function toMenu() { theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
 
@@ -2712,7 +2877,7 @@ function showResults() {
   if (run.oneUp) rows.push(['1-UP', 'Extra life saved (' + G.oneUps + ' banked)']);
   rows.push(['Coins', '+' + run.coins.toLocaleString()], ['Coin total', G.coins.toLocaleString()]);
   $('resStats').innerHTML = rows.map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
-  $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < NDIFF ? 'Level ' + (d.diff + 1) : 'All ' + NDIFF + ' done!') : d.world ? (WORLD[d.wl + 1] ? 'Next: ' + WORLD[d.wl + 1].name : 'Back to ' + WORLD_NAME) : (TRACKS.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
+  $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < NDIFF ? 'Level ' + (d.diff + 1) : 'All ' + NDIFF + ' done!') : d.world ? (WORLD[d.wl + 1] ? 'Next: ' + WORLD[d.wl + 1].name : 'Back to ' + WORLD_NAME) : (TRACKS_BY_SKILL.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
   if (d.diff) $('resTitle').textContent = d.diff < NDIFF ? 'Level ' + d.diff + ' complete · Level ' + (d.diff + 1) + ' unlocked' : 'Level ' + NDIFF + ' complete · You beat Difficulty!';
   if (d.world && !WORLD[d.wl + 1]) $('resTitle').textContent = d.name + ' complete · You beat ' + WORLD_NAME + '!';
   if (d.endless) $('btnNext').onclick = null;
@@ -2999,7 +3164,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-08b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-11a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
