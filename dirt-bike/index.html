@@ -172,6 +172,13 @@ p{line-height:1.5;color:var(--ink-dim)}
 .stats{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-variant-numeric:tabular-nums;margin:10px 0}
 .stats span:nth-child(odd){color:var(--ink-dim)}
 .medal{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.1rem;margin-top:6px}
+.stars{display:inline-flex;gap:1px;margin-right:6px;vertical-align:-2px} .stars i{display:inline-flex;color:var(--ink-dim);opacity:.55} .stars i svg{width:13px;height:13px;margin:0}
+.stars i.on{color:#ffc94a;opacity:1} .stars i.on svg{fill:currentColor}
+.starlist{list-style:none;padding:0;margin:10px 0 4px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.starlist:empty{display:none}
+.starlist li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border:2px dashed var(--line);border-radius:10px;padding:6px 4px;color:var(--ink-dim)}
+.starlist li svg{width:26px;height:26px} .starlist li span{font-weight:700;font-size:.85rem} .starlist li small{font-size:.72rem}
+.starlist li.on{border-style:solid;border-color:#ffc94a;color:var(--ink)} .starlist li.on svg{color:#ffc94a;fill:currentColor}
 .license{font-size:.72rem;margin-top:18px;color:#bfa98c}
 .license a{color:#ffd9a3}
 kbd{background:#3b2817;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.85em;color:var(--ink)}
@@ -229,7 +236,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 #scrResults .stack .row.tight .btn{flex:1}
 #scrResults .practice-grid{grid-column:1 / -1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 #scrResults .practice-label{grid-column:1 / -1;margin:2px 0 -6px;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
-@media (max-height:520px){ #resStats{grid-template-columns:auto auto auto auto;gap:4px 14px;font-size:.9rem} #scrResults h2{margin:0} #scrResults .medal{font-size:.95rem} }
+@media (max-height:520px){ .starlist{margin:4px 0 2px} .starlist li{flex-direction:row;justify-content:center;gap:6px;padding:3px 4px} .starlist li svg{width:18px;height:18px} .starlist li small{display:none} #resStats{grid-template-columns:auto auto auto auto;gap:4px 14px;font-size:.9rem} #scrResults h2{margin:0} #scrResults .medal{font-size:.95rem} }
 .row.tight{margin-top:0} .row.tight .btn{flex:1;justify-content:center}
 .storehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .coinbal{display:flex;align-items:center;gap:6px;font-size:1.1rem;font-variant-numeric:tabular-nums}
@@ -363,6 +370,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade the engine, exhaust, tyres, suspension and turbo tank, up to level 5 each, or buy new paint. Your coins and mods are saved on this device.</p>
     <h3>Practice</h3>
     <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also on the <b>Practice</b> tab of the main menu, with Endless Freeride.</p>
+    <h3>Stars</h3>
+    <p>Every track, Difficulty level and Plumber's Paradise level has <b>3 stars</b>: one for finishing it, one for beating par, and one for a ride with no crashes. They don't have to come in the same ride, and once you have a star you keep it. Your stars show on each level's card.</p>
     <h3>Difficulty levels</h3>
     <p>Tap <b>Difficulty</b> on the main menu for 500 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they stay hard and get longer, and every tenth level ends with a big finish jump. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Wheelies</h3>
@@ -422,6 +431,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   <div class="card narrow">
     <h2 id="resTitle">Finished!</h2>
     <div id="resMedal" class="medal"></div>
+    <ul id="resStars" class="starlist" aria-label="Stars"></ul>
     <div class="stats" id="resStats"></div>
     <div class="stack">
       <button class="btn primary" id="btnNext">Next track</button>
@@ -897,6 +907,7 @@ const ICON = {
   coins: '<svg class="lucide lucide-coins" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" /><path d="M15 6h1v4" /><path d="m6.134 14.768.866-.5 2 3.464" /><circle cx="16" cy="8" r="6" /></svg>',
   lock: '<svg class="lucide lucide-lock" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>',
   check: '<svg class="lucide lucide-check" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" /></svg>',
+  star: '<svg class="lucide lucide-star" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg>',
   play: '<svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg>',
   flag: '<svg class="lucide lucide-flag" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></svg>',
   trophy: '<svg class="lucide lucide-trophy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg>',
@@ -2729,13 +2740,19 @@ const TAB_NOTE = {
 const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer.'
   : n <= 200 ? 'The jumps start to outgrow a stock bike: upgrades from the Store help.' : 'Huge jumps: you need a well-upgraded bike.';
 const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS];
-function bestLine(d, done) {   // the status line under a card: best time and par, with a check once it's done
+/* Stars: up to 3 per level, kept for good. 1 = finish it, 2 = beat par, 4 = finish with no crashes (all in one ride or over several). */
+const STARS = [[1, 'Finish it'], [2, 'Beat par'], [4, 'No crashes']];
+function starsOf(d) { const b = BEST[d.id]; if (!b || d.practice || d.endless || b.time == null) return 0; return (b.st | 0) | 1 | (b.time <= d.par ? 2 : 0); }
+const starCount = st => (st & 1) + (st >> 1 & 1) + (st >> 2 & 1);
+const sumStars = list => list.reduce((n, d) => n + starCount(starsOf(d)), 0);
+function starRow(d) { const st = starsOf(d), n = starCount(st);
+  return `<span class="stars" role="img" aria-label="${n} of 3 stars">` + STARS.map(([b]) => `<i${st & b ? ' class="on"' : ''}>${ICON.star}</i>`).join('') + '</span>'; }
+function bestLine(d, done) {   // the status line under a card: stars, best time and par once it's done
   const best = BEST[d.id];
   if (d.practice) return 'Practice · never ends';
   if (d.endless) return best ? 'Best: ' + best.dist + ' m · ' + best.score.toLocaleString() + ' pts' : 'Three lives · no run yet';
   if (!best) return (done ? ICON.check + 'Done · par ' : 'Par ') + fmtTime(d.par);
-  const under = best.time <= d.par;
-  return ICON.check + 'Best ' + fmtTime(best.time) + ' · par ' + fmtTime(d.par) + (under ? ' <span class="under">' + ICON.trophy + 'Under par</span>' : '');
+  return starRow(d) + 'Best ' + fmtTime(best.time) + ' · par ' + fmtTime(d.par);
 }
 /* What the big button at the top starts: carry on where you left off. */
 function nextUp() {
@@ -2778,7 +2795,8 @@ function renderLevels() {
       pb.setAttribute('aria-label', 'Levels ' + a + ' to ' + z + (all ? ', all done' : here ? ', your next level is here' : a > nextN ? ', locked' : ''));
       pb.setAttribute('aria-pressed', p === diffPage); pb.addEventListener('click', () => { diffPage = p; renderLevels(); $('levelList').querySelector('[aria-pressed=true]').focus(); }); nav.appendChild(pb); }
     el.appendChild(nav);
-    const a = diffPage * DIFF_PAGE + 1; groupHead(el, 'Levels ' + a + ' to ' + (a + DIFF_PAGE - 1), DIFF_TIER(a));
+    const a = diffPage * DIFF_PAGE + 1, pageList = DIFF.slice(a - 1, a - 1 + DIFF_PAGE);
+    groupHead(el, 'Levels ' + a + ' to ' + (a + DIFF_PAGE - 1), sumStars(pageList) + ' of ' + DIFF_PAGE * 3 + ' stars · ' + DIFF_TIER(a));
     DIFF.slice(diffPage * DIFF_PAGE, (diffPage + 1) * DIFF_PAGE).forEach(d => {
       const open = diffOpen(d.diff), isDone = d.diff <= done, isNext = d.diff === nextN && !isDone;
       const st = DIFF_STYLES[d.style], tag = isNext ? '<span class="pill2 nextpill">Up next</span>' : d.boss ? '<span class="pill2">' + ICON.flag + 'Big finish</span>' : '';
@@ -2786,14 +2804,14 @@ function renderLevels() {
         + (open ? `<small>${d.place} · ${d.blurb}</small><em>${isDone ? bestLine(d, true) : 'Par ' + fmtTime(d.par)}</em>` : `<small>${d.place}</small><em>Locked · finish Level ${d.diff - 1} first</em>`);
       const b = card(d, (isDone ? 'done' : '') + (isNext ? ' next' : '') + (open ? '' : ' locked'), html,
         () => { if (!diffOpen(d.diff)) { toast('Finish Level ' + (d.diff - 1) + ' first'); return; } SND.init(); startTrack(d); });
-      b.setAttribute('aria-label', d.name + ', ' + d.sub + ', ' + d.place + (isDone ? ', done' : isNext ? ', up next' : open ? '' : ', locked'));
+      b.setAttribute('aria-label', d.name + ', ' + d.sub + ', ' + d.place + (isDone ? ', done' + (BEST[d.id] ? ', ' + starCount(starsOf(d)) + ' of 3 stars' : '') : isNext ? ', up next' : open ? '' : ', locked'));
       if (!open) b.setAttribute('aria-disabled', 'true');
       el.appendChild(b);
     });
     return;
   }
   if (menuTab === 'world') {   // Plumber's Paradise: its own list of levels, unlocked one by one
-    groupHead(el, WORLD_NAME, worldDone + ' of ' + WORLD.length + ' done');
+    groupHead(el, WORLD_NAME, worldDone + ' of ' + WORLD.length + ' done · ' + sumStars(WORLD) + ' of ' + WORLD.length * 3 + ' stars');
     WORLD.forEach(d => {
       const open = worldOpen(d), prev = WORLD[d.wl - 1], isDone = d.wl < worldDone, isNext = d.wl === worldDone;
       const html = `<span class="lvtop"><b>${open ? '' : ICON.lock}${d.wl + 1}. ${d.name}</b>${isNext ? '<span class="pill2 nextpill">Up next</span>' : ''}</span>`
@@ -2813,7 +2831,7 @@ function renderLevels() {
   }
   for (let s = 1; s <= 4; s++) {   // tracks, grouped easiest first
     const list = TRACKS_BY_SKILL.filter(d => TRACK_SKILL[d.id] === s); if (!list.length) continue;
-    groupHead(el, '<span class="skill s' + s + '" aria-hidden="true">' + '<i></i>'.repeat(4) + '</span>' + SKILL_NAME[s], list.filter(d => BEST[d.id]).length + ' of ' + list.length + ' done');
+    groupHead(el, '<span class="skill s' + s + '" aria-hidden="true">' + '<i></i>'.repeat(4) + '</span>' + SKILL_NAME[s], list.filter(d => BEST[d.id]).length + ' of ' + list.length + ' done · ' + sumStars(list) + ' of ' + list.length * 3 + ' stars');
     list.forEach(d => el.appendChild(card(d, BEST[d.id] ? 'done' : '', `<span class="lvtop"><b>${d.name}</b></span><small>${d.blurb}</small><em>${bestLine(d)}</em>`, () => { SND.init(); startTrack(d); })));
   }
 }
@@ -2855,16 +2873,18 @@ function showResults() {
   const d = trackDef, t = run.time, dist = Math.round(run.best / PX_PER_M);
   if (run.failed) {   // out of lives on a Difficulty level
     $('resTitle').textContent = 'Out of lives';
-    $('resMedal').innerHTML = 'You crashed 5 times on ' + d.name + '. Start it again with 5 fresh lives.';
+    $('resMedal').innerHTML = 'You crashed 5 times on ' + d.name + '. Start it again with 5 fresh lives.'; $('resStars').innerHTML = '';
     $('resStats').innerHTML = [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Coins', '+' + run.coins.toLocaleString()]]
       .map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
     $('btnNext').textContent = 'Try ' + d.name + ' again';
     SND.engine(0, 0, false); showScreen('scrResults'); return;
   }
+  const rated = !d.endless && !d.practice, oldSt = rated ? starsOf(d) : 0, runSt = rated ? 1 | (t <= d.par ? 2 : 0) | (run.crashes === 0 ? 4 : 0) : 0;
   const prev = BEST[d.id]; let isBest = false;
   if (d.endless) { if (!prev || dist > prev.dist) { BEST[d.id] = { dist, score: run.score }; isBest = true; } }
   else if (!prev || t < prev.time) { BEST[d.id] = { time: t, score: Math.max(run.score, prev ? prev.score : 0) }; isBest = true; }
   else if (run.score > prev.score) { prev.score = run.score; }
+  if (rated) BEST[d.id].st = oldSt | runSt;
   save();
   $('resTitle').textContent = d.endless ? 'Run over' : d.name + ' complete';
   const trophy = '<svg class="lucide lucide-trophy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" /><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" /><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" /><path d="M4 22h16" /><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" /><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" /></svg>';
@@ -2872,6 +2892,11 @@ function showResults() {
   if (d.practice) medal = 'Practice run';
   else if (!d.endless) medal = t <= d.par ? 'Gold — beat par ' + fmtTime(d.par) : t <= d.par * 1.3 ? 'Silver — par is ' + fmtTime(d.par) : 'Bronze — par is ' + fmtTime(d.par);
   $('resMedal').innerHTML = d.endless ? (isBest ? trophy + ' New best distance' : '') : trophy + ' ' + medal + (isBest ? ' · New best time' : '');
+  // this ride's stars: lit if earned now, "New" the first time, and a note for any you already had from an earlier ride
+  $('resStars').innerHTML = rated ? STARS.map(([b, label]) => {
+    const now = runSt & b, had = oldSt & b, txt = b === 2 ? label + ' ' + fmtTime(d.par) : label;
+    return `<li class="${now || had ? 'on' : ''}">${ICON.star}<span>${txt}</span><small>${now ? (had ? 'Got it' : 'New star') : had ? 'Earned before' : 'Not yet'}</small></li>`; }).join('') : '';
+  $('resStars').setAttribute('aria-label', 'Stars: ' + starCount(oldSt | runSt) + ' of 3');
   const rows = d.endless ? [['Distance', dist + ' m'], ['Trick score', run.score.toLocaleString()], ['Time', fmtTime(t)]]
     : [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Best time', fmtTime(BEST[d.id].time)]];
   if (run.oneUp) rows.push(['1-UP', 'Extra life saved (' + G.oneUps + ' banked)']);
@@ -3164,7 +3189,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-11a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-11b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
