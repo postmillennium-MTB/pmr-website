@@ -6,15 +6,30 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="icon" type="image/png" href="/favicon-32x32.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <title>JBike6 — Bicycle Dynamics Workbench</title>
-  <meta name="description" content="An interactive bicycle stability workbench based on the Whipple–Carvallo model.">
-  <meta name="robots" content="noindex">
+  <title>JBike6 Bicycle Dynamics Workbench — Post Millennium Renaissance</title>
+  <meta name="description" content="Why a bicycle balances itself. Change geometry, mass and speed and watch the wobble, capsize and self-stable speeds move, from the Whipple bicycle model checked against the original JBike6 MATLAB.">
+
+  <!-- Open Graph / link preview -->
+  <meta property="og:type" content="website">
   <link rel="canonical" href="https://www.postmillenniumrenaissance.com/JBike6/">
+  <meta property="og:url" content="https://www.postmillenniumrenaissance.com/JBike6/">
+  <meta property="og:title" content="JBike6 Bicycle Dynamics Workbench — Post Millennium Renaissance">
+  <meta property="og:description" content="Why a bicycle balances itself. Change geometry, mass and speed and watch the wobble, capsize and self-stable speeds move, from the Whipple bicycle model checked against the original JBike6 MATLAB.">
+  <meta property="og:image" content="https://www.postmillenniumrenaissance.com/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="JBike6 Bicycle Dynamics Workbench — Post Millennium Renaissance">
+  <meta name="twitter:description" content="Why a bicycle balances itself. Change geometry, mass and speed and watch the wobble, capsize and self-stable speeds move, from the Whipple bicycle model checked against the original JBike6 MATLAB.">
+  <meta name="twitter:image" content="https://www.postmillenniumrenaissance.com/og-image.jpg">
 
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; overflow: hidden; background: #f4f5f7; }
     iframe { display: block; width: 100%; height: 100vh; border: none; }
+    /* iPhone Safari: 100vh includes the hidden toolbar, so the bottom of the
+       app would sit under it. 100dvh tracks the visible height. */
+    @supports (height: 100dvh) { iframe { height: 100dvh; } }
   </style>
 </head>
 <body>
@@ -24,5 +39,6 @@
       if (window.location.hash) f.src += window.location.hash;
     });
   </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
