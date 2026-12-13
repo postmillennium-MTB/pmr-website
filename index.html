@@ -1027,8 +1027,8 @@
   /* GROUP CARD: a card that opens into its child cards (e.g. Bike Parks).
      Same size and look as every other card; the +/x sits where the share
      button sits on a normal card. */
-  .group-hit { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
-  .group-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .group-hit, .more-hit { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+  .group-hit:focus-visible, .more-hit:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
   .group-mark {
     position: absolute; top: 1.125rem; right: 1.125rem; z-index: 2; pointer-events: none;
     width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
@@ -1037,8 +1037,19 @@
   }
   .group-card:hover .group-mark { border-color: var(--text-muted); }
   .group-mark svg { width: 14px; height: 14px; transition: transform 0.3s ease; }
-  .group-card.open .group-mark svg { transform: rotate(45deg); }
+  .group-card.open .group-mark svg, .more-card.open .group-mark svg { transform: rotate(45deg); }
+  .more-card:hover .group-mark { border-color: var(--text-muted); }
   .tool-child[hidden] { display: none; }
+  /* Extras behind the "Show more" card. .tool-card sets display:block, which
+     would beat the browser's own [hidden] rule, so hide them here. Where the
+     browser supports hidden="until-found", the card is instead taken out of
+     the grid and shrunk to nothing (not display:none), so the browser's Find
+     can still reach its text and open the list. */
+  .tool-extra[hidden]:not([hidden="until-found"]) { display: none; }
+  .tool-extra[hidden="until-found"] {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
   /* optional country/emblem icon: bottom-right, so it adds no height */
   .tool-icon { position: absolute; right: calc(1.5rem + var(--icon-r, 0px)); bottom: calc(1.5rem + var(--icon-b, 0px)); width: var(--icon-size, 38px); height: var(--icon-size, 38px); color: var(--accent); pointer-events: none; transition: color 0.5s ease; }
   .tool-icon svg { display: block; width: 100%; height: 100%; fill: currentColor; }
@@ -1524,6 +1535,14 @@
        sitemap line).  ─── TO REORDER ───  move its entry up or down;
        the grid renders in list order.
 
+       ─── FEATURED (the first cards, before "Show more") ───
+         Give an entry  featured: N  (1 = first) to show it in the top
+         group; the number sets its place there. Every other entry waits
+         behind the "Show N more tools" card, in list order. To change
+         the lineup, add or remove a featured number: the card count and
+         the "Show more" label follow by themselves. The More card's own
+         words are in PMR_MORE_CARD, right after this list.
+
        Why a list instead of 21 blocks of markup: each tool's name and
        path used to be typed out eight times inside its own card (the
        link href, the card's data-tool-id, the aria-label, the visible
@@ -1532,6 +1551,8 @@
        they cannot drift apart from each other.
 
        FIELD NOTES
+         featured — optional. A number puts the card in the top group,
+                at that place (see FEATURED above).
          path — must start and end with "/" and match the folder name.
                 It is also the card's identity for the saved drag order,
                 so changing a path resets that visitor's custom order.
@@ -1544,19 +1565,19 @@
   ═══════════════════════════════════════════════════════════════ -->
   <script>
   window.PMR_TOOLS = [
-    { path: "/wheel-lab/",
+    { path: "/wheel-lab/", featured: 1,
       tag:  "Wheel mechanics",
       name: "Wheel Strength Lab",
       desc: "The workshop: why one wheel is stronger, what gives first, and what-if builds. Ford’s Mode Matrix." },
-    { path: "/atlas/",
+    { path: "/atlas/", featured: 2,
       tag:  "IP research",
       name: "MTB Patent Atlas",
       desc: "Mountain bike intellectual property and innovation." },
-    { path: "/roi/",
+    { path: "/roi/", featured: 5,
       tag:  "Trail economics",
       name: "Trail Investment ROI Calculator",
       desc: "Economic impact modeling for trail projects, ROI." },
-    { path: "/studies/",
+    { path: "/studies/", featured: 3,
       tag:  "Trail economics",
       name: "Trail Visitor Spending Ledger",
       desc: "What non-local and local mountain bikers actually spend in the community." },
@@ -1568,7 +1589,7 @@
     // (each a normal card, same four fields) instead of linking anywhere.
     // id is the group's identity for the saved drag order; children are
     // never draggable and always sit right after their group.
-    { id:   "bike-parks",
+    { id:   "bike-parks", featured: 4,
       tag:  "Destinations",
       name: "Bike Parks",
       desc: "Lift-served bike parks. Pick USA, Canada, New Zealand or Europe.",
@@ -1607,7 +1628,7 @@
       tag:  "Data visualization",
       name: "Sports Popularity Over Time",
       desc: "Pickleball, mountain biking, skateboarding: who’s growing and who’s fading?" },
-    { path: "/wheel-comparison-widget2/",
+    { path: "/wheel-comparison-widget2/", featured: 7,
       tag:  "Wheel mechanics",
       name: "Wheel Strength Comparison Tool",
       desc: "The quick answer: which hub builds the stronger rear wheel, 148×12 or 157×12, and by how much. Matt Ford’s research." },
@@ -1627,7 +1648,7 @@
       tag:  "Trail advocacy",
       name: "Trail Partnership Atlas",
       desc: "Compares Front Range Colorado towns on nonprofit trail-advocacy partnerships." },
-    { path: "/trail-advocacy-atlas/",
+    { path: "/trail-advocacy-atlas/", featured: 6,
       tag:  "Trail advocacy",
       name: "Trail Advocacy Atlas",
       desc: "A working directory of nonprofit MTB trail advocacy organizations across the USA." },
@@ -1648,6 +1669,16 @@
       name: "The Viscosity Ledger",
       desc: "What happens when things heat up?" },
   ];
+
+  // Words on the "Show more" card. {n} becomes the number of tools it hides.
+  window.PMR_MORE_CARD = {
+    tag:      "All tools",
+    nameShut: "Show {n} more tools",
+    descShut: "Suspension, geometry, tires, trail data, economics and more.",
+    nameOpen: "Show fewer tools",
+    descOpen: "Back to the featured tools."
+  };
+  // ═══ END OF DATA ═══ (the homepage tool list ends here; logic below)
 
   (function () {
     var grid = document.getElementById('tools-grid');
@@ -1723,9 +1754,30 @@
 
     function render(tool) { return tool.children ? groupHTML(tool) : cardHTML(tool, null); }
 
+    // Featured tools first, sorted by their featured number, then the
+    // "Show more" card, then everything else in list order. The cards
+    // after the More card are built hidden and marked .tool-extra.
+    var FEATURED = window.PMR_TOOLS.filter(function (t) { return t.featured; })
+                     .sort(function (a, b) { return a.featured - b.featured; });
+    var EXTRAS   = window.PMR_TOOLS.filter(function (t) { return !t.featured; });
+    var MORE     = window.PMR_MORE_CARD || {};
+
+    function moreHTML() {
+      return '' +
+        '<div class="tool-card more-card" data-tool-id="more">' +
+          '<button type="button" class="card-hit more-hit" draggable="false" aria-expanded="false"></button>' +
+          '<div class="tool-tag">'  + esc(MORE.tag || '') + '</div>' +
+          '<div class="tool-name"></div>' +
+          '<p class="tool-desc"></p>' +
+          '<span class="group-mark" aria-hidden="true">' + ICON_PLUS + '</span>' +
+        '</div>';
+    }
+
     // One assignment rather than 21 appends: the grid is built off-screen
     // and swapped in once, so the browser only lays out the section once.
-    grid.innerHTML = window.PMR_TOOLS.map(render).join('');
+    grid.innerHTML = FEATURED.map(render).join('') +
+                     (EXTRAS.length ? moreHTML() : '') +
+                     EXTRAS.map(render).join('');
 
     // Open / close a group. Its children are the cards that follow it.
     // The other cards are not just re-flowed: each one is animated from where
@@ -1791,6 +1843,69 @@
       var open = grid.querySelector('.group-card.open');
       if (open) { setGroup(open, false); open.querySelector('.group-hit').focus(); }
     });
+
+    // ── "Show more" card ─────────────────────────────────────────────
+    // Every card after it is an extra: hidden until the card is pressed.
+    // hidden="until-found" (where the browser supports it) keeps the
+    // extras findable with the browser's Find: a match opens them all.
+    // The page always starts shut; /#all-tools opens it, for links from
+    // articles that should land on the full list.
+    var more = grid.querySelector('.more-card');
+    if (!more) return;
+    var moreHit = more.querySelector('.more-hit');
+    var EXTRA_EL = [];
+    for (var n = more.nextElementSibling; n; n = n.nextElementSibling) { n.classList.add('tool-extra'); EXTRA_EL.push(n); }
+    var EXTRA_TOP = EXTRA_EL.filter(function (c) { return !c.classList.contains('tool-child'); });
+    var UNTIL_FOUND = 'onbeforematch' in document.body;
+    var ALL_HASH = '#all-tools';
+
+    function hideExtra(c) { if (UNTIL_FOUND) c.setAttribute('hidden', 'until-found'); else c.hidden = true; }
+    function label(open) {
+      var name = (open ? MORE.nameOpen : MORE.nameShut) || '';
+      name = name.replace('{n}', EXTRA_TOP.length);
+      more.querySelector('.tool-name').textContent = name;
+      more.querySelector('.tool-desc').textContent = (open ? MORE.descOpen : MORE.descShut) || '';
+      moreHit.setAttribute('aria-label', name);
+      moreHit.setAttribute('aria-expanded', open ? 'true' : 'false');
+      more.classList.toggle('open', open);
+    }
+    function setMore(open) {
+      if (open === more.classList.contains('open')) return;
+      label(open);
+      if (open) {
+        EXTRA_TOP.forEach(function (c, i) {
+          c.hidden = false;
+          if (!calm && c.animate) c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+                                            { duration: 360, delay: Math.min(i, 12) * 35, easing: EASE, fill: 'backwards' });
+        });
+      } else {
+        // Shut any group among the extras too, so its children hide with it.
+        EXTRA_EL.forEach(function (c) {
+          if (c.classList.contains('group-card')) {
+            c.classList.remove('open');
+            var h = c.querySelector('.group-hit'); if (h) h.setAttribute('aria-expanded', 'false');
+          }
+          if (c.classList.contains('tool-child')) c.hidden = true; else hideExtra(c);
+        });
+      }
+    }
+
+    EXTRA_TOP.forEach(function (c) {
+      hideExtra(c);
+      // The browser's Find landed inside a hidden extra: open them all.
+      c.addEventListener('beforematch', function () { setMore(true); });
+    });
+    label(false);
+    moreHit.addEventListener('click', function () { setMore(!more.classList.contains('open')); });
+
+    function fromHash() {
+      if (location.hash !== ALL_HASH) return;
+      setMore(true);
+      var sec = document.getElementById('tools');
+      if (sec) sec.scrollIntoView();
+    }
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
   }());
   </script>
 
@@ -2689,6 +2804,9 @@
      A card dropped onto another SWAPS positions with it.
      Order is saved per-browser in localStorage — this only changes
      what THIS visitor sees; it doesn't change the order for anyone else.
+     Cards swap only within their own group: the featured cards before
+     the "Show more" card, or the extras after it. A saved order from
+     before the split keeps its order within each group.
 ═══════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
@@ -2697,13 +2815,18 @@
   var resetBtn = document.getElementById('grid-reset-btn');
   if (!grid) return;
 
+  var CARD_SEL = '.tool-card:not(.tool-child):not(.more-card)';
+  var more = grid.querySelector('.more-card');
+  function isExtra(c) { return c.classList.contains('tool-extra'); }
+  function sameGroup(a, b) { return isExtra(a) === isExtra(b); }
+
   var DEFAULT_ORDER = Array.prototype.map.call(
-    grid.querySelectorAll('.tool-card:not(.tool-child)'),
+    grid.querySelectorAll(CARD_SEL),
     function (c) { return c.getAttribute('data-tool-id'); }
   );
 
   function getCards() {
-    return Array.prototype.slice.call(grid.querySelectorAll('.tool-card:not(.tool-child)'));
+    return Array.prototype.slice.call(grid.querySelectorAll(CARD_SEL));
   }
 
   // Child cards (inside a group) are not part of the saved order. Their
@@ -2728,9 +2851,12 @@
     var cards = getCards();
     var byId = {};
     cards.forEach(function (c) { byId[c.getAttribute('data-tool-id')] = c; });
-    order.forEach(function (id) {
-      if (byId[id]) grid.appendChild(byId[id]);
-    });
+    // Featured cards in saved order, then the More card, then the extras
+    // in saved order: the saved order never moves a card across groups.
+    var ordered = order.map(function (id) { return byId[id]; }).filter(Boolean);
+    ordered.filter(function (c) { return !isExtra(c); }).forEach(function (c) { grid.appendChild(c); });
+    if (more) grid.appendChild(more);
+    ordered.filter(isExtra).forEach(function (c) { grid.appendChild(c); });
     placeChildren();
     updateResetVisibility();
   }
@@ -2817,7 +2943,7 @@
     card.addEventListener('dragover', function (e) {
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
-      if (dragSrc && dragSrc !== card) card.classList.add('drag-over');
+      if (dragSrc && dragSrc !== card && sameGroup(dragSrc, card)) card.classList.add('drag-over');
     });
 
     card.addEventListener('dragleave', function () {
@@ -2827,7 +2953,7 @@
     card.addEventListener('drop', function (e) {
       e.preventDefault();
       card.classList.remove('drag-over');
-      if (dragSrc && dragSrc !== card) {
+      if (dragSrc && dragSrc !== card && sameGroup(dragSrc, card)) {
         swapCards(dragSrc, card);
         saveOrder();
       }
@@ -2870,7 +2996,8 @@
       // Temporarily hide the dragged card from hit-testing so elementFromPoint
       // can see the card underneath the finger
       var target = document.elementFromPoint(t.clientX, t.clientY);
-      var targetCard = target && target.closest ? target.closest('.tool-card:not(.tool-child)') : null;
+      var targetCard = target && target.closest ? target.closest(CARD_SEL) : null;
+      if (targetCard && !sameGroup(card, targetCard)) targetCard = null;
 
       getCards().forEach(function (c) { if (c !== card) c.classList.remove('drag-over'); });
       if (targetCard && targetCard !== card) targetCard.classList.add('drag-over');
@@ -2884,7 +3011,8 @@
         card.style.transform = '';
         card.classList.remove('touch-dragging');
         var target = document.elementFromPoint(t.clientX, t.clientY);
-        var targetCard = target && target.closest ? target.closest('.tool-card:not(.tool-child)') : null;
+        var targetCard = target && target.closest ? target.closest(CARD_SEL) : null;
+      if (targetCard && !sameGroup(card, targetCard)) targetCard = null;
         getCards().forEach(function (c) { c.classList.remove('drag-over'); });
         if (targetCard && targetCard !== card) {
           swapCards(card, targetCard);
