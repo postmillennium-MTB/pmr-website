@@ -1792,9 +1792,13 @@ function groundTricks(b, playing, dt) {
   const was = b.mode || 0; let m = 0;
   if (playing && (rT || fT)) {
     const leanW = !IN.wheelie && IN.lean > 0.5 && IN.brake < 0.5 && (IN.throttle > 0.2 || v > 120);   // leaning back on the ground pops a wheelie too
-    if ((IN.wheelie || leanW) && rT && Math.abs(sl) < WHEELIE.maxSlope) m = 1;   // jump faces: ride them normally, pick it back up after
+    // hysteresis: once a wheelie is up, a bump or a steeper face does not drop it (that flicker made the rider shake)
+    if ((IN.wheelie || leanW) && rT && Math.abs(sl) < WHEELIE.maxSlope + (was === 1 ? 0.1 : 0)) m = 1;   // jump faces: ride them normally, pick it back up after
     else if (!IN.wheelie && (IN.brake > 0.5 || IN.stoppie) && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
   }
+  // a mode only ends after it has failed for 0.15 s straight (wheel skipping over a bump), and a new one only starts after 0.1 s of holding
+  if (m !== was) { b.modeT = (b.modeT || 0) + dt; const need = was && !(playing && (rT || fT)) ? 0 : was ? 0.15 : IN.wheelie || IN.stoppie ? 0 : 0.1; if (b.modeT < need && playing && !b.crashed) m = was; else b.modeT = 0; }
+  else b.modeT = 0;
   b.mode = m;
   const g = b.gt || (b.gt = { m: 0, t: 0 });
   if (m && m === g.m) { if (m === 1 ? rel > WHEELIE.show && !fT : rel < STOPPIE.show && !rT) g.t += dt; }
@@ -3189,7 +3193,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-11b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-13a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
