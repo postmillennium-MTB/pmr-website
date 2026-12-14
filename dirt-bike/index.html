@@ -597,8 +597,8 @@ const SPIN = { time: 0.6, minTime: 0.22, buffer: 0.45, pts: 800, names: ['360', 
 /* Ground tricks, the same on every difficulty. Wheelie: hold the button and the bike holds the nose up at
    `angle` (rad above the ground) and can never loop out; gas is added if you are not on it. Stoppie: brake at
    low speed (under `vMax` px/s) and the back wheel lifts by itself, held at `angle`, never past `max`. */
-const WHEELIE = { maxSlope: 0.3, angle: 0.5, leanAdj: 0.12, max: 0.62, K: 260, gas: 0.6, minT: 0.5, rate: 80, show: 0.25 };
-const STOPPIE = { brake: 0.3, angle: -0.42, max: -0.52, K: 260, vMin: 70, vMax: 380, vEnd: 15, minT: 0.25, base: 150, rate: 100, show: -0.15 };
+const WHEELIE = { maxSlope: 0.42, angle: 0.5, leanAdj: 0.12, max: 0.62, K: 260, gas: 0.6, minT: 0.3, rate: 80, show: 0.25 };
+const STOPPIE = { brake: 0.3, angle: -0.42, max: -0.52, K: 260, vMin: 40, vMax: 650, vEnd: 15, minT: 0.25, base: 150, rate: 100, show: -0.15 };
 
 /* Tracks: feature lists, built left to right.
    flat L | slope L dh | rollers n amp wl | whoops n amp wl | hill h L
@@ -762,52 +762,67 @@ const TRACKS = [
 /* Plumber's Paradise: a world of eleven retro platform levels, unlocked one by one, each ending at the flagpole. Original art and names, a nod to classic 8-bit platformers. */
 const WORLD_NAME = "Plumber's Paradise";
 const WORLD = [
-  { id:'plumber', theme:'retro', name:'Brick Meadow', blurb:'Jump up onto floating brick platforms, ride across and hop off. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
-    ['flat',500],['rollers',3,22,240],['flat',700],['blocks',75,220,[[170,90,650]],0,0,420],['flat',500],['table',70,210,200,270],['flat',450],
-    ['cp'],['flat',700],['blocks',85,240,[[170,100,650],[80,90,320]],0,0,520],['flat',500],['whoops',6,10,100],['flat',450],
-    ['cp'],['flat',700],['blocks',90,250,[[170,105,650],[80,95,300],[80,85,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'cloudhop', theme:'retrosky', name:'Cloud Hop', blurb:'High in the sky: hop from cloud to cloud. Miss and you drop into the cloud sea.', seed:411, f:[
-    ['flat',700],['blocks',70,220,[[150,85,650],[80,75,300]],0,0,420],['flat',450],['double',65,200,170,62,280],['flat',400],
-    ['cp'],['flat',700],['blocks',80,240,[[160,95,650],[80,85,300],[80,75,320]],0,0,480],['flat',450],['rollers',4,22,240],['flat',400],
-    ['cp'],['flat',700],['blocks',85,250,[[160,100,650],[80,90,260],[80,80,280],[80,70,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'underbricks', theme:'retrocave', name:'Under the Bricks', blurb:'Down underground: blue bricks, rocky whoops and step-ups in the dark.', seed:421, f:[
-    ['flat',500],['whoops',6,10,100],['flat',700],['blocks',65,220,[[150,80,650]],0,0,420],['flat',450],['stepup',60,240],['flat',350],
-    ['cp'],['flat',400],['rocks',500,12],['flat',350],['blocks',80,240,[[150,95,650],[80,85,320]],0,0,520],['flat',450],
-    ['cp'],['flat',400],['stepdown',50,200,520],['flat',700],['blocks',85,250,[[160,100,650],[80,90,300],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'sandysteps', theme:'retrodesert', name:'Sandy Steps', blurb:'A sunny desert of sandstone stairs, tabletops and floating blocks.', seed:431, f:[
-    ['flat',500],['stairs',2,50,220,240],['flat',700],['blocks',75,230,[[160,90,650],[80,80,320]],0,0,460],['flat',450],
-    ['cp'],['flat',400],['table',80,220,220,280],['flat',400],['double',75,215,190,72,300],['flat',700],['blocks',90,250,[[170,105,650],[80,95,300]],0,0,520],['flat',450],
-    ['cp'],['flat',400],['stairs',3,50,220,240],['flat',700],['blocks',85,250,[[160,100,650],[80,90,280],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'frosty', theme:'retroice', name:'Frosty Blocks', blurb:'Ice blocks and snowy whale tails. Long chains of platforms to hop across.', seed:441, f:[
-    ['flat',500],['whaletail',60,212],['flat',700],['blocks',80,230,[[160,95,650],[80,85,320]],0,0,460],['flat',450],
-    ['cp'],['flat',400],['rollers',4,24,240],['flat',700],['blocks',85,250,[[170,100,650],[80,90,300],[80,80,320]],0,0,500],['flat',450],
-    ['cp'],['flat',400],['whaletail',75,230],['flat',700],['blocks',95,260,[[170,110,650],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'reef', theme:'retroreef', name:'Coral Reef Run', blurb:'Underwater on a coral reef, inspired by Australia\'s Great Barrier Reef. Lighter gravity: floaty jumps over coral platforms.', seed:461, f:[
-    ['flat',500],['rollers',4,20,260],['flat',700],['blocks',75,230,[[170,90,700],[80,80,320],[80,70,320]],0,0,460],['flat',500],['table',70,220,220,280],['flat',500],
-    ['cp'],['flat',700],['blocks',85,240,[[170,100,700],[80,90,300],[80,80,300],[80,70,320]],0,0,480],['flat',500],['whoops',6,10,110],['flat',500],
-    ['cp'],['flat',700],['blocks',90,250,[[180,105,700],[80,95,300],[80,85,300]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'polar', theme:'retropolar', name:'Polar Plunge', blurb:'Antarctica under the southern lights: ice blocks, penguins and gaps over freezing water.', seed:471, f:[
-    ['flat',500],['whaletail',60,212],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320],[80,80,320]],0,0,480],['flat',500],
-    ['cp'],['flat',500],['canyon',85,250,300,280,55,420],['flat',500],['rollers',4,24,240],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',500],
-    ['cp'],['flat',500],['whaletail',75,230],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'blossom', theme:'retrojapan', name:'Blossom Steps', blurb:'Spring in Kyoto, Japan: temple steps, cherry blossoms, a pagoda and red lacquer blocks.', seed:481, f:[
-    ['flat',500],['stairs',2,45,210,240],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320]],0,0,480],['flat',500],
-    ['cp'],['flat',500],['stairs',3,45,210,240],['flat',500],['stepdown',50,200,520],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,320]],0,0,500],['flat',500],
-    ['cp'],['flat',500],['double',75,215,190,72,300],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'jungletemple', theme:'retrojungle', name:'Jungle Temple', blurb:'Mossy stone blocks in a rainforest, inspired by the Maya pyramids of Chichén Itzá, Mexico.', seed:491, f:[
-    ['flat',500],['rocks',400,10],['flat',500],['climb',200,380],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320],[80,80,320]],0,0,480],['flat',500],
-    ['cp'],['flat',500],['canyon',85,250,320,280,55,420],['flat',500],['whoops',6,10,100],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300]],0,0,500],['flat',500],
-    ['cp'],['flat',500],['slope',800,-200],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'rooftops', theme:'retrocity', name:'Rooftop Rush', blurb:'New York City at night: jump between brick rooftops high above the streets.', seed:501, f:[
-    ['flat',500],['table',70,210,200,270],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320]],0,0,480],['flat',500],['gap',70,220,180,120,65,300],['flat',500],
-    ['cp'],['flat',500],['double',75,215,190,72,300],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',500],
-    ['cp'],['flat',500],['gap',80,230,200,140,75,320],['flat',700],['blocks',100,260,[[180,115,680],[80,105,280],[80,95,280],[80,85,280],[80,75,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'lavacastle', theme:'retrocastle', name:'Lava Castle', blurb:'The final castle: stone blocks over lava and a giant lava gap. Reach the flag!', seed:451, f:[
-    ['flat',700],['blocks',85,240,[[170,100,650],[80,90,300]],0,0,480],['flat',450],['canyon',90,250,340,300,60,420],['flat',450],
-    ['cp'],['flat',700],['blocks',90,250,[[170,105,650],[80,95,280],[80,85,300]],0,0,500],['flat',450],['stepdown',55,220,560],['flat',400],
-    ['cp'],['flat',700],['blocks',95,260,[[170,110,650],[80,100,260],[80,90,260],[80,80,320]],0,0,520],['flat',800],['flagpole',120,260] ]},
+  // Each level has its own terrain mix and one big set piece, so no two ride alike.
+  { id:'plumber', theme:'retro', name:'Brick Meadow', blurb:'Rolling green meadow: hop onto floating bricks, ride across and jump off. The easy one to start. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
+    ['flat',500],['rollers',3,22,240],['flat',700],['blocks',75,220,[[170,90,1500]],0,0,420],['flat',500],['table',70,210,200,270],['flat',450],
+    ['cp'],['flat',700],['blocks',85,240,[[170,100,1500],[80,90,320]],0,0,520],['flat',500],['whoops',6,10,100],['flat',450],
+    ['cp'],['flat',700],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'cloudhop', theme:'retrosky', name:'Cloud Hop', blurb:'High in the sky, all air: a run of doubles, long cloud-to-cloud hops and a huge gap over the cloud sea. Miss and you drop.', seed:411, f:[
+    ['flat',600],['double',65,200,170,62,280],['flat',250],['double',70,205,185,66,280],['flat',250],['double',75,210,200,70,300],['flat',500],['blocks',70,220,[[150,85,1500],[80,75,300]],0,0,420],['flat',500],
+    ['cp'],['flat',700],['canyon',130,360,390,520,50,540],['flat',500],['blocks',80,240,[[160,95,1500],[80,85,300],[80,75,320]],0,0,480],['flat',450],
+    ['cp'],['flat',700],['gapup',90,230,230,120,110],['flat',500],['blocks',85,250,[[160,100,1500],[80,90,260],[80,80,280],[80,70,320]],0,0,480],['flat',600],['canyon',140,380,410,560,50,560],['flat',600],['flagpole',120,260] ]},
+  { id:'underbricks', theme:'retrocave', name:'Under the Bricks', blurb:'Down underground: a steep staircase of rock, a long whoop tunnel and a rock garden. Mostly ground, very little air.', seed:421, f:[
+    ['flat',500],['whoops',12,11,95],['flat',500],['stairs',4,40,200,230],['flat',500],['climb',380,700],['flat',350],['slope',700,-260],['flat',400],
+    ['cp'],['flat',400],['rocks',700,16],['flat',350],['stepup',70,260],['flat',450],['blocks',70,230,[[150,85,1500]],0,0,420],['flat',350],['rocks',500,14],['flat',350],
+    ['cp'],['flat',450],['stepdown',60,300,640],['flat',500],['whoops',10,12,95],['flat',500],['blocks',85,250,[[160,100,1500],[80,90,300],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'sandysteps', theme:'retrodesert', name:'Sandy Steps', blurb:'Sandstone terraces: a tall staircase up, then a big whale tail out over the dunes.', seed:431, f:[
+    ['flat',500],['stairs',3,55,220,240],['flat',350],['stairs',3,60,220,240],['flat',500],['whaletail',100,240],['flat',500],['hill',140,900],['flat',350],
+    ['cp'],['flat',500],['table',100,240,300,330],['flat',450],['gapup',85,220,200,115,120],['flat',500],['blocks',90,250,[[170,105,1500],[80,95,300]],0,0,520],['flat',450],
+    ['cp'],['flat',450],['stairs',4,55,220,240],['flat',500],['whaletail',110,250],['flat',600],['blocks',85,250,[[160,100,1500],[80,90,280],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'frosty', theme:'retroice', name:'Frosty Blocks', blurb:'A long frozen slope: big rolling hills, a fast downhill and a crevasse jump. Ice blocks to finish.', seed:441, f:[
+    ['flat',450],['hill',120,800],['flat',150],['hill',150,900],['flat',150],['hill',170,1000],['flat',400],['slope',900,-300],['flat',500],['double',90,240,220,86,300],['flat',450],
+    ['cp'],['flat',500],['rollers',6,26,230],['flat',600],['canyon',120,340,420,480,50,520],['flat',450],['blocks',80,230,[[160,95,1500],[80,85,320]],0,0,460],['flat',400],
+    ['cp'],['flat',450],['berm'],['flat',300],['whaletail',80,230],['flat',600],['blocks',95,260,[[170,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'reef', theme:'retroreef', name:'Coral Reef Run', blurb:'Underwater on the Great Barrier Reef: floaty low gravity, huge swells and long glides across wide gaps.', seed:461, f:[
+    ['flat',500],['hill',100,1000],['flat',250],['hill',130,1100],['flat',250],['hill',100,1000],['flat',600],['gap',90,230,400,200,80,320],['flat',500],
+    ['cp'],['flat',600],['table',80,230,300,300],['flat',450],['table',110,260,420,340],['flat',500],['blocks',85,240,[[170,100,1500],[80,90,300],[80,80,300],[80,70,320]],0,0,480],['flat',450],
+    ['cp'],['flat',600],['double',80,230,300,76,330],['flat',300],['double',85,235,320,80,330],['flat',500],['blocks',90,250,[[180,105,1500],[80,95,300],[80,85,300]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'polar', theme:'retropolar', name:'Polar Plunge', blurb:'Antarctica: a huge whale-tail ramp, a steep ice climb and a giant crevasse over freezing water.', seed:471, f:[
+    ['flat',500],['whaletail',90,235],['flat',500],['climb',320,640],['flat',350],['slope',800,-320],['flat',450],['canyon',135,370,410,540,50,560],['flat',500],
+    ['cp'],['flat',500],['rollers',5,24,240],['flat',500],['stepup',75,280],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300]],0,0,500],['flat',450],
+    ['cp'],['flat',500],['whaletail',105,245],['flat',600],['gap',85,220,330,200,75,300],['flat',500],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'blossom', theme:'retrojapan', name:'Blossom Steps', blurb:'Kyoto in spring: temple stairs up and down, step-up gaps and a lacquer bridge over the garden stream.', seed:481, f:[
+    ['flat',500],['stairs',4,45,200,230],['flat',450],['stepdown',60,260,600],['flat',500],['gapup',90,230,230,130,120],['flat',450],
+    ['cp'],['flat',500],['stairs',3,50,210,240],['flat',400],['berm'],['flat',300],['woodgap',125,350,400,500,50,560],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,320]],0,0,500],['flat',400],
+    ['cp'],['flat',500],['stepup',80,280],['flat',450],['stairs',4,50,210,240],['flat',500],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'jungletemple', theme:'retrojungle', name:'Jungle Temple', blurb:'Mossy Maya pyramids: a big stone staircase up, a root-tangled rock garden and a giant wooden bridge gap.', seed:491, f:[
+    ['flat',500],['rocks',500,14],['flat',400],['climb',260,520],['flat',250],['stairs',5,50,210,230],['flat',400],['slope',700,-300],['flat',450],
+    ['cp'],['flat',500],['woodgap',130,360,420,520,50,560],['flat',450],['rocks',450,12],['flat',350],['whoops',8,12,95],['flat',600],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300]],0,0,500],['flat',450],
+    ['cp'],['flat',500],['stepup',75,270],['flat',400],['stairs',4,55,210,230],['flat',350],['stepdown',60,300,640],['flat',600],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'rooftops', theme:'retrocity', name:'Rooftop Rush', blurb:'New York at night: a skyline of rooftop gaps, one after another. Short runs, deep drops, no mercy.', seed:501, f:[
+    ['flat',500],['gap',80,220,220,200,70,260],['flat',450],['gap',85,225,260,220,75,260],['flat',450],['gap',90,230,300,240,80,280],['flat',500],['blocks',85,240,[[170,100,1500],[80,90,320]],0,0,480],['flat',450],
+    ['cp'],['flat',500],['gapup',95,240,240,135,130],['flat',450],['gap',95,235,340,260,85,300],['flat',500],['stepup',80,280],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',450],
+    ['cp'],['flat',500],['gap',100,240,340,280,90,320],['flat',600],['canyon',140,380,410,560,50,560],['flat',500],['blocks',100,260,[[180,115,1500],[80,105,280],[80,95,280],[80,85,280],[80,75,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'lavacastle', theme:'retrocastle', name:'Lava Castle', blurb:'The final castle: steep ramparts, a lava bridge and the biggest gap of all. Reach the flag!', seed:451, f:[
+    ['flat',600],['climb',340,680],['flat',250],['stairs',3,55,210,230],['flat',450],['woodgap',120,350,400,500,50,540],['flat',450],['blocks',85,240,[[170,100,1500],[80,90,300]],0,0,480],['flat',400],
+    ['cp'],['flat',600],['whoops',8,12,95],['flat',400],['stepdown',60,300,640],['flat',450],['canyon',140,380,430,560,50,560],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,280],[80,85,300]],0,0,500],['flat',400],
+    ['cp'],['flat',600],['rocks',450,14],['flat',400],['gapup',95,240,240,135,130],['flat',500],['canyon',150,400,450,580,55,580],['flat',500],['blocks',95,260,[[170,110,1500],[80,100,260],[80,90,260],[80,80,320]],0,0,520],['flat',800],['flagpole',120,260] ]},
 ];
 WORLD.forEach((d, i) => { d.world = 1; d.wl = i; });
+/* Run-up rule for the world levels: a big feature after another jump, or after a checkpoint restart, always gets room to land and build speed first
+   (a fast bike can still be in the air from the last jump when it reaches the next one). */
+WORLD.forEach(d => {
+  const AIR = ['table','double','whaletail','hill','canyon','woodgap','gap','gapup','stepdown','climb','blocks','stepup','treegap'], BIG = ['table','double','whaletail','canyon','woodgap','gap','gapup','blocks','stepup','climb'];
+  const out = []; let prev = 'cp', flat = 0;
+  for (const ft of d.f) {
+    if (ft[0] === 'flat') { flat += ft[1]; continue; }
+    const t = ft[0];
+    if (BIG.includes(t) && (AIR.includes(prev) || prev === 'cp' || prev === 'start')) { const far = ['table','double','whaletail','canyon','woodgap','gap','gapup'].includes(prev), need = t === 'blocks' ? 700 : (['canyon','woodgap','gap','gapup'].includes(t) ? 760 : 650) + (far ? 380 : 0); flat = Math.max(flat, need); }   // (platforms keep exactly 700: more speed just overshoots them)   // a maxed bike flies 1300 px off a kicker
+    if (t === 'blocks' && prev !== 'cp' && prev !== 'blocks') { out.push(['flat', Math.max(flat, 450)]); out.push(['cp']); flat = 700; prev = 'cp'; }   // platforms start fresh from a checkpoint, never straight off a jump
+    if (flat) out.push(['flat', flat]); flat = 0; out.push(ft); prev = t;
+  }
+  if (flat) out.push(['flat', flat]); d.f = out;
+});
 /* Practice: no par, no finish coins. Straight Run is dead flat (wheelies, stoppies, turbo); Jump Practice is only clean jumps on smooth ground. */
 const PRACTICE = [
   { id:'straight', theme:'prairie', name:'Straight Run', icon:'straight', blurb:'Dead flat forever, no jumps. Practice wheelies, stoppies and turbo.', practice:true, gen:'straight', smooth:true, seed:1 },
@@ -1791,13 +1806,13 @@ function groundTricks(b, playing, dt) {
   const v = b.vx * Math.cos(sl) + b.vy * Math.sin(sl), rel = Math.atan2(Math.sin(b.a - sl), Math.cos(b.a - sl));
   const was = b.mode || 0; let m = 0;
   if (playing && (rT || fT)) {
-    const leanW = !IN.wheelie && IN.lean > 0.5 && IN.brake < 0.5 && (IN.throttle > 0.2 || v > 120);   // leaning back on the ground pops a wheelie too
+    const leanW = !IN.wheelie && IN.lean > 0.5 && IN.brake < 0.5 && (IN.throttle > 0.2 || v > 60);   // leaning back on the ground pops a wheelie too
     // hysteresis: once a wheelie is up, a bump or a steeper face does not drop it (that flicker made the rider shake)
     if ((IN.wheelie || leanW) && rT && Math.abs(sl) < WHEELIE.maxSlope + (was === 1 ? 0.1 : 0)) m = 1;   // jump faces: ride them normally, pick it back up after
-    else if (!IN.wheelie && (IN.brake > 0.5 || IN.stoppie) && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
+    else if (!IN.wheelie && (IN.brake > 0.5 || IN.stoppie) && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && (IN.stoppie || v < STOPPIE.vMax))) m = 2;   // the STOPPIE button works at any speed; plain braking lifts the back wheel up to vMax
   }
-  // a mode only ends after it has failed for 0.15 s straight (wheel skipping over a bump), and a new one only starts after 0.1 s of holding
-  if (m !== was) { b.modeT = (b.modeT || 0) + dt; const need = was && !(playing && (rT || fT)) ? 0 : was ? 0.15 : IN.wheelie || IN.stoppie ? 0 : 0.1; if (b.modeT < need && playing && !b.crashed) m = was; else b.modeT = 0; }
+  // a mode only ends after it has failed for 0.15 s straight (wheel skipping over a bump), and a new one only starts after 0.04 s of holding
+  if (m !== was) { b.modeT = (b.modeT || 0) + dt; const need = was && !(playing && (rT || fT)) ? 0 : was ? 0.15 : IN.wheelie || IN.stoppie ? 0 : 0.04; if (b.modeT < need && playing && !b.crashed) m = was; else b.modeT = 0; }
   else b.modeT = 0;
   b.mode = m;
   const g = b.gt || (b.gt = { m: 0, t: 0 });
