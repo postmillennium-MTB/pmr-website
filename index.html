@@ -1041,15 +1041,14 @@
   .more-card:hover .group-mark { border-color: var(--text-muted); }
   .tool-child[hidden] { display: none; }
   /* Extras behind the "Show more" card. .tool-card sets display:block, which
-     would beat the browser's own [hidden] rule, so hide them here. Where the
-     browser supports hidden="until-found", the card is instead taken out of
-     the grid and shrunk to nothing (not display:none), so the browser's Find
-     can still reach its text and open the list. */
-  .tool-extra[hidden]:not([hidden="until-found"]) { display: none; }
-  .tool-extra[hidden="until-found"] {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: 0;
-    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
+     would beat the browser's own [hidden] rule, so hide them here. They are
+     plain display:none while shut: an earlier version shrank them in place so
+     the browser's Find could open them, and that left tiles drawn too wide on
+     phones when the list opened. */
+  .tool-extra[hidden] { display: none; }
+  /* A 1fr column grows to fit its widest unbreakable content; min-width:0
+     keeps every tile at its column's share instead. */
+  .tools-grid > * { min-width: 0; }
   /* optional country/emblem icon: bottom-right, so it adds no height */
   .tool-icon { position: absolute; right: calc(1.5rem + var(--icon-r, 0px)); bottom: calc(1.5rem + var(--icon-b, 0px)); width: var(--icon-size, 38px); height: var(--icon-size, 38px); color: var(--accent); pointer-events: none; transition: color 0.5s ease; }
   .tool-icon svg { display: block; width: 100%; height: 100%; fill: currentColor; }
@@ -1846,8 +1845,6 @@
 
     // ── "Show more" card ─────────────────────────────────────────────
     // Every card after it is an extra: hidden until the card is pressed.
-    // hidden="until-found" (where the browser supports it) keeps the
-    // extras findable with the browser's Find: a match opens them all.
     // The page always starts shut; /#all-tools opens it, for links from
     // articles that should land on the full list.
     var more = grid.querySelector('.more-card');
@@ -1856,10 +1853,9 @@
     var EXTRA_EL = [];
     for (var n = more.nextElementSibling; n; n = n.nextElementSibling) { n.classList.add('tool-extra'); EXTRA_EL.push(n); }
     var EXTRA_TOP = EXTRA_EL.filter(function (c) { return !c.classList.contains('tool-child'); });
-    var UNTIL_FOUND = 'onbeforematch' in document.body;
     var ALL_HASH = '#all-tools';
 
-    function hideExtra(c) { if (UNTIL_FOUND) c.setAttribute('hidden', 'until-found'); else c.hidden = true; }
+    function hideExtra(c) { c.hidden = true; }
     function label(open) {
       var name = (open ? MORE.nameOpen : MORE.nameShut) || '';
       name = name.replace('{n}', EXTRA_TOP.length);
@@ -1875,7 +1871,8 @@
       if (open) {
         EXTRA_TOP.forEach(function (c, i) {
           c.hidden = false;
-          if (!calm && c.animate) c.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+          // Opacity only: a moving tile on a phone read as a glitch.
+          if (!calm && c.animate) c.animate([{ opacity: 0 }, { opacity: 1 }],
                                             { duration: 360, delay: Math.min(i, 12) * 35, easing: EASE, fill: 'backwards' });
         });
       } else {
@@ -1890,11 +1887,7 @@
       }
     }
 
-    EXTRA_TOP.forEach(function (c) {
-      hideExtra(c);
-      // The browser's Find landed inside a hidden extra: open them all.
-      c.addEventListener('beforematch', function () { setMore(true); });
-    });
+    EXTRA_TOP.forEach(hideExtra);
     label(false);
     moreHit.addEventListener('click', function () { setMore(!more.classList.contains('open')); });
 
