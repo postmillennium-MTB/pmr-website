@@ -368,12 +368,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Tap <b>TURBO</b> (<kbd>E</kbd>, or up on the D-pad) to light it up: full gas, about 10 mph more top speed and a harder launch until the blue tank runs dry. Tap it again or brake to switch it off; the tank refills while it's off. Turbo is handy for the big canyon jumps, but you can clear every one without it.</p>
     <h3>Coins, the Store and the Mod Bench</h3>
     <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade the engine, exhaust, tyres, suspension and turbo tank, up to level 5 each, or buy new paint. Your coins and mods are saved on this device.</p>
+    <p>The <b>Pause</b> button now has a <b>Store</b> option too, so you can upgrade mid-ride; changes apply as soon as you resume. The Store also sells number plates, seat covers, fork colors, dust-trail colors, engine sounds and extra lives (1-UPs), and it plays its own chill music while you shop.</p>
     <h3>Practice</h3>
     <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also on the <b>Practice</b> tab of the main menu, with Endless Freeride.</p>
     <h3>Stars</h3>
     <p>Every track, Difficulty level and Plumber's Paradise level has <b>3 stars</b>: one for finishing it, one for beating par, and one for a ride with no crashes. They don't have to come in the same ride, and once you have a star you keep it. Your stars show on each level's card.</p>
     <h3>Difficulty levels</h3>
-    <p>Tap <b>Difficulty</b> on the main menu for 1,000 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run, Gap Fest, Gauntlet or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they keep getting harder all the way to level 1,000: more obstacles in every stretch, less flat ground to rest on, bigger gaps and fewer checkpoints. Every tenth level ends with a big finish jump. You get <b>5 lives</b> per level at first, then 4 (from level 101) and 3 (from level 401): run out and you start that level over. Finish a level to unlock the next one.</p>
+    <p>Tap <b>Difficulty</b> on the main menu for 1,500 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run, Gap Fest, Gauntlet or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they keep getting harder all the way to level 1,500: more obstacles in every stretch, less flat ground to rest on, and jumps that keep getting bigger until they hit the limit of a fully upgraded bike and fewer checkpoints. Every tenth level ends with a big finish jump. You get <b>5 lives</b> per level at first, then 4 (from level 101) and 3 (from level 401): run out and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Wheelies</h3>
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
     <h3>Stoppies</h3>
@@ -384,7 +385,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p><b>Block Builder Run</b>: the blocks behind you crumble, so keep moving. Grab a <b>pickaxe</b> to smash the next stone wall (or jump it). <b>Deep Dig</b>: ride down into the earth, grab ore blocks for coins, then grab the <b>diamond</b>. The lava starts rising, so climb out before it catches you. <b>Saint Nick</b>: jump the gaps from the lit-up fallen Christmas trees onto the wooden landings.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
-    <h3>Level 1,000</h3>
+    <h3>Level 1,500</h3>
     <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). The trick: press <b>TURBO</b> at the bottom of the ramp before the flagpole. That launches you to the very top, on any bike. Then you slide down with the flag and the victory tune plays.</p>
     <h3>More tricks</h3>
     <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
@@ -416,6 +417,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
       <button class="btn" id="btnRestart">
         <svg class="lucide lucide-rotate-ccw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
         Restart track</button>
+      <button class="btn" data-open="scrStore"><svg class="lucide lucide-store" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></svg> Store</button>
       <button class="btn" data-open="scrSettings">
         <svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
         Settings</button>
@@ -459,6 +461,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p class="hint">Earn coins by landing tricks. Bigger combos pay more, and finishing a track (and beating par) adds a bonus. Levels 6 to 10 are Pro levels (half as much each), 11 to 20 are Elite levels (round pips, a quarter as much) and 21 to 30 are Legend levels (diamond pips, a tenth as much).</p>
     <h3>Mods</h3>
     <div class="mods" id="modList"></div>
+    <h3>Power-ups</h3>
+    <div class="mods" id="powerList"></div>
     <h3>Paint</h3>
     <div class="paints" id="paintList"></div>
     <div id="shopList"></div>
@@ -873,7 +877,27 @@ const SHOP = [
       red:['#e03a30', 200], green:['#3ab040', 200], orange:['#f08a20', 200], pink:['#e86aa8', 250] } },
   { id:'flame', name:'Turbo flame', set:'flame', hint:'Color of the turbo blast', items:{ fire:[['#ff8a1c', '#ffe27a'], 0], blue:[['#2a7aff', '#bfe3ff'], 300],
       green:[['#30c040', '#d0ffb0'], 300], purple:[['#9a3ad8', '#f0c0ff'], 350], white:[['#c8d8ff', '#ffffff'], 350], rainbow:[['rainbow', '#ffffff'], 900] } },
+  // Added later: the save code stores these after the first three, so older codes still load.
+  { id:'plate', name:'Number plate', set:'plate', hint:'Side and front plates', items:{ white:['#f4f4f4', 0], yellow:['#f2c218', 80], black:['#26262a', 100], red:['#d6312b', 120],
+      blue:['#2c64d8', 120], green:['#3da33a', 120], pink:['#e0559a', 150], orange:['#f08a20', 150], gold:['#d4a92a', 400] } },
+  { id:'seat', name:'Seat', set:'seat', hint:'Seat cover', items:{ black:['#1a1a1a', 0], grey:['#6a6a72', 80], brown:['#6b4a2b', 120], red:['#9a2a2a', 150], blue:['#2a4a9a', 150],
+      white:['#e8e8e8', 200], orange:['#d9731c', 200], gold:['#d4a92a', 450] } },
+  { id:'fork', name:'Forks', set:'forkc', hint:'Fork legs and swingarm', items:{ gold:['#d9b34a', 0], silver:['#cfcfcf', 100], black:['#2a2a2e', 150], red:['#d6312b', 200], blue:['#2c64d8', 200],
+      green:['#3da33a', 200], pink:['#e0559a', 250], purple:['#8a44c9', 250] } },
+  { id:'trail', name:'Dust trail', set:'trail', hint:'Color of the dust and dirt you kick up', items:{ dirt:['#b07a50', 0], snow:['#f4f8ff', 150], pink:['#ff7ab8', 250], blue:['#4a9aff', 250],
+      green:['#4ad06a', 250], purple:['#a45af0', 300], gold:['#f2c230', 400], rainbow:['rainbow', 800] } },
+  { id:'esound', name:'Engine sound', set:'esound', hint:'Tap one you own to hear it', items:{ stock:['#e8761c', 0], twostroke:['#f2c218', 150], twin:['#8a44c9', 200], retro:['#3da33a', 250], electric:['#4fb0e6', 350] } },
 ];
+const SHOP_BASE = 3;   // sections 0-2 were the original store; their order in the save code never changes
+const ENGINE_TONES = { stock:{ t1:'sawtooth', t2:'square', m:1 }, twostroke:{ t1:'square', t2:'sawtooth', m:1.75 }, twin:{ t1:'sawtooth', t2:'triangle', m:0.62 },
+  retro:{ t1:'square', t2:'square', m:1.25 }, electric:{ t1:'sine', t2:'triangle', m:2.3 } };
+const shopCol = (id, key, def) => { const sec = SHOP.find(x => x.id === id), it = sec && sec.items[S[key]]; return it ? it[0] : def; };
+let trailRGB = null, trailKey = '';
+function trailColor(a) {   // rgba string for a dust puff of alpha a
+  if (S.trail === 'rainbow') { const h = rainbowNow(), n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; }
+  if (trailKey !== S.trail) { trailKey = S.trail; const n = parseInt(shopCol('trail', 'trail', '#b07a50').slice(1), 16); trailRGB = [n >> 16, n >> 8 & 255, n & 255]; }
+  return `rgba(${trailRGB[0]},${trailRGB[1]},${trailRGB[2]},${a})`;
+}
 const hueHex = h => { const f = n => { const k = (n + h / 30) % 12, v = 0.5 - 0.42 * Math.max(-1, Math.min(k - 3, 9 - k, 1)); return Math.round(v * 255).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
 const rainbowNow = (o = 0) => hueHex((performance.now() / 12 + o) % 360);
 function bikeCol() { return S.bikeColor === 'rainbow' ? rainbowNow() : BIKE_COLORS[S.bikeColor] || BIKE_COLORS.orange; }
@@ -929,7 +953,7 @@ const ICON = {
   wrench: '<svg class="lucide lucide-wrench" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>',
 };
 const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, assist:'normal', touch:'auto',
-  bikeColor:'orange', gear:'match', rims:'silver', flame:'fire', labels:'xbox', quality:'auto', autoFull:true, trickSide:'right', stickLean:true, invertLean:false, deadzone:0.2, vibration:true,
+  bikeColor:'orange', gear:'match', rims:'silver', flame:'fire', plate:'white', seat:'black', forkc:'gold', trail:'dirt', esound:'stock', labels:'xbox', quality:'auto', autoFull:true, trickSide:'right', stickLean:true, invertLean:false, deadzone:0.2, vibration:true,
   keys:DEFAULT_KEYS, pad:DEFAULT_PAD };
 
 /* =====================================================================
@@ -1206,7 +1230,8 @@ const SND = {
   },
   setVol(v) { if (this.master) this.master.gain.value = v; },
   engine(rpm, load, on) {
-    if (!this.ctx) return; const t = this.ctx.currentTime, hz = 42 + rpm * 120;
+    if (!this.ctx) return; const T = ENGINE_TONES[S.esound] || ENGINE_TONES.stock, t = this.ctx.currentTime, hz = (42 + rpm * 120) * T.m;
+    if (this.o1.type !== T.t1) this.o1.type = T.t1; if (this.o2.type !== T.t2) this.o2.type = T.t2;
     this.o1.frequency.setTargetAtTime(hz, t, 0.03); this.o2.frequency.setTargetAtTime(hz / 2, t, 0.03);
     this.f.frequency.setTargetAtTime(500 + rpm * 1600 + load * 600, t, 0.05);
     this.eg.gain.setTargetAtTime(on && S.engine ? 0.05 + 0.07 * load : 0, t, 0.06);
@@ -1231,6 +1256,33 @@ const SND = {
       ['C6', 0.14], ['B5', 0.14], ['A5', 0.14], ['G5', 0.14], ['E6', 0.28], ['G6', 0.7]];
     let at = t; for (const [n, d] of big ? long : short) { this.note(N[n], at, d * 0.95); this.note(N[n] / 2, at, d * 0.95, 'triangle', 0.1); at += d; }
     if (big) { for (const f of [N.C5, N.E5, N.G5]) this.note(f, at, 0.9, 'triangle', 0.08); }   // a closing chord
+  },
+  /* Shop music: an original slow, mellow loop that plays only while the Store is open. 72 bpm, eight bars, then it repeats. */
+  musicOn: false,
+  musicStart() {
+    if (!this.ctx || this.musicOn) return; const C = this.ctx; this.musicOn = true;
+    this.mf = C.createBiquadFilter(); this.mf.type = 'lowpass'; this.mf.frequency.value = 2200; this.mg = C.createGain(); this.mg.gain.value = 0;
+    this.mf.connect(this.mg); this.mg.connect(this.master); this.mg.gain.setTargetAtTime(0.5, C.currentTime, 0.7);
+    this.mNext = C.currentTime + 0.15; this.mStep = 0; this.musicTick(); this.mTimer = setInterval(() => this.musicTick(), 400);
+  },
+  musicStop() {
+    if (!this.musicOn) return; this.musicOn = false; clearInterval(this.mTimer); const C = this.ctx, g = this.mg, f = this.mf;
+    g.gain.setTargetAtTime(0, C.currentTime, 0.2); setTimeout(() => { try { g.disconnect(); f.disconnect(); } catch (e) {} }, 1500);
+  },
+  musicTick() {
+    const C = this.ctx; if (!C || !this.musicOn) return; const eighth = 60 / 72 / 2;
+    while (this.mNext < C.currentTime + 1.5) { this.musicStep(this.mStep % 64, this.mNext + (this.mStep % 2 ? eighth * 0.18 : 0), eighth); this.mNext += eighth; this.mStep++; }
+  },
+  musicStep(i, t, e) {
+    const F = m => 440 * Math.pow(2, (m - 69) / 12), bar = i >> 3, e8 = i & 7, ch = [[48, 52, 55, 59], [45, 48, 52, 55], [41, 45, 48, 52], [43, 48, 50, 53]][bar >> 1];
+    const tone = (m, d, v, type) => { const C = this.ctx, o = C.createOscillator(), g = C.createGain(); o.type = type; o.frequency.value = F(m);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g); g.connect(this.mf); o.start(t); o.stop(t + d + 0.05); };
+    if (i % 16 === 0) for (const m of ch) { const C = this.ctx, o = C.createOscillator(), g = C.createGain(); o.type = 'sine'; o.frequency.value = F(m);   // a soft pad for two bars
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 1.2); g.gain.linearRampToValueAtTime(0.0001, t + e * 16); o.connect(g); g.connect(this.mf); o.start(t); o.stop(t + e * 16 + 0.1); }
+    if (e8 === 0 || e8 === 4) tone(ch[0] - 12, e * 3.6, 0.2, 'triangle');                                   // bass on beats 1 and 3
+    tone(ch[[0, 2, 1, 3, 2, 1, 3, 2][e8]] + 12, e * 2.4, 0.07, 'triangle');                                  // plucked arpeggio
+    const mel = [{ 0: 76, 3: 74, 4: 72 }, { 0: 79, 4: 76 }, { 0: 81, 3: 79, 5: 76 }, { 0: 74, 4: 72 }, { 0: 72, 2: 76, 4: 79 }, { 0: 77, 3: 76, 6: 74 }, { 0: 74, 3: 77, 4: 79 }, { 0: 79, 4: 72 }][bar][e8];
+    if (mel) tone(mel, e * 3, 0.09, 'sine');
   },
   /* An original rising 1-UP chime. */
   oneUp() {
@@ -1404,7 +1456,7 @@ function rotateHint() {
   $('rotHint').classList.toggle('on', show); clearTimeout(rotTimer);
   if (show) rotTimer = setTimeout(() => $('rotHint').classList.remove('on'), 5000);
 }
-/* Difficulty: 1,000 generated levels; finish one to unlock the next. Same seed = same level every time.
+/* Difficulty: 1,500 generated levels; finish one to unlock the next. Same seed = same level every time.
    How hard a level is (d) climbs the same way as before: 1-20 go from easy to hard, then they stay hard and get longer.
    What changes from level to level is its STYLE: each style picks its own mix of features, its length and its scenery,
    so two levels side by side ride differently (a hill climb, then a rhythm section, then a canyon run...). */
@@ -1450,7 +1502,7 @@ const DIFF_LABEL = { rollers:'rollers', table:'tabletops', double:'doubles', cli
 /* Levels 21-500 take the styles in shuffled rounds of nine, so every style comes up about once every nine levels and never twice in a row. */
 function diffStyle(n, prev) {
   if (n <= 20) return DIFF_FIRST[n - 1];
-  if (n === 1000) return prev === 'canyon' ? 'air' : 'canyon';   // the last level: big air, then the giant flagpole
+  if (n === NDIFF) return prev === 'canyon' ? 'air' : 'canyon';   // the last level: big air, then the giant flagpole
   const k = DIFF_STYLE_KEYS.length, round = Math.floor((n - 21) / k), r = mulberry32(7000 + round * 31), order = DIFF_STYLE_KEYS.slice();
   for (let i = k - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const i = (n - 21) % k; return order[i] === prev ? order[(i + 1) % k] : order[i];
@@ -1458,13 +1510,14 @@ function diffStyle(n, prev) {
 function makeDiff(n, prevDef, seen) {
   // 1-20 ramp from easy to hard; 21-100 stay hard and get longer (up to 8 sections), with more drops and canyons
   const d = n <= 20 ? (n - 1) / 19 : Math.min(1, 0.65 + (n - 21) / 29 * 0.35), r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
-  const style = diffStyle(n, prevDef && prevDef.style), ST = DIFF_STYLES[style], boss = n % 10 === 0 && n < 1000;   // every tenth level ends with a big finish
+  const style = diffStyle(n, prevDef && prevDef.style), ST = DIFF_STYLES[style], boss = n % 10 === 0 && n < NDIFF;   // every tenth level ends with a big finish
   const f = [['flat', 520]], used = [];
   // past level 20 the jumps keep growing: gaps up to twice as long and kickers up to 40% taller by level 400.
   // A stock bike runs out of speed for them somewhere past level 100; the mod bench (engine, gearing, pipe, big bore, turbo) gets you over.
-  const B = n <= 20 ? 1 : 1 + 1.2 * Math.min(1, (n - 20) / 500), Bh = 1 + (B - 1) * 0.4;
+  const E = Math.min(1, Math.max(0, (n - 600) / 900));   // past level 600 the jumps keep growing, to the very limit of a maxed bike
+  const B = n <= 20 ? 1 : 1 + 1.2 * Math.min(1, (n - 20) / 500) + 0.5 * Math.min(1, Math.max(0, (n - 520) / 980)), Bh = 1 + (B - 1) * 0.4;
   const H = n <= 20 ? 0 : Math.min(1, (n - 20) / 780);   // keeps rising to level 800: more per section, less breathing room, gaps near the limit of a maxed bike
-  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 500 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
+  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 1000 ? 12 : n > 500 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
   const per = Math.max(2, 3 + Math.round(d * 2) + Math.round(H * 2) + (ST.per || 0));
   const canyonMax = (n > 60 ? 4 : n > 30 ? 3 : d > 0.8 ? 2 : 1) + Math.min(ST.canyons || 0, n <= 20 ? 1 : 9);
   // which features this level may use yet: the same unlock order as always, whatever the style
@@ -1500,7 +1553,7 @@ function makeDiff(n, prevDef, seen) {
       case 'gapup': { const h = L(60, 110) * j() * Bh; f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240) * B, h * R(1.15, 1.3)], ['flat', 200]); break; }
       case 'gap': { const h = L(80, 125) * j() * Bh; f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250) * B, L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
       case 'stairs': f.push(['stairs', Math.min(4, 2 + Math.round(2 * d)), L(45, 65), 230, 250]); break;
-      case 'canyon': { canyons++; const cap = n > 100 ? 690 + 100 * Math.min(1, (n - 100) / 500) : 740, gap = Math.min(cap, L(160, 760) * j()) * (n > 100 ? R(0.86, 1) : 1), q = (gap - 300) / 440;
+      case 'canyon': { canyons++; const cap = n > 100 ? 690 + 100 * Math.min(1, (n - 100) / 500) + 60 * E : 740, gap = Math.min(cap, L(160, 760 + 120 * E) * j()) * (n > 100 ? R(0.86, 1) : 1), q = (gap - 300) / 440;
         const wd = r() < 0.5; if (wd) used[used.length - 1] = 'woodgap';   // half of them are wooden gaps
         f.push(['slope', 700 + 300 * q, -(160 + 240 * q)], ['flat', 250], [wd ? 'woodgap' : 'canyon', 90 + 30 * q, 260 + 40 * q, gap, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q], ['flat', 300]); break; }
     }
@@ -1525,7 +1578,7 @@ function makeDiff(n, prevDef, seen) {
     if (d > 0.45) { add('canyon', 'cp'); used.pop(); finale = 'Big finish: a giant canyon jump.'; }
     else { const h = Math.min(150, L(90, 140) * Bh); f.push(['flat', 700], ['table', h, 150 + 1.05 * h, L(260, 360) * B, 260 + 1.1 * h]); finale = 'Big finish: a monster tabletop.'; }
   }
-  if (n === 1000) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
+  if (n === NDIFF) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
   // the card names the three features the level has most of; canyon jumps always make the list
   const count = {}; used.forEach(u => { u = u === 'woodgap' ? 'canyon' : u; count[u] = (count[u] || 0) + (u === 'canyon' ? 100 : 1); });
   const list = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 3).map(u => u === 'canyon' && count[u] >= 200 ? (count[u] / 100 | 0) + ' canyon jumps' : DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.' + (finale ? ' ' + finale : '');
@@ -1539,7 +1592,7 @@ function makeDiff(n, prevDef, seen) {
   let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
   return def;
 }
-const DIFF = [], NDIFF = 1000, DIFF_PAGE = 50, diffSeen = {};
+const DIFF = [], NDIFF = 1500, DIFF_PAGE = 50, diffSeen = {};
 for (let n = 1; n <= NDIFF; n++) DIFF.push(makeDiff(n, DIFF[n - 2], diffSeen));
 [...TRACKS, ...WORLD].forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
@@ -1572,7 +1625,7 @@ function setState(s) {
   updateTouchVisibility();
 }
 function pauseGame() { if (state !== 'play' && state !== 'crash') return; run.pausedFrom = state; setState('paused'); showScreen('scrPause'); SND.engine(0, 0, false); }
-function resumeGame() { if (state !== 'paused') return; showScreen(null); setState(run.pausedFrom || 'play'); lastT = performance.now(); keysDown.clear(); }
+function resumeGame() { if (state !== 'paused') return; showScreen(null); BK = bikeStats(); setState(run.pausedFrom || 'play'); lastT = performance.now(); keysDown.clear(); }
 function toCheckpoint() {
   if (!track || state === 'done') return;
   if (state === 'paused') { showScreen(null); setState('play'); }
@@ -2105,7 +2158,7 @@ function render(dt) {
     if (cx1 != null) drawBuilder(cx1);
     drawLava(x0, x1, yBot);
   }
-  for (const p of parts) { const a = 1 - p.t / p.life; ctx.fillStyle = p.col === 'flame' ? `rgba(255,${(150 + 80 * a) | 0},60,${(a * 0.8).toFixed(3)})` : `rgba(176,122,80,${(a * 0.55).toFixed(3)})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + p.t), 0, 7); ctx.fill(); }
+  for (const p of parts) { const a = 1 - p.t / p.life; ctx.fillStyle = p.col === 'flame' ? `rgba(255,${(150 + 80 * a) | 0},60,${(a * 0.8).toFixed(3)})` : trailColor((a * 0.55).toFixed(3)); ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 + p.t), 0, 7); ctx.fill(); }
   if (b) { drawBike(b); if (rider) drawRagdoll(rider); if (b.pick > 0 && !b.crashed) drawPick(b.x, b.y + 60, 0.8); }
   for (const f of floats) { ctx.save(); ctx.translate(f.x, f.y + f.t * 45); ctx.scale(1, -1); ctx.font = '800 14px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.globalAlpha = Math.min(1, 1.3 - f.t);
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,8,16,.85)'; ctx.strokeText(f.text, 0, 0); ctx.fillStyle = f.col === '#3a3a44' ? '#d8d8e0' : f.col; ctx.fillText(f.text, 0, 0); ctx.restore(); }
@@ -2645,7 +2698,7 @@ function drawBike(b) {
   const X = (x, z) => x * c - z * sn, D = (x, z) => x * sn + z * c, pr = (p, z) => [X(p[0], z), p[1]];
   const items = [], add = (d, fn) => items.push({ d, fn });
   ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a);
-  const pant = '#2b2f3a', boot = '#e6e6e6';
+  const pant = '#2b2f3a', boot = '#e6e6e6', plateC = shopCol('plate', 'plate', '#f4f4f4'), seatC = shopCol('seat', 'seat', '#1a1a1a'), forkC = shopCol('fork', 'forkc', '#d9b34a');
 
   const wheel = (x, y, spin, comp) => add(D(x, 0) - 5.5, () => {
     const R = PHYS.wr, w = 7 * Math.abs(sn), yy = y + comp * 0.3;
@@ -2671,10 +2724,10 @@ function drawBike(b) {
   for (const z of [-5, 5]) {   // swingarm + fork legs, one each side of the wheels
     add(D(-20, z) - 4, () => line([X(-6, z), -12], [X(rx, z), ry + rc * 0.3], '#8d8d8d', 4));
     add(D(26, z) - 4, () => { line([X(fx, z), fy + fc * 0.3], [X(17 + 0.6 * fk, z), 12 - fk * 0.3], '#cfcfcf', 4);
-      line([X(fx, z), fy + fc * 0.3], [X(fx - 6, z), fy + 10 + fc * 0.3], '#d9b34a', 4.5); });
+      line([X(fx, z), fy + fc * 0.3], [X(fx - 6, z), fy + 10 + fc * 0.3], forkC, 4.5); });
   }
   const body = () => {   // the flat side-view drawing, at bike-frame x
-    line([-12, 0], [-20, -12], '#d9b34a', 3);
+    line([-12, 0], [-20, -12], forkC, 3);
     poly([-14, -16, 8, -16, 12, -4, -2, 4, -16, 0], '#3a3a3a'); for (let i = 0; i < 4; i++) line([-4 + i * 3, -1], [-2 + i * 3, -11], '#555', 1);
     line([17, 10], [6, -14], '#555', 3.2); line([17, 11], [-10, 6], '#555', 3.2);
     const pipe = G.lv.pipe >= 5 ? '#6f86d6' : G.lv.pipe >= 3 ? '#d1a93a' : '#a8a8a8';   // exhaust: steel, then titanium gold, then blued
@@ -2686,11 +2739,11 @@ function drawBike(b) {
     if (G.lv.turbo >= 1) { ctx.fillStyle = '#2c8fd8'; ctx.beginPath(); ctx.roundRect(-38, -6, 16, 7, 3.5); ctx.fill();   // nitrous-style turbo bottle
       ctx.fillStyle = '#d9e8f5'; ctx.fillRect(-33, -6, 2, 7); }
     poly([-26, 7, -60, 15, -61, 12, -30, 2], col); // rear fender
-    poly([-26, 6, -12, 6, -14, -6, -25, -4], '#f4f4f4', dark, 0.8); // side plate
+    poly([-26, 6, -12, 6, -14, -6, -25, -4], plateC, dark, 0.8); // side plate
     poly([-6, 8, 16, 14, 20, 8, 8, -2, -4, 0], col, dark, 0.8); // tank / shrouds
-    poly([-38, 10, -4, 12.5, 0, 8.5, -36, 6.5], '#1a1a1a'); // seat
+    poly([-38, 10, -4, 12.5, 0, 8.5, -36, 6.5], seatC); // seat
     poly([25, -3, 54, -4, 52, -1, 28, 1], col); // front fender
-    poly([19, 15, 24, 15, 21, 5, 17, 5], '#f4f4f4'); // number plate
+    poly([19, 15, 24, 15, 21, 5, 17, 5], plateC); // number plate
     line([17, 12], [15, 22], '#9c9c9c', 2.5); line([15, 22], [19, 23], '#222', 3);
   };
   for (const z of [-3, 3]) add(D(0, z) - 2, () => {   // two copies give the bike some width head-on
@@ -2735,20 +2788,21 @@ const stack = [];
 function topScreen() { return stack.length ? $(stack[stack.length - 1]) : null; }
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on')); stack.length = 0;
-  if (id) openScreen(id);
+  if (id) openScreen(id); else syncMusic();
 }
 function openScreen(id) {
   if (topScreen()) topScreen().classList.remove('on');
   stack.push(id); const s = $(id); s.classList.add('on');
   if (id === 'scrSettings') renderSettings(); if (id === 'scrMenu') renderLevels(); if (id === 'scrHow') renderHow(); if (id === 'scrStore') renderStore();
   requestAnimationFrame(() => focusFirst(s));
-  updateTouchVisibility();
+  updateTouchVisibility(); syncMusic();
 }
+function syncMusic() { const t = topScreen(); if (t && t.id === 'scrStore') SND.musicStart(); else SND.musicStop(); }
 function back() {
   const id = stack.pop(); if (id) $(id).classList.remove('on');
   if (topScreen() && topScreen().id === 'scrMenu') renderLevels();
   if (topScreen()) { topScreen().classList.add('on'); focusFirst(topScreen()); }
-  updateTouchVisibility();
+  updateTouchVisibility(); syncMusic();
 }
 document.addEventListener('click', e => {
   const o = e.target.closest('[data-open]'); if (o) { SND.init(); openScreen(o.dataset.open); return; }
@@ -2759,12 +2813,12 @@ let menuTab = 'tracks', diffPage = null;
 const worldOpen = d => d.wl <= (G.worldDone || 0);
 const TAB_NOTE = {
   tracks: 'Hand-built tracks, easiest first. Ride any of them, any time.',
-  diff: '1,000 levels in a row, each in its own style. 5 lives per level at first, fewer on the hardest: finish one to unlock the next.',
+  diff: '1,500 levels in a row, each in its own style. 5 lives per level at first, fewer on the hardest: finish one to unlock the next.',
   world: WORLD_NAME + ': retro platform levels, unlocked one by one. Each ends at the flagpole.',
   free: 'No finish line. Practise one kind of feature, or see how far you get in Endless.' };
 const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer. 5 lives.'
   : n <= 200 ? 'The jumps outgrow a stock bike: upgrades from the Store help. 4 lives.' : n <= 400 ? 'Huge jumps and fewer checkpoints: you need a well-upgraded bike. 4 lives.'
-  : n <= 600 ? 'Expert: long levels, crowded stretches, 3 lives and checkpoints far apart.' : n <= 800 ? 'Insane: gaps near the limit of a maxed bike and almost no flat ground to rest on.' : 'Legendary: the biggest gaps, the most obstacles, 3 lives.';
+  : n <= 600 ? 'Expert: long levels, crowded stretches, 3 lives and checkpoints far apart.' : n <= 800 ? 'Insane: gaps near the limit of a maxed bike and almost no flat ground to rest on.' : n <= 1000 ? 'Legendary: the biggest gaps, the most obstacles, 3 lives.' : 'Mythic: monster jumps that need a fully maxed bike, packed stretches, 3 lives. Level 1,500 ends at the giant flagpole.';
 const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS];
 /* Stars: up to 3 per level, kept for good. 1 = finish it, 2 = beat par, 4 = finish with no crashes (all in one ride or over several). */
 const STARS = [[1, 'Finish it'], [2, 'Beat par'], [4, 'No crashes']];
@@ -3020,6 +3074,16 @@ function renderStore() {
       G.coins -= price; G.lv[u.id]++; save(); SND.ding(2); toast(u.name + ' upgraded to level ' + G.lv[u.id]); renderStore(); });
     d.appendChild(btn); ml.appendChild(d);
   });
+  const pw = $('powerList'); pw.innerHTML = '';
+  { const price = ONEUP_COST, have = G.oneUps | 0, d = document.createElement('div'); d.className = 'mod';
+    d.innerHTML = `<b>Extra life (1-UP)</b><small>An extra life for your next Difficulty or Endless run. Saved until you use it. You have ${have}.</small>`;
+    const btn = document.createElement('button'); btn.className = 'btn' + (G.coins >= price && have < 9 ? ' primary' : '');
+    if (have >= 9) { btn.innerHTML = ICON.check + ' You have 9 (the most you can save)'; btn.disabled = true; }
+    else if (G.coins < price) { btn.innerHTML = ICON.lock + ` ${price} coins (need ${price - G.coins} more)`; btn.disabled = true; }
+    else btn.innerHTML = ICON.coins + ` Buy a 1-UP · ${price}`;
+    btn.setAttribute('aria-label', 'Buy one extra life for ' + price + ' coins');
+    btn.addEventListener('click', () => { if (G.coins < price || (G.oneUps | 0) >= 9) return; G.coins -= price; G.oneUps = (G.oneUps | 0) + 1; save(); SND.oneUp(); toast('1-UP bought. You have ' + G.oneUps + '.'); renderStore(); });
+    d.appendChild(btn); pw.appendChild(d); }
   const pl = $('paintList'); pl.innerHTML = '';
   Object.entries(BIKE_COLORS).forEach(([k, c]) => {
     const cost = PAINT_COST[k] || 0, owned = !cost || G.paints.includes(k), b = document.createElement('button'); b.className = 'paint';
@@ -3048,16 +3112,18 @@ function renderStore() {
       b.setAttribute('aria-label', sec.name + ': ' + label + (owned ? (on ? ', in use' : '') : ', ' + cost + ' coins'));
       b.innerHTML = `<span class="chip" style="background:${bg}">${owned ? (on ? ICON.check : '') : ICON.lock}</span>${owned ? label : buyArm === armKey ? 'Tap to buy' : cost + ' coins'}`;
       b.addEventListener('click', () => {
-        if (owned) { S[sec.set] = k; buyArm = null; save(); renderStore(); return; }
+        if (owned) { S[sec.set] = k; buyArm = null; save(); renderStore(); if (sec.id === 'esound') previewEngine(); return; }
         if (G.coins < cost) { toast(label[0].toUpperCase() + label.slice(1) + ' ' + sec.name.toLowerCase() + ' costs ' + cost + ' coins. You have ' + G.coins + '.'); return; }
         if (buyArm !== armKey) { buyArm = armKey; renderStore(); return; }
-        G.coins -= cost; own.push(k); S[sec.set] = k; buyArm = null; save(); SND.ding(2); toast(label + ' ' + sec.name.toLowerCase() + ' bought'); renderStore();
+        G.coins -= cost; own.push(k); S[sec.set] = k; buyArm = null; save(); SND.ding(2); toast(label + ' ' + sec.name.toLowerCase() + ' bought'); renderStore(); if (sec.id === 'esound') previewEngine();
       });
       row.appendChild(b);
     });
   });
   drawPreview();
 }
+const ONEUP_COST = 500;
+function previewEngine() { if (!SND.ctx) return; SND.engine(0.55, 0.6, true); setTimeout(() => SND.engine(0.95, 0.9, true), 350); setTimeout(() => SND.engine(0, 0, false), 800); }
 const RAINBOW_BG = 'conic-gradient(#e8402c, #f2c218, #3da33a, #2c9ad8, #8a44c9, #e8402c)';
 /* The bike on the bench, drawn with the game's own drawBike into the store canvas. */
 function drawPreview() {
@@ -3143,21 +3209,25 @@ $('btnResetAll').addEventListener('click', () => { S = clone(DEFAULTS); save(); 
 const SAVE_TAG = 'RDMX1:', b36 = n => Math.max(0, Math.round(n || 0)).toString(36), mask = (keys, has) => keys.reduce((m, k, i) => has(k) ? m + 2 ** i : m, 0);
 function saveCode() {
   const pk = Object.keys(PAINT_COST), f = [G.coins, ...UPGRADES.map(u => G.lv[u.id]), G.diffDone, G.worldDone, G.oneUps, mask(pk, k => G.paints.includes(k)),
-    ...SHOP.map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), Object.keys(BIKE_COLORS).indexOf(S.bikeColor),
-    ...SHOP.map(sec => Object.keys(sec.items).indexOf(S[sec.set]))].map(b36);
+    ...SHOP.slice(0, SHOP_BASE).map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), Object.keys(BIKE_COLORS).indexOf(S.bikeColor),
+    ...SHOP.slice(0, SHOP_BASE).map(sec => Object.keys(sec.items).indexOf(S[sec.set])),
+    ...SHOP.slice(SHOP_BASE).map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), ...SHOP.slice(SHOP_BASE).map(sec => Object.keys(sec.items).indexOf(S[sec.set]))].map(b36);
   const body = f.join('.'); return 'RD2-' + body + '.' + b36([...body].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7));
 }
 function readSaveCode(code) {
   code = (code || '').replace(/\s+/g, '');
   if (/^RD2-/i.test(code)) { const parts = code.slice(4).toLowerCase().split('.'), chk = parts.pop(), body = parts.join('.');
     if (chk !== b36([...body].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7))) throw new Error('typo');
-    const n = parts.map(p => parseInt(p, 36)); if (n.some(isNaN) || n.length < 13 + 2 * SHOP.length) throw new Error('short');
+    const n = parts.map(p => parseInt(p, 36)); if (n.some(isNaN) || n.length < 13 + 2 * SHOP_BASE) throw new Error('short');
     let k = 0; const take = () => n[k++], unmask = (keys, m) => keys.filter((_, i) => Math.floor(m / 2 ** i) % 2);
     const garage = { coins: take(), lv: {}, paints: [], owned: {} }; UPGRADES.forEach(u => garage.lv[u.id] = Math.min(u.cost.length, take()));
     garage.diffDone = Math.min(NDIFF, take()); garage.worldDone = Math.min(WORLD.length, take()); garage.oneUps = take(); garage.paints = unmask(Object.keys(PAINT_COST), take());
-    SHOP.forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
+    SHOP.slice(0, SHOP_BASE).forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
     const settings = clone(S), bc = Object.keys(BIKE_COLORS)[take()]; if (bc) settings.bikeColor = bc;
-    SHOP.forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; });
+    SHOP.slice(0, SHOP_BASE).forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; });
+    const more = SHOP.slice(SHOP_BASE);   // newer sections: an older code simply stops before them
+    if (n.length >= 13 + 2 * SHOP_BASE + 2 * more.length) { more.forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
+      more.forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; }); }
     return { settings, best: BEST, garage }; }
   if (!code.startsWith(SAVE_TAG)) throw new Error('not a save code');
   const json = new TextDecoder().decode(Uint8Array.from(atob(code.slice(SAVE_TAG.length)), c => c.charCodeAt(0))), d = JSON.parse(json);
@@ -3215,7 +3285,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-14a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-14b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
