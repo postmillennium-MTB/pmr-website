@@ -98,6 +98,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   display:grid;place-items:center;font-weight:800;font-size:.8rem;letter-spacing:.04em}
 .tbtn .lucide{width:32px;height:32px}
 .tbtn.gas{width:98px;height:98px;background:rgba(232,137,44,.55)}
+.tbtn.turbo{background:rgba(40,110,200,.5);border-color:rgba(130,196,255,.75);font-size:.7rem}
+.tbtn.turbo.on{border-color:#4fb0ff;background:rgba(50,130,230,.8)}
 .tbtn.down,.trk.down{background:rgba(255,246,234,.6);color:#1a0f07;transform:scale(.96)}
 #tricks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;pointer-events:auto}
 .trk{min-width:76px;height:42px;border-radius:10px;border:2px solid rgba(255,246,234,.4);background:rgba(20,12,6,.32);
@@ -107,9 +109,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   .trk{min-width:0;height:44px}
   #progress{top:calc(env(safe-area-inset-top) + 60px);left:auto;right:calc(env(safe-area-inset-right) + 12px);transform:none;width:calc(100vw - 160px)}
   .turbopill i{width:44px} }
+/* landscape: the trick buttons on the left are tall and narrow so they stay close to the left edge, and the pedals sit right against the right edge */
+@media (orientation:landscape){
+  #touch{padding-left:calc(max(env(safe-area-inset-left) - 14px, 0px) + 6px);padding-right:calc(max(env(safe-area-inset-right) - 30px, 0px) + 4px)}
+  #touch .ex{align-self:flex-start;gap:5px}
+  #touch .ex .trk{flex:none;width:54px;min-width:0;height:66px;padding:0 2px;font-size:.6rem;letter-spacing:0}
+  #touch .ex .trk.spin{font-size:.78rem} }
 /* landscape phones */
 @media (orientation:landscape) and (max-height:460px){ .tbtn{width:68px;height:68px} .tbtn.gas{width:86px;height:86px}
   .trk{height:38px;min-width:68px;font-size:.66rem} #touch .right,#touch .left{gap:8px} }
+@media (orientation:portrait){ .tbtn{width:62px;height:62px} .tbtn.gas{width:84px;height:84px} #touch .cluster{gap:8px} }
 #rotHint{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 128px);transform:translateX(-50%);display:none;align-items:center;gap:8px;
   background:rgba(20,12,6,.8);border-radius:12px;padding:8px 12px;font-size:.85rem;font-weight:700;pointer-events:none;white-space:nowrap}
 #rotHint.on{display:flex}
@@ -228,8 +237,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 .turbopill i{display:block;width:64px;height:8px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
 .turbopill b{display:block;height:100%;width:100%;background:#4fb0ff}
 .turbopill.on{outline:2px solid #4fb0ff} .turbopill.on .lucide{color:#4fb0ff}
-.trk.turbo{pointer-events:auto;font-size:.78rem;letter-spacing:.04em}
-.trk.turbo.on{border-color:#4fb0ff;background:rgba(40,110,200,.55)}
 .coinchip{display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
 #scrResults .stack{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #scrResults .stack>.primary,#scrResults .stack>.row{grid-column:1 / -1}
@@ -295,7 +302,6 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
       <button class="trk wheelie" data-act="wheelie" aria-label="Wheelie, hold">WHEELIE</button>
       <button class="trk wheelie" data-act="stoppie" aria-label="Stoppie, hold">STOPPIE</button>
       <button class="trk wheelie" data-act="hop" aria-label="Bunny hop">HOP</button>
-      <button class="trk turbo" data-act="turbo" aria-label="Turbo, tap on or off">TURBO</button>
     </div>
     <div class="cluster">
     <button class="tbtn" data-act="leanBack" aria-label="Lean back">
@@ -309,6 +315,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   <div class="right">
     <div id="tricks"></div>
     <div class="cluster">
+      <button class="tbtn turbo" data-act="turbo" aria-label="Turbo, tap on or off">TURBO</button>
       <button class="tbtn" data-act="brake" aria-label="Brake">BRAKE</button>
       <button class="tbtn gas" data-act="throttle" aria-label="Gas">GAS</button>
     </div>
@@ -3464,7 +3471,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-15a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-15b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
