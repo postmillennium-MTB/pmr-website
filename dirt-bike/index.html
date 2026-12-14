@@ -373,18 +373,18 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Stars</h3>
     <p>Every track, Difficulty level and Plumber's Paradise level has <b>3 stars</b>: one for finishing it, one for beating par, and one for a ride with no crashes. They don't have to come in the same ride, and once you have a star you keep it. Your stars show on each level's card.</p>
     <h3>Difficulty levels</h3>
-    <p>Tap <b>Difficulty</b> on the main menu for 500 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they stay hard and get longer, and every tenth level ends with a big finish jump. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
+    <p>Tap <b>Difficulty</b> on the main menu for 1,000 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run, Gap Fest, Gauntlet or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they keep getting harder all the way to level 1,000: more obstacles in every stretch, less flat ground to rest on, bigger gaps and fewer checkpoints. Every tenth level ends with a big finish jump. You get <b>5 lives</b> per level at first, then 4 (from level 101) and 3 (from level 401): run out and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Wheelies</h3>
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
     <h3>Stoppies</h3>
-    <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
+    <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. The back wheel lifts at any speed now: braking lifts it up to about 30 mph, and the STOPPIE button lifts it at any speed. A wheelie or stoppie counts once you hold it for about a third of a second.</p>
     <h3>Plumber's Paradise</h3>
     <p>Tap <b>Paradise</b> on the main menu for a world of eleven retro platform levels, from a brick meadow to an underwater reef to the final lava castle. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
     <h3>Block Builder Run, Deep Dig and Saint Nick</h3>
     <p><b>Block Builder Run</b>: the blocks behind you crumble, so keep moving. Grab a <b>pickaxe</b> to smash the next stone wall (or jump it). <b>Deep Dig</b>: ride down into the earth, grab ore blocks for coins, then grab the <b>diamond</b>. The lava starts rising, so climb out before it catches you. <b>Saint Nick</b>: jump the gaps from the lit-up fallen Christmas trees onto the wooden landings.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
-    <h3>Level 500</h3>
+    <h3>Level 1,000</h3>
     <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). The trick: press <b>TURBO</b> at the bottom of the ramp before the flagpole. That launches you to the very top, on any bike. Then you slide down with the flag and the victory tune plays.</p>
     <h3>More tricks</h3>
     <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
@@ -1223,7 +1223,7 @@ const SND = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + d + 0.02);
   },
-  /* An original 8-bit victory tune: a short rising run for a finish, a full fanfare for the level-500 flagpole. */
+  /* An original 8-bit victory tune: a short rising run for a finish, a full fanfare for the level-1000 flagpole. */
   jingle(big) {
     if (!this.ctx) return; const t = this.ctx.currentTime + 0.03, N = { G4: 392, C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, B5: 988, C6: 1047, E6: 1319, G6: 1568 };
     const short = [['C5', 0.1], ['E5', 0.1], ['G5', 0.1], ['C6', 0.35]];
@@ -1404,7 +1404,7 @@ function rotateHint() {
   $('rotHint').classList.toggle('on', show); clearTimeout(rotTimer);
   if (show) rotTimer = setTimeout(() => $('rotHint').classList.remove('on'), 5000);
 }
-/* Difficulty: 500 generated levels; finish one to unlock the next. Same seed = same level every time.
+/* Difficulty: 1,000 generated levels; finish one to unlock the next. Same seed = same level every time.
    How hard a level is (d) climbs the same way as before: 1-20 go from easy to hard, then they stay hard and get longer.
    What changes from level to level is its STYLE: each style picks its own mix of features, its length and its scenery,
    so two levels side by side ride differently (a hill climb, then a rhythm section, then a canyon run...). */
@@ -1431,6 +1431,10 @@ const DIFF_STYLES = {
             themes:['quarry','mars','moon','jungle','ghosttown','alpine','autumn'] },
   sprint: { name:'Speed Run',      icon:'straight', pool:{ double:3, table:3, gap:2, rollers:1 }, len:-2, per:-1, runup:420,
             themes:['saltflats','savanna','dunes','coast','prairie','harvest'] },
+  gapfest:{ name:'Gap Fest',       icon:'canyons',  pool:{ canyon:4, gap:3, gapup:2, double:2, table:1 }, canyons:3, runup:200,
+            themes:['canyon','gorge','redrock','lava','mars','glacier','synthwave','badlands'] },
+  gauntlet:{ name:'Gauntlet',      icon:'rhythm',   pool:{ whoops:3, rocks:2, rhythm:2, stairs:2, stepdown:2, climb:2, canyon:2, gap:1 }, per:1, canyons:1,
+            themes:['quarry','ghosttown','storm','swamp','jungle','night','moon','harvest'] },
   mixed:  { name:'Mixed Bag',      icon:'mix',      pool:{ rollers:1, table:2, double:3, climb:3, stepup:1, whoops:1, rocks:1, stepdown:2, gapup:2, whaletail:1, gap:1, stairs:1, canyon:2 },
             themes:ALL_THEMES },
 };
@@ -1446,7 +1450,7 @@ const DIFF_LABEL = { rollers:'rollers', table:'tabletops', double:'doubles', cli
 /* Levels 21-500 take the styles in shuffled rounds of nine, so every style comes up about once every nine levels and never twice in a row. */
 function diffStyle(n, prev) {
   if (n <= 20) return DIFF_FIRST[n - 1];
-  if (n === 500) return prev === 'canyon' ? 'air' : 'canyon';   // the last level: big air, then the giant flagpole
+  if (n === 1000) return prev === 'canyon' ? 'air' : 'canyon';   // the last level: big air, then the giant flagpole
   const k = DIFF_STYLE_KEYS.length, round = Math.floor((n - 21) / k), r = mulberry32(7000 + round * 31), order = DIFF_STYLE_KEYS.slice();
   for (let i = k - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const i = (n - 21) % k; return order[i] === prev ? order[(i + 1) % k] : order[i];
@@ -1454,13 +1458,14 @@ function diffStyle(n, prev) {
 function makeDiff(n, prevDef, seen) {
   // 1-20 ramp from easy to hard; 21-100 stay hard and get longer (up to 8 sections), with more drops and canyons
   const d = n <= 20 ? (n - 1) / 19 : Math.min(1, 0.65 + (n - 21) / 29 * 0.35), r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
-  const style = diffStyle(n, prevDef && prevDef.style), ST = DIFF_STYLES[style], boss = n % 10 === 0 && n < 500;   // every tenth level ends with a big finish
+  const style = diffStyle(n, prevDef && prevDef.style), ST = DIFF_STYLES[style], boss = n % 10 === 0 && n < 1000;   // every tenth level ends with a big finish
   const f = [['flat', 520]], used = [];
   // past level 20 the jumps keep growing: gaps up to twice as long and kickers up to 40% taller by level 400.
   // A stock bike runs out of speed for them somewhere past level 100; the mod bench (engine, gearing, pipe, big bore, turbo) gets you over.
-  const B = n <= 20 ? 1 : 1 + 1.0 * Math.min(1, (n - 20) / 380), Bh = 1 + (B - 1) * 0.4;
-  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 350 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
-  const per = Math.max(2, 3 + Math.round(d * 2) + (ST.per || 0));
+  const B = n <= 20 ? 1 : 1 + 1.2 * Math.min(1, (n - 20) / 500), Bh = 1 + (B - 1) * 0.4;
+  const H = n <= 20 ? 0 : Math.min(1, (n - 20) / 780);   // keeps rising to level 800: more per section, less breathing room, gaps near the limit of a maxed bike
+  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 500 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
+  const per = Math.max(2, 3 + Math.round(d * 2) + Math.round(H * 2) + (ST.per || 0));
   const canyonMax = (n > 60 ? 4 : n > 30 ? 3 : d > 0.8 ? 2 : 1) + Math.min(ST.canyons || 0, n <= 20 ? 1 : 9);
   // which features this level may use yet: the same unlock order as always, whatever the style
   const allowed = t => t === 'whoops' ? n > 1 : t === 'rocks' || t === 'stepdown' ? d > 0.15 : t === 'gapup' ? d > 0.2 : t === 'whaletail' ? d > 0.1
@@ -1475,15 +1480,15 @@ function makeDiff(n, prevDef, seen) {
     const fast = next ? (['stepdown', 'canyon', 'climb', 'hill'].includes(prev0) ? 400 + (n > 40 ? 150 : 0) : ['table', 'gap', 'double', 'gapup', 'whaletail', 'rhythm'].includes(prev0) && d > 0.5 ? (n > 40 ? 600 * B : 450) : n > 40 && prev0 === 'stepup' ? 300 : 0) : 0;   // a maxed bike flies a long way
     // a gap you can't bail out of straight after another jump: extra room, so a fast bike that flies long still lands before the lip
     const pit = ['gap', 'gapup', 'canyon'].includes(t) && ['table', 'gap', 'double', 'gapup', 'whaletail', 'rhythm', 'hill', 'stepdown'].includes(prev0) ? 350 : 0;
-    f.push(['flat', R(280, 380) + (slow ? 380 : 0) + fast + pit + (ST.runup || 0)]);
+    f.push(['flat', R(280, 380) * (1 - 0.4 * H) + (slow ? 380 : 0) + fast + pit + (ST.runup || 0)]);
     const j = () => R(0.94, 1.06);
     switch (t) {
       case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
-      case 'whoops': f.push(['whoops', 6 + Math.round(6 * d), L(10, 14), R(95, 110)]); break;
+      case 'whoops': f.push(['whoops', 6 + Math.round(6 * d) + Math.round(5 * H), L(10, 14) + 3 * H, R(95, 110)]); break;
       case 'table': { const h = Math.min(150, L(55, 130) * j() * Bh); f.push(['table', h, 150 + 1.05 * h, L(160, 320) * B, 240 + 1.1 * h]); break; }
       case 'double': { const h = L(55, 108) * j() * Bh; f.push(['flat', 220], ['double', h, 150 + 1.1 * h, L(140, 245) * B, h * 0.96, 250 + h]); break; }
       case 'rhythm': { const h = L(52, 88) * j(); f.push(['flat', 220]);   // three doubles in a row with short gaps between: pump the backsides
-        for (let k = 0; k < 3; k++) f.push(['double', h, 150 + 1.1 * h, L(140, 195) * B, h * 0.96, 250 + h], ['flat', 120 + 300 * (B - 1)]); break; }
+        for (let k = 0; k < 3 + Math.round(3 * H); k++) f.push(['double', h, 150 + 1.1 * h, L(140, 195) * B, h * 0.96, 250 + h], ['flat', 500 + 250 * (B - 1) - 40 * H]); break; }   // room to land and to line up the next kicker, even on a fast bike
       case 'climb': { const h = L(150, 520) * j(), g = L(0.6, 1.3) * R(0.92, 1.03);
         f.push(['climb', h, h * 1.57 / g], ['flat', 200], ['slope', R(550, 800), -h * R(0.75, 1)]); break; }
       case 'hill': f.push(['hill', L(70, 160) * j(), R(700, 950)]); break;
@@ -1491,18 +1496,19 @@ function makeDiff(n, prevDef, seen) {
       case 'stepup': f.push(['stepup', L(50, 95) * j(), 150 + 1.5 * L(50, 95)]); break;
       case 'stepdown': { const dr = L(100, 320) * j(); f.push(['stepdown', L(35, 60), dr, 380 + dr]); break; }
       case 'whaletail': { const h = Math.min(105, L(50, 90) * j() * Bh); f.push(['whaletail', h, 140 + 1.2 * h]); break; }
-      case 'rocks': f.push(['rocks', R(350, 550), Math.min(L(8, 18), n > 100 ? 14 : 99)]); break;
+      case 'rocks': f.push(['rocks', R(350, 550) + 200 * H, Math.min(L(8, 18), n > 100 ? 14 : 99) + 5 * H]); break;
       case 'gapup': { const h = L(60, 110) * j() * Bh; f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240) * B, h * R(1.15, 1.3)], ['flat', 200]); break; }
       case 'gap': { const h = L(80, 125) * j() * Bh; f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250) * B, L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
-      case 'stairs': f.push(['stairs', 2 + Math.round(2 * d), L(45, 65), 230, 250]); break;
-      case 'canyon': { canyons++; const gap = Math.min(n > 100 ? 690 : 740, L(160, 760) * j()), q = (gap - 300) / 440;
+      case 'stairs': f.push(['stairs', Math.min(4, 2 + Math.round(2 * d)), L(45, 65), 230, 250]); break;
+      case 'canyon': { canyons++; const cap = n > 100 ? 690 + 100 * Math.min(1, (n - 100) / 500) : 740, gap = Math.min(cap, L(160, 760) * j()) * (n > 100 ? R(0.86, 1) : 1), q = (gap - 300) / 440;
         const wd = r() < 0.5; if (wd) used[used.length - 1] = 'woodgap';   // half of them are wooden gaps
         f.push(['slope', 700 + 300 * q, -(160 + 240 * q)], ['flat', 250], [wd ? 'woodgap' : 'canyon', 90 + 30 * q, 260 + 40 * q, gap, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q], ['flat', 300]); break; }
     }
   };
+  const cpEvery = n <= 150 ? 1 : n <= 400 ? 2 : 3;   // later levels: fewer checkpoints, so a crash costs more
   const pool = Object.entries(ST.pool).flatMap(([t, w]) => Array(w).fill(t));
   for (let sc = 0; sc < sections; sc++) {
-    if (sc) { f.push(['cp']); prev = 'cp'; }
+    if (sc) { if (sc % cpEvery === 0) f.push(['cp']); prev = sc % cpEvery === 0 ? 'cp' : prev; }
     for (let k = 0; k < per; k++) {
       // canyons go at the end of a section (a Canyon Run can also put one in the middle), and only so many per level
       const canyonOK = canyons < canyonMax && (k === per - 1 || (ST.canyons && k === 1));
@@ -1519,7 +1525,7 @@ function makeDiff(n, prevDef, seen) {
     if (d > 0.45) { add('canyon', 'cp'); used.pop(); finale = 'Big finish: a giant canyon jump.'; }
     else { const h = Math.min(150, L(90, 140) * Bh); f.push(['flat', 700], ['table', h, 150 + 1.05 * h, L(260, 360) * B, 260 + 1.1 * h]); finale = 'Big finish: a monster tabletop.'; }
   }
-  if (n === 500) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
+  if (n === 1000) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
   // the card names the three features the level has most of; canyon jumps always make the list
   const count = {}; used.forEach(u => { u = u === 'woodgap' ? 'canyon' : u; count[u] = (count[u] || 0) + (u === 'canyon' ? 100 : 1); });
   const list = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 3).map(u => u === 'canyon' && count[u] >= 200 ? (count[u] / 100 | 0) + ' canyon jumps' : DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.' + (finale ? ' ' + finale : '');
@@ -1528,12 +1534,12 @@ function makeDiff(n, prevDef, seen) {
     const th = ST.themes, step = th.length > 12 ? 7 : 1; let i = (seen[style] || 0) * step % th.length;
     if (prevDef && th[i] === prevDef.theme) i = (i + 1) % th.length; theme = th[i]; }
   seen[style] = (seen[style] || 0) + 1;
-  // ids carry a v2: the layouts changed, so best times from the old levels don't count against the new ones (unlocked levels carry over)
-  const def = { id: 'd' + n + 'v2', diff: n, style, sub: ST.name, place: PLACE[theme] || '', boss, theme, name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
+  // ids carry a v3: the layouts changed, so best times from the old levels don't count against the new ones (unlocked levels carry over)
+  const def = { id: 'd' + n + 'v3', diff: n, lives: n <= 100 ? 5 : n <= 400 ? 4 : 3, style, sub: ST.name, place: PLACE[theme] || '', boss, theme, name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
   let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
   return def;
 }
-const DIFF = [], NDIFF = 500, DIFF_PAGE = 50, diffSeen = {};
+const DIFF = [], NDIFF = 1000, DIFF_PAGE = 50, diffSeen = {};
 for (let n = 1; n <= NDIFF; n++) DIFF.push(makeDiff(n, DIFF[n - 2], diffSeen));
 [...TRACKS, ...WORLD].forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
@@ -1551,7 +1557,7 @@ function startTrack(def) {
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   if (G.last !== def.id) { G.last = def.id; save(); }
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = []; floats = [];
-  run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? 5 : Infinity, best: 0, coins: 0 };
+  run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? (def.lives || 5) : Infinity, best: 0, coins: 0 };
   if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
   run.crumbleX = def.crumble ? bike.x - 700 : null; run.lavaY = null;
   cam.x = bike.x + 200; cam.y = bike.y + 60;
@@ -1916,7 +1922,7 @@ function stepRider(dt) {
   const r = rider; r.vy -= gNow() * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.a += r.w * dt;
   const g = track.h(r.x); if (r.y < g + 10) { r.y = g + 10; r.vy = Math.abs(r.vy) * 0.3; r.vx *= 0.82; r.w *= 0.7; if (Math.abs(r.vy) < 40) r.vy = 0; }
 }
-/* Level 500: hit the flagpole, slide down it with the flag, then the victory tune. */
+/* Level 1000: hit the flagpole, slide down it with the flag, then the victory tune. */
 const POLE_PTS = [[330, 5000, 'Top of the pole!'], [220, 2500, 'Huge grab!'], [120, 1000, 'Nice grab!'], [0, 400, 'Grabbed the pole']];
 function grabPole(b) {
   const P = track.pole, gy = track.h(P.x), hgt = Math.max(b.poleTurbo ? POLE_PTS[0][0] : 0, Math.min(P.h, b.y - gy - 40));   // a turbo launch always makes the top
@@ -2753,11 +2759,12 @@ let menuTab = 'tracks', diffPage = null;
 const worldOpen = d => d.wl <= (G.worldDone || 0);
 const TAB_NOTE = {
   tracks: 'Hand-built tracks, easiest first. Ride any of them, any time.',
-  diff: '500 levels in a row, each in its own style. 5 lives per level: finish one to unlock the next.',
+  diff: '1,000 levels in a row, each in its own style. 5 lives per level at first, fewer on the hardest: finish one to unlock the next.',
   world: WORLD_NAME + ': retro platform levels, unlocked one by one. Each ends at the flagpole.',
   free: 'No finish line. Practise one kind of feature, or see how far you get in Endless.' };
-const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer.'
-  : n <= 200 ? 'The jumps start to outgrow a stock bike: upgrades from the Store help.' : 'Huge jumps: you need a well-upgraded bike.';
+const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer. 5 lives.'
+  : n <= 200 ? 'The jumps outgrow a stock bike: upgrades from the Store help. 4 lives.' : n <= 400 ? 'Huge jumps and fewer checkpoints: you need a well-upgraded bike. 4 lives.'
+  : n <= 600 ? 'Expert: long levels, crowded stretches, 3 lives and checkpoints far apart.' : n <= 800 ? 'Insane: gaps near the limit of a maxed bike and almost no flat ground to rest on.' : 'Legendary: the biggest gaps, the most obstacles, 3 lives.';
 const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS];
 /* Stars: up to 3 per level, kept for good. 1 = finish it, 2 = beat par, 4 = finish with no crashes (all in one ride or over several). */
 const STARS = [[1, 'Finish it'], [2, 'Beat par'], [4, 'No crashes']];
@@ -2892,7 +2899,7 @@ function showResults() {
   const d = trackDef, t = run.time, dist = Math.round(run.best / PX_PER_M);
   if (run.failed) {   // out of lives on a Difficulty level
     $('resTitle').textContent = 'Out of lives';
-    $('resMedal').innerHTML = 'You crashed 5 times on ' + d.name + '. Start it again with 5 fresh lives.'; $('resStars').innerHTML = '';
+    $('resMedal').innerHTML = 'You crashed ' + d.lives + ' times on ' + d.name + '. Start it again with ' + d.lives + ' fresh lives.'; $('resStars').innerHTML = '';
     $('resStats').innerHTML = [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Coins', '+' + run.coins.toLocaleString()]]
       .map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
     $('btnNext').textContent = 'Try ' + d.name + ' again';
@@ -3208,7 +3215,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-13a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-14a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
