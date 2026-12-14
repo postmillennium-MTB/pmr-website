@@ -2232,8 +2232,11 @@ function renderFP(b, dt) {
   dt = Math.min(0.05, dt || 0.016); skyT += dt;
   const T = theme, ROAD = 105, KERB = 16, focal = Math.max(W * 0.9, H * 0.55), hy = H * 0.44, ctxw = ctx;
   let a = Math.atan2(Math.sin(b.a), Math.cos(b.a)); const pc = Math.max(-1.15, Math.min(1.15, a)), excess = a - pc;   // past ~65° (flips) the view rolls instead
-  fpS.pitch += (pc - fpS.pitch) * (1 - Math.exp(-18 * dt)); const p = fpS.pitch, cp = Math.cos(p), sp = Math.sin(p);
-  const cx = b.x + 10, cy = b.y + 46;
+  const cx = b.x + 10, cy = b.y + 46, onGround = b.wheels[0].touch || b.wheels[1].touch;
+  // in the air the rider keeps their eyes on the landing instead of following the nose-up bike: the view blends toward the ground ahead
+  fpS.air = (fpS.air || 0) + ((onGround || b.crashed ? 0 : 1) - (fpS.air || 0)) * (1 - Math.exp(-7 * dt));
+  const ahead = 450 + Math.max(0, b.vx) * 0.3, look = Math.max(-0.75, Math.min(0.25, Math.atan2(track.h(cx + ahead) - cy, ahead))), want = pc * (1 - 0.85 * fpS.air) + look * 0.85 * fpS.air;
+  fpS.pitch += (want - fpS.pitch) * (1 - Math.exp(-(fpS.air > 0.3 ? 7 : 18) * dt)); const p = fpS.pitch, cp = Math.cos(p), sp = Math.sin(p);
   let roll = -excess * 0.9, bermK = 0;   // berms lean the view into the bank
   track.berms.forEach(([b0, b1], k) => { if (b.x > b0 - 40 && b.x < b1 + 40) bermK = Math.sin(Math.PI * Math.min(1, Math.max(0, (b.x - b0) / (b1 - b0)))) * (k % 2 ? -1 : 1); });
   fpS.roll = (fpS.roll || 0) + (bermK * 0.085 - (fpS.roll || 0)) * (1 - Math.exp(-6 * dt)); roll += fpS.roll;
@@ -3492,7 +3495,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-16a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-16b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
