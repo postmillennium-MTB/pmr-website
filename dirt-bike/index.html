@@ -369,6 +369,12 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Coins, the Store and the Mod Bench</h3>
     <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade the engine, exhaust, tyres, suspension and turbo tank, up to level 5 each, or buy new paint. Your coins and mods are saved on this device.</p>
     <p>The <b>Pause</b> button now has a <b>Store</b> option too, so you can upgrade mid-ride; changes apply as soon as you resume. The Store also sells number plates, seat covers, fork colors, dust-trail colors, engine sounds and extra lives (1-UPs), and it plays its own chill music while you shop.</p>
+    <h3>Finish bonuses</h3>
+    <p>Roll across the finish line in a <b>wheelie</b> for <b>+50 coins</b>, or in a <b>stoppie</b> for <b>+100 coins</b>. Finish the same track three times in a row and you get <b>Hard work</b>, +150 coins. Finish it three times in a row without a single crash and you also get <b>Smooth Operator</b>, +300 coins. (Both start counting again after you collect them. Practice runs and Endless don't count.)</p>
+    <h3>More Endless modes</h3>
+    <p>Under <b>Free ride</b> there are now six Endless modes: Freeride, Canyons, Rhythm, Climb, Big Air and Rock Garden. Each has three lives and gets harder the farther you go. The Crash helmet upgrade adds extra lives.</p>
+    <h3>Brick Town and Brick Road</h3>
+    <p><b>Brick Town</b> is a toy-brick world with a studded baseplate. <b>Brick Road (First Person)</b> puts you behind the handlebars: the view tips when you lean or pop a wheelie, and leans into every berm. It plays like any other track, with the same controls.</p>
     <h3>Practice</h3>
     <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also on the <b>Practice</b> tab of the main menu, with Endless Freeride.</p>
     <h3>Stars</h3>
@@ -762,6 +768,15 @@ const TRACKS = [
     ['flat',500],['rollers',3,22,240],['flat',500],['whaletail',60,212],['flat',800],['treegap',80,250,360,330,50,480],['flat',450],
     ['cp'],['flat',400],['table',70,210,200,270],['flat',450],['stepup',60,240],['flat',800],['treegap',95,270,430,420,50,520],['flat',450],
     ['cp'],['flat',400],['whaletail',75,230],['flat',450],['stepdown',50,200,520],['flat',800],['treegap',105,280,500,500,55,575],['flat',450],['finish'] ]},
+  { id:'bricktown', theme:'lego', name:'Brick Town', blurb:'A toy-brick world: studded baseplate ground, brick walls, brick trees and little minifigures cheering you on.', par:34, seed:541, f:[
+    ['flat',600],['rollers',4,24,230],['flat',450],['table',62,203,190,260],['flat',450],['berm'],['flat',350],['whoops',8,11,100],['flat',450],['double',68,210,225,64,285],['flat',450],
+    ['cp'],['flat',400],['hill',110,850],['flat',300],['stairs',3,55,230,250],['flat',500],['table',84,225,240,290],['flat',450],['berm'],['flat',350],['double',74,220,240,70,295],['flat',450],
+    ['cp'],['flat',400],['slope',700,-220],['flat',250],['canyon',90,260,430,360,50,520],['flat',350],['slope',800,220],['flat',400],['whaletail',80,230],['flat',600],['table',92,230,260,295],['flat',450],['finish'] ]},
+  { id:'brickpov', theme:'lego', fp:true, name:'Brick Road (First Person)', blurb:'See it through the rider\'s eyes: berms, tabletops and doubles on a road built from toy bricks. Look ahead, the horizon tilts when you lean.', par:32, seed:551, f:[
+    ['flat',700],['berm'],['flat',350],['rollers',4,24,230],['flat',500],['table',60,200,180,260],['flat',450],['berm'],['flat',300],
+    ['whoops',8,11,100],['flat',450],['double',65,205,200,62,280],['flat',400],['berm'],['flat',300],
+    ['cp'],['flat',400],['hill',100,850],['flat',300],['berm'],['flat',400],['table',80,220,230,280],['flat',450],['double',70,215,210,66,290],['flat',350],['berm'],['flat',300],
+    ['cp'],['flat',400],['whoops',10,12,100],['flat',450],['table',90,230,260,290],['flat',450],['berm'],['flat',300],['double',75,225,240,70,300],['flat',350],['berm'],['flat',700],['finish'] ]},
 ];
 /* Plumber's Paradise: a world of eleven retro platform levels, unlocked one by one, each ending at the flagpole. Original art and names, a nod to classic 8-bit platformers. */
 const WORLD_NAME = "Plumber's Paradise";
@@ -847,7 +862,19 @@ const TRACK_SKILL = {
   back40: 1, cherry: 1, pumpkin: 1, bayou: 1,
   redrock: 2, mesa: 2, cottonwood: 2, sunriver: 2, stairs: 2, dunerun: 2, aspen: 2, powder: 2, badlands: 2, safari: 2, quarry: 2, redplanet: 2, ghosttown: 2, icefall: 2, blockrun: 2,
   thunder: 3, park: 3, coast: 3, moon: 3, jungle: 3, city: 3, neon: 3, island: 3, timber: 3, saintnick: 3, lava: 3, deepdig: 3, saltflats: 3,
-  canyon: 4, chasm: 4, grand: 4, frontrange: 4 };
+  canyon: 4, chasm: 4, grand: 4, frontrange: 4, bricktown: 2, brickpov: 3 };
+const ENDLESS_POOLS = {
+  canyon: { canyon:4, gap:3, table:2, double:2 },
+  rhythm: { rhythm:4, whoops:3, rollers:2, double:2, table:1 },
+  climb:  { climb:5, hill:2, stepup:2, rocks:1, whoops:1 },
+  air:    { table:3, double:3, whaletail:2, gapup:2, gap:1, canyon:1 },
+  rock:   { rocks:4, stairs:2, stepup:2, stepdown:2, whoops:2, climb:1 } };
+const ENDLESS_MODES = [
+  { id:'endless-canyon', kind:'canyon', name:'Endless Canyons', blurb:'Gap after gap, wider the farther you go. Three lives.', themes:['canyon','gorge','redrock','lava','mars'], seed:0, endless:true },
+  { id:'endless-rhythm', kind:'rhythm', name:'Endless Rhythm', blurb:'Whoops, rollers and rhythm doubles that never stop. Three lives.', themes:['city','synthwave','creek','snow','night'], seed:0, endless:true },
+  { id:'endless-climb',  kind:'climb',  name:'Endless Climb',  blurb:'Steeper and steeper hill climbs, forever. Three lives.', themes:['frontrange','alpine','storm','dunes','glacier'], seed:0, endless:true },
+  { id:'endless-air',    kind:'air',    name:'Endless Big Air', blurb:'Tabletops, doubles and whale tails: go for the biggest tricks. Three lives.', themes:['sunset','moon','synthwave','coast','night'], seed:0, endless:true },
+  { id:'endless-rock',   kind:'rock',   name:'Endless Rock Garden', blurb:'Rocks, stairs and step-ups without a break. Three lives.', themes:['quarry','ghosttown','jungle','badlands','mars'], seed:0, endless:true }];
 const ENDLESS = { id:'endless', name:'Endless Freeride', blurb:'Random jumps forever. Three lives. How far can you go?', seed:0, endless:true };
 const TRACKS_BY_SKILL = TRACKS.map(d => (TRACK_SKILL[d.id] = TRACK_SKILL[d.id] || 2, d)).sort((a, b) => TRACK_SKILL[a.id] - TRACK_SKILL[b.id]);
 
@@ -918,13 +945,19 @@ const UPGRADES = [
   { id:'brakes', name:'Brakes',       what:'Stopping',     each:'+8% stopping power per level',              cost:[100, 180, 280, 410, 590, 760, 970, 1240, 1580, 2070, 2380, 2740, 3160, 3630, 4180, 4800, 5520, 6350, 7300, 8400, 9660, 11110, 12780, 14700, 16900, 19440, 22360, 25710, 29570, 34010] },
   { id:'turbo',  name:'Turbo tank',   what:'Turbo',        each:'+0.8 s of turbo and faster refill per level', cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000, 16100, 18520, 21300, 24490, 28160, 32380, 37240, 42830, 49250, 56640] },
 ];
+/* Newer upgrades come after the original nine (their save-code fields go at the very end, so old codes still load). */
+const UPGRADE_BASE = UPGRADES.length, curve = (a, k) => Array.from({ length: 30 }, (_, i) => Math.round(a * Math.pow(k, i) / 10) * 10);
+UPGRADES.push(
+  { id:'prize',  name:'Prize money',  what:'Coins',        each:'+5% coins from everything you earn per level', cost:curve(200, 1.22) },
+  { id:'helmet', name:'Crash helmet', what:'Lives',        each:'+1 life in Difficulty and Endless at levels 10, 20 and 30', cost:curve(400, 1.21) },
+  { id:'fins',   name:'Cooling fins', what:'Turbo refill', each:'+0.05 faster turbo refill per level', cost:curve(140, 1.21) });
 const PRO_LV = 5, ELITE_LV = 10, LEGEND_LV = 20;   // 6-10 Pro levels add half as much, 11-20 Elite a quarter, 21-30 Legend a tenth (keeps a maxed bike rideable)
 const lvEff = n => Math.min(n, PRO_LV) + 0.5 * Math.max(0, Math.min(n, ELITE_LV) - PRO_LV) + 0.25 * Math.max(0, Math.min(n, LEGEND_LV) - ELITE_LV) + 0.1 * Math.max(0, n - LEGEND_LV);
 function bikeStats() {
   const L = {}; for (const k in G.lv) L[k] = lvEff(G.lv[k]);
   return { vmax: Math.min(1780, PHYS.vmax + 45 * L.engine + 22 * L.gears), drive: PHYS.drive * (1 + 0.08 * L.pipe) * (1 + 0.04 * L.bore), mu: PHYS.mu * (1 + 0.06 * L.tires),
     damp: PHYS.c * (1 + 0.05 * L.forks), brake: PHYS.brake * (1 + 0.08 * L.brakes),
-    air: 1 + 0.045 * L.shocks, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo };
+    air: 1 + 0.045 * L.shocks, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo + 0.05 * L.fins };
 }
 /* Coins: every landed trick or combo pays total/40 (a clean backflip ~29); finishing pays 25, beating par 25 more. */
 const ORE = { c: { name: 'Coal', col: '#3a3a44', pts: 2 }, i: { name: 'Iron', col: '#e0b090', pts: 4 }, g: { name: 'Gold', col: '#f2c230', pts: 8 }, d: { name: 'Diamond', col: '#4ae0e8', pts: 20 } };
@@ -961,13 +994,13 @@ const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, 
    ===================================================================== */
 const STORE = 'pmr-redDirtMX-v1';
 const clone = o => JSON.parse(JSON.stringify(o));
-let S = clone(DEFAULTS), BEST = {}, G = { coins: 0, lv: { engine: 0, pipe: 0, tires: 0, shocks: 0, turbo: 0, bore: 0, gears: 0, forks: 0, brakes: 0 }, paints: [], diffDone: 0, owned: {} };
+let S = clone(DEFAULTS), BEST = {}, G = { coins: 0, lv: { engine: 0, pipe: 0, tires: 0, shocks: 0, turbo: 0, bore: 0, gears: 0, forks: 0, brakes: 0, prize: 0, helmet: 0, fins: 0 }, paints: [], diffDone: 0, owned: {} };
 try {
   const raw = JSON.parse(localStorage.getItem(STORE) || '{}');
   if (raw.settings) S = Object.assign(clone(DEFAULTS), raw.settings,
     { keys: Object.assign(clone(DEFAULT_KEYS), raw.settings.keys || {}), pad: Object.assign(clone(DEFAULT_PAD), raw.settings.pad || {}) });
   BEST = raw.best || {};
-  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0, worldDone: raw.garage.worldDone | 0, last: typeof raw.garage.last === 'string' ? raw.garage.last : '' };
+  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0, worldDone: raw.garage.worldDone | 0, last: typeof raw.garage.last === 'string' ? raw.garage.last : '', streak: raw.garage.streak && typeof raw.garage.streak.id === 'string' ? raw.garage.streak : null };
 } catch (e) { /* private mode or bad JSON: run on defaults */ }
 function save() { try { localStorage.setItem(STORE, JSON.stringify({ settings:S, best:BEST, garage:G })); } catch (e) {} }
 let BK = null;   // current bike stats (set from the mod bench at each start)
@@ -1102,6 +1135,7 @@ class Track {
   ensure(x) {
     if (this.def.gen) return this.practice(x);
     if (!this.def.endless) return;
+    if (this.def.kind) return this.endlessKind(x);
     while (this.len < x + 2500) {
       const r = this.rng, d = Math.min(1, this.len / 40000), R = (a, b) => a + (b - a) * r();
       this.apply(['flat', R(180, 360)]);
@@ -1119,6 +1153,36 @@ class Track {
       else if (d > 0.2 && pick < 0.96) this.apply(['stairs', 2 + (r() * 2 | 0), R(45, 65), R(220, 260), R(240, 300)]);
       else if (d > 0.3) { const h = R(80, 110); this.apply(['flat', 400]); this.apply(['gap', h, R(230, 290), R(140, 150 + 120 * d), R(80, 140), h * 0.92, R(320, 370)]); }
       else this.apply(['table', R(60, 90), R(200, 240), R(160, 220), R(260, 320)]);
+    }
+  }
+  /* The themed Endless modes: a weighted list of features, getting bigger with distance (up to about 40,000 px). */
+  endlessKind(x) {
+    const pool = Object.entries(ENDLESS_POOLS[this.def.kind]).flatMap(([t, w]) => Array(w).fill(t));
+    while (this.len < x + 2500) {
+      const r = this.rng, R = (a, b) => a + (b - a) * r(), d = Math.min(1, this.len / 40000), B = 1 + 0.9 * d, ap = a => this.apply(a);
+      ap(['flat', R(260, 400) + 120 * (this.last === 'big' ? 1 : 0)]);
+      if (this.len - (this.cps[this.cps.length - 1] || 0) > 3500) ap(['cp']);
+      let t; do t = pool[Math.floor(r() * pool.length)]; while (t === this.lastF);
+      this.lastF = t; this.last = '';
+      switch (t) {
+        case 'rollers': ap(['rollers', 3 + (r() * 3 | 0), R(22, 36), R(220, 260)]); break;
+        case 'whoops': ap(['whoops', 6 + Math.round(6 * d) + (r() * 4 | 0), R(10, 14) + 3 * d, R(95, 110)]); break;
+        case 'table': { const h = Math.min(150, R(55, 90 + 40 * d)); this.last = 'big'; ap(['table', h, 150 + 1.05 * h, R(160, 260) * B, 240 + 1.1 * h]); break; }
+        case 'double': { const h = R(55, 85 + 25 * d); this.last = 'big'; ap(['flat', 260]); ap(['double', h, 150 + 1.1 * h, R(140, 220) * B, h * 0.96, 250 + h]); break; }
+        case 'rhythm': { const h = R(52, 80); ap(['flat', 240]); for (let k = 0; k < 3 + Math.round(2 * d); k++) { ap(['double', h, 150 + 1.1 * h, R(140, 190) * B, h * 0.96, 250 + h]); ap(['flat', 560]); } this.last = 'big'; break; }
+        case 'climb': { const h = R(150, 330 + 220 * d), g = R(0.7, 1.2); ap(['climb', h, h * 1.57 / g]); ap(['flat', 200]); ap(['slope', R(550, 800), -h * R(0.85, 1)]); this.last = 'big'; break; }
+        case 'hill': ap(['hill', R(70, 160), R(700, 950)]); break;
+        case 'stepup': ap(['flat', 300]); ap(['stepup', R(50, 90), R(240, 300)]); break;
+        case 'stepdown': ap(['stepdown', R(35, 60), R(100, 240), R(420, 560)]); this.last = 'big'; break;
+        case 'whaletail': { const h = Math.min(105, R(50, 90) * (1 + 0.4 * d)); this.last = 'big'; ap(['whaletail', h, 140 + 1.2 * h]); break; }
+        case 'rocks': ap(['rocks', R(350, 550) + 200 * d, R(8, 16) + 4 * d]); break;
+        case 'gapup': { const h = R(60, 100) * (1 + 0.3 * d); this.last = 'big'; ap(['flat', 240]); ap(['gapup', h, 150 + 1.2 * h, R(120, 220) * B, h * R(1.15, 1.3)]); ap(['flat', 200]); break; }
+        case 'gap': { const h = R(80, 120) * (1 + 0.3 * d); this.last = 'big'; ap(['flat', 300]); ap(['gap', h, 110 + 1.5 * h, R(140, 240) * B, R(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
+        case 'stairs': ap(['stairs', 2 + (r() * 2 | 0), R(45, 65), 230, 250]); break;
+        case 'canyon': { const gp = R(300, 430 + 360 * d), q = (gp - 300) / 440; this.last = 'big'; ap(['cp']); ap(['slope', 700 + 300 * q, -(160 + 240 * q)]); ap(['flat', 250]);
+          ap([r() < 0.5 ? 'woodgap' : 'canyon', 90 + 30 * q, 260 + 40 * q, gp, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q]); ap(['flat', 300]); break; }
+      }
+      if (Math.abs(this.b) > 120) ap(['slope', 500 + Math.abs(this.b) * 2, -this.b]);   // keep the ground near where it started
     }
   }
   /* Infinite practice runs: Straight Run is flat ground; Jump Practice cycles clean jumps, small to big, then starts over. */
@@ -1603,14 +1667,15 @@ function keepAwake(on) {
 }
 function setTheme(def) {
   const keys = Object.keys(THEMES);
-  theme = THEMES[def.theme] || THEMES[keys[Math.floor(Math.random() * keys.length)]];   // Endless: a different look each run
+  theme = THEMES[def.theme] || THEMES[def.themes ? def.themes[Math.floor(Math.random() * def.themes.length)] : keys[Math.floor(Math.random() * keys.length)]];   // Endless: a different look each run
   skyGrad = null;
 }
+const helmetLives = () => Math.floor((G.lv.helmet || 0) / 10);
 function startTrack(def) {
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   if (G.last !== def.id) { G.last = def.id; save(); }
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = []; floats = [];
-  run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? (def.lives || 5) : Infinity, best: 0, coins: 0 };
+  run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 + helmetLives() : def.diff ? (def.lives || 5) + helmetLives() : Infinity, best: 0, coins: 0 };
   if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
   run.crumbleX = def.crumble ? bike.x - 700 : null; run.lavaY = null;
   cam.x = bike.x + 200; cam.y = bike.y + 60;
@@ -1901,7 +1966,7 @@ function airTimeLeft(b) {
   return 3;
 }
 /* Bank coins straight into the garage (saved), and count them for this run's results. */
-function earn(n) { n = Math.max(0, Math.round(n)); if (!n) return 0; G.coins += n; run.coins += n; save(); return n; }
+function earn(n) { n = Math.max(0, Math.round(n * (1 + 0.05 * lvEff(G.lv.prize || 0)))); if (!n) return 0; G.coins += n; run.coins += n; save(); return n; }
 const coinTxt = n => n ? '  ·  +' + n + (n === 1 ? ' coin' : ' coins') : '';
 function land(b, airT, vy) {
   const tr = b.trick, A = AS();
@@ -1998,8 +2063,19 @@ function finish(fanfare) {
   if (trackDef.diff) G.diffDone = Math.max(G.diffDone || 0, trackDef.diff);   // unlocks the next Difficulty level
   if (trackDef.world) G.worldDone = Math.max(G.worldDone || 0, trackDef.wl + 1);   // unlocks the next Plumber's Paradise level
   b.long = fanfare === true;   // let the big tune play before the results
-  const bonus = trackDef.practice ? 0 : earn(COINS.finish + (run.time <= trackDef.par ? COINS.par : 0));
-  pop('Finish!', fmtTime(run.time) + coinTxt(bonus));
+  let bonus = trackDef.practice ? 0 : earn(COINS.finish + (run.time <= trackDef.par ? COINS.par : 0));
+  const named = []; run.bonuses = [];
+  if (!trackDef.practice && !trackDef.endless) {
+    const add = (name, n) => { const got = earn(n); bonus += got; named.push(name); run.bonuses.push([name, got]); };
+    if (b.mode === 1) add('Wheelie finish', 50); else if (b.mode === 2) add('Stoppie finish', 100);
+    // same level again and again: 3 finishes in a row = Hard Work; 3 with no crashes in a row = Smooth Operator
+    const st = G.streak && G.streak.id === trackDef.id ? G.streak : (G.streak = { id: trackDef.id, n: 0, clean: 0 });
+    st.n++; st.clean = run.crashes === 0 ? st.clean + 1 : 0;
+    if (st.n >= 3) { add('Hard work', 150); st.n = 0; }
+    if (st.clean >= 3) { add('Smooth Operator', 300); st.clean = 0; }
+    save();
+  }
+  pop('Finish!', fmtTime(run.time) + (named.length ? '  ·  ' + named.join(', ') : '') + coinTxt(bonus));
 }
 
 /* =====================================================================
@@ -2111,6 +2187,8 @@ const THEMES = {
              dirt:['#7a5a3a','#2c2230'], top:'#4a4a52', lip:'#63b34a', water:'rgba(255,110,24,.96)', pitMsg:'Into the lava!', brick:['#5a5a66','#8e8e9a','#26262e'], props:['torch','blockrock','torch','blockflower'] },
   xmas:    { mark:'sleigh', sky:['#0b1233','#233c7a','#6d86b8'], stars:1, moon:'#f6f2dc', clouds:3, snowfall:1, lights:1, far:['snowpeaks','#8aa2c6'], mid:['snowpines','#2a5a4a'], near:['snowpines','#1d4a38'],
              dirt:['#eef4fa','#93a8c0'], top:'#a9bdd2', lip:'#ffffff', water:'rgba(214,228,242,.96)', pitMsg:'Into the snowdrift!', props:['xmastree','xmastree','candycane','xmastree','gifts','xmastree'], dense:1 },
+  lego:    { sky:['#4aa3f5','#8fcfff','#e8f6ff'], sun:'#fff3a0', clouds:6, far:['blockhills','#a8d4f5'], near:['blockhills','#79c27f'], lego:1,
+             dirt:['#d9322b','#8f1f1a'], top:'#2d8f45', lip:'#3fcf5c', water:'rgba(44,100,216,.92)', pitMsg:'Into the brick pit!', props:['legotree','legoflower','legofig','legobrick','legoflower'] },
   harvest: { mark:'scarecrow', markFront:1, sky:['#4f8fd0','#c0d6e4','#f6dcb0'], sun:'#fff0c8', clouds:5, far:['hills','#b8a070'], mid:['trees','#c87a30'], near:['hills','#a8883e'],
              dirt:['#7a5030','#3e2818'], top:'#553420', lip:'#e0a040', props:['hay','fence','maple','grass'] },
   saltflats:{ mark:'mirage', markFront:1, sky:['#2f7fd0','#9fcbef','#eef3f6'], sun:'#ffffff', clouds:2, far:['peaks','#8e9ab6'], near:['hills','#aaa7b8'],
@@ -2126,7 +2204,89 @@ const THEMES = {
 };
 let theme = THEMES.redrock;
 function viewZoom() { return H > W ? W / 620 : Math.min(H / 560, W / 760); }   // portrait: fit width
+/* First-person view (tracks with fp:true): the same side-on physics, drawn from the rider's eyes down a road of toy bricks.
+   The road is the track's height profile seen in perspective; the view pitches with the bike; berms bank the view and raise a brick wall. */
+const fpS = { pitch: 0, bar: 0 };
+const FP_PAL = ['#d9322b', '#f2c218', '#2c64d8', '#2f9e4a', '#f08a1c', '#e8e8ec', '#8a44c9'];
+function renderFP(b, dt) {
+  dt = Math.min(0.05, dt || 0.016); skyT += dt;
+  const T = theme, ROAD = 105, KERB = 16, focal = Math.max(W * 0.9, H * 0.55), hy = H * 0.44, ctxw = ctx;
+  let a = Math.atan2(Math.sin(b.a), Math.cos(b.a)); const pc = Math.max(-1.15, Math.min(1.15, a)), excess = a - pc;   // past ~65° (flips) the view rolls instead
+  fpS.pitch += (pc - fpS.pitch) * (1 - Math.exp(-18 * dt)); const p = fpS.pitch, cp = Math.cos(p), sp = Math.sin(p);
+  const cx = b.x + 10, cy = b.y + 46;
+  let roll = -excess * 0.9, bermK = 0;   // berms lean the view into the bank
+  track.berms.forEach(([b0, b1], k) => { if (b.x > b0 - 40 && b.x < b1 + 40) bermK = Math.sin(Math.PI * Math.min(1, Math.max(0, (b.x - b0) / (b1 - b0)))) * (k % 2 ? -1 : 1); });
+  fpS.roll = (fpS.roll || 0) + (bermK * 0.085 - (fpS.roll || 0)) * (1 - Math.exp(-6 * dt)); roll += fpS.roll;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(roll); ctx.translate(-W / 2, -H / 2);
+  const hor = hy + Math.tan(p) * focal, ex = Math.max(W, H) * 0.25;   // a little extra sky and ground, so the tilt shows no edges
+  // sky and a skyline of bricks on the horizon
+  const g = ctx.createLinearGradient(0, hor - H, 0, hor); g.addColorStop(0, T.sky[0]); g.addColorStop(0.6, T.sky[1]); g.addColorStop(1, T.sky[2]);
+  ctx.fillStyle = g; ctx.fillRect(-ex, -ex, W + 2 * ex, H + 2 * ex);
+  ctx.fillStyle = 'rgba(255,255,255,.9)'; for (let k = 0; k < 6; k++) { const cxk = ((hash1(k * 17) * (W + 200) - cx * 0.02 - skyT * 6 + 4000) % (W + 200)) - 100, cyk = hor - H * (0.12 + 0.3 * hash1(k * 5)); ctx.beginPath(); ctx.roundRect(cxk, cyk, 90, 26, 6); ctx.fill(); ctx.beginPath(); ctx.roundRect(cxk + 14, cyk - 14, 52, 18, 5); ctx.fill(); }
+  for (let i = -1; i < W / 40 + 2; i++) { const id = Math.floor(i + cx * 0.02), hh = 22 + 70 * hash1(id * 13), col = FP_PAL[(hash1(id * 7) * 7) | 0];
+    const bx = i * 40 - ((cx * 0.02) % 1) * 40; ctx.fillStyle = col; ctx.fillRect(bx, hor - hh, 38, hh + 2); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(bx + 6, hor - hh - 5, 10, 5); ctx.fillRect(bx + 22, hor - hh - 5, 10, 5); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(bx, hor - 8, 38, 10); }
+  ctx.fillStyle = '#2f9e4a'; ctx.fillRect(-ex, hor, W + 2 * ex, H + ex);
+  // sample the road ahead, nearest first, keeping only what is not hidden behind a crest
+  const S_ = [], near = 6; let clip = H + ex, d = 14;
+  while (d < 3400) { const x = cx + d, y = track.h(x), dx = x - cx, dy = y - cy, f = dx * cp + dy * sp, u = -dx * sp + dy * cp;
+    if (f > near) { const sy = hy - (u / f) * focal, vis = sy < clip - 0.3; S_.push({ x, f, sy, vis, nearClip: clip, hw: ROAD / f * focal }); if (vis) clip = sy; }
+    d += 12 + d * 0.05; }
+  const sx = W / 2, col2 = (i, a2, b2) => (Math.floor(S_[i].x / 80) & 1) ? a2 : b2;
+  const stripe = (i0, i1) => {   // the quad between a nearer sample i0 and a farther i1
+    const n = S_[i0], f = S_[i1], t = Math.floor(f.x / 80) & 1, ex2 = ex;
+    const quad = (xa, xb, xc, xd, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(xa, n.sy + 0.6); ctx.lineTo(xb, f.sy - 0.4); ctx.lineTo(xc, f.sy - 0.4); ctx.lineTo(xd, n.sy + 0.6); ctx.fill(); };
+    ctx.fillStyle = t ? '#2f9e4a' : '#3bb256'; ctx.fillRect(-ex2, f.sy - 0.4, W + 2 * ex2, n.sy - f.sy + 1.2);   // baseplate
+    const kn = KERB / n.f * focal, kf = KERB / f.f * focal, kc = t ? '#d9322b' : '#f4f4f4';
+    quad(sx - n.hw - kn, sx - f.hw - kf, sx - f.hw, sx - n.hw, kc); quad(sx + n.hw, sx + f.hw, sx + f.hw + kf, sx + n.hw + kn, kc);   // red and white kerbs
+    quad(sx - n.hw, sx - f.hw, sx + f.hw, sx + n.hw, t ? '#4a4e5a' : '#555a68');   // road plates
+    if (t) { const wn = 6 / n.f * focal, wf = 6 / f.f * focal; quad(sx - wn, sx - wf, sx + wf, sx + wn, '#f2c218'); }   // centre dashes
+    for (const [b0, b1, k] of fpBerms) if (f.x > b0 - 60 && f.x < b1 + 60) {   // brick bank on the outside of the turn
+      const sd = k % 2 ? -1 : 1, q = Math.sin(Math.PI * Math.min(1, Math.max(0, (f.x - b0) / (b1 - b0)))), q2 = Math.sin(Math.PI * Math.min(1, Math.max(0, (n.x - b0) / (b1 - b0))));
+      const hf = 95 * q / f.f * focal, hn = 95 * q2 / n.f * focal, ox = (KERB + 8) * sd;
+      ctx.fillStyle = FP_PAL[(Math.floor(f.x / 80) + k) % 5]; ctx.beginPath();
+      ctx.moveTo(sx + sd * n.hw + ox / n.f * focal, n.sy); ctx.lineTo(sx + sd * f.hw + ox / f.f * focal, f.sy); ctx.lineTo(sx + sd * (f.hw + 60 / f.f * focal) + ox / f.f * focal, f.sy - hf); ctx.lineTo(sx + sd * (n.hw + 60 / n.f * focal) + ox / n.f * focal, n.sy - hn); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fill(); } };
+  const fpBerms = track.berms.map(([b0, b1], k) => [b0, b1, k]);
+  // nearest ground under the bike, then far to near
+  ctx.fillStyle = '#4a4e5a'; if (S_.length) ctx.fillRect(sx - S_[0].hw, S_[0].sy, 2 * S_[0].hw, H + ex - S_[0].sy);
+  for (let i = S_.length - 1; i >= 1; i--) if (S_[i].vis && S_[i - 1].f > near) stripe(i - 1, i);
+  // brick towers beside the road, a checkpoint arch, and the finish
+  const place = (x, lat, h, w, draw) => { let k = S_.findIndex(s2 => s2.x >= x); if (k < 0) return; const s2 = S_[k]; if (!s2.vis || s2.f > 3300) return; const yy = track.h(x), dx = x - cx, dy = yy - cy, f = dx * cp + dy * sp, u = -dx * sp + dy * cp;
+    if (f < near) return; const k2 = focal / f; draw(sx + lat * k2, hy - u * k2, k2, f); };
+  const objs = []; for (let n = Math.floor(cx / 170); n * 170 < cx + 3300; n++) { const r1 = hash1(n * 29 + 3); if (r1 < 0.2) continue; objs.push([n * 170 + 60 * hash1(n * 5), (r1 > 0.6 ? 1 : -1) * (ROAD + 70 + 150 * hash1(n * 11)), 1 + ((hash1(n * 19) * 4) | 0), n]); }
+  for (const g of track.cps.concat(track.finish != null ? [track.finish] : [])) objs.push([g, 0, 0, g]);
+  objs.sort((m, n) => n[0] - m[0]);
+  for (const [x, lat, hh, id] of objs) {
+    if (hh === 0) { const fin = x === track.finish; place(x, 0, 0, 0, (px, py, k) => { const w = (ROAD + 30) * k, h = 190 * k; ctx.fillStyle = fin ? '#f4f4f4' : '#2c64d8'; ctx.fillRect(px - w, py - h, 22 * k, h); ctx.fillRect(px + w - 22 * k, py - h, 22 * k, h);
+        if (fin) { const sq = 22 * k; for (let c = 0; c * sq < 2 * w; c++) for (let rr = 0; rr < 2; rr++) { ctx.fillStyle = (c + rr) & 1 ? '#111' : '#f4f4f4'; ctx.fillRect(px - w + c * sq, py - h - 44 * k + rr * sq, sq, sq); } }
+        else { ctx.fillStyle = '#f2c218'; ctx.fillRect(px - w, py - h - 36 * k, 2 * w, 36 * k); } }); continue; }
+    place(x, lat, hh, 90, (px, py, k) => { const w = 90 * k, bh = 40 * k, c1 = FP_PAL[(hash1(id * 3) * 7) | 0];
+      for (let r = 0; r < hh; r++) { ctx.fillStyle = FP_PAL[(Math.floor(hash1(id * 3 + r) * 7)) % 7]; ctx.fillRect(px - w / 2, py - (r + 1) * bh, w, bh - 1); ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(px - w / 2, py - (r + 1) * bh, w, 3 * k); }
+      ctx.fillStyle = c1; for (const o of [-0.25, 0.25]) { ctx.beginPath(); ctx.ellipse(px + o * w, py - hh * bh - 2 * k, 10 * k, 4.5 * k, 0, 0, 7); ctx.fill(); } });
+  }
+  ctx.restore();
+  fpCockpit(b, dt);
+}
+/* The rider's own handlebars, number plate and gloves, in the bike's colors. */
+function fpCockpit(b, dt) {
+  const col = BIKE_COLORS[S.bikeColor] || '#e8761c', plateC = shopCol('plate', 'plate', '#f4f4f4'), forkC = shopCol('fork', 'forkc', '#d9b34a'), glove = gearCol(col), sp = Math.hypot(b.vx, b.vy) / (BK ? BK.vmax : PHYS.vmax);
+  const bump = (S.shake ? (Math.random() - 0.5) * (1 + 3 * sp) : 0), lean = IN.lean * 0.06 + (b.mode === 1 ? -0.03 : b.mode === 2 ? 0.03 : 0);
+  const Wd = Math.min(W * 0.44, 230), by = H - Math.min(H * 0.2, 150), cxw = W / 2 + IN.lean * 6;
+  if (sp > 0.55 && !b.crashed) { ctx.strokeStyle = `rgba(255,255,255,${((sp - 0.55) * 0.5).toFixed(2)})`; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let k = 0; k < 16; k++) { const an = hash1(k * 13 + Math.floor(skyT * 14)) * 6.283, r0 = Math.max(W, H) * (0.3 + 0.2 * hash1(k * 7 + Math.floor(skyT * 14))); ctx.moveTo(W / 2 + Math.cos(an) * r0, H * 0.44 + Math.sin(an) * r0 * 0.8); ctx.lineTo(W / 2 + Math.cos(an) * (r0 + 70), H * 0.44 + Math.sin(an) * (r0 + 70) * 0.8); } ctx.stroke(); }
+  ctx.save(); ctx.translate(cxw, by + bump); ctx.rotate(lean);
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-Wd * 0.22, Wd * 0.5); ctx.lineTo(-Wd * 0.17, 0); ctx.lineTo(Wd * 0.17, 0); ctx.lineTo(Wd * 0.22, Wd * 0.5); ctx.fill();   // front fender
+  ctx.fillStyle = plateC; ctx.beginPath(); ctx.roundRect(-Wd * 0.13, Wd * 0.05, Wd * 0.26, Wd * 0.24, 8); ctx.fill(); ctx.fillStyle = '#111'; ctx.font = '900 ' + (Wd * 0.2) + 'px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('7', 0, Wd * 0.25);
+  ctx.strokeStyle = forkC; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-Wd * 0.12, Wd * 0.1); ctx.lineTo(-Wd * 0.12, -Wd * 0.1); ctx.moveTo(Wd * 0.12, Wd * 0.1); ctx.lineTo(Wd * 0.12, -Wd * 0.1); ctx.stroke();   // fork legs
+  ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(-Wd * 0.5, -Wd * 0.13); ctx.lineTo(-Wd * 0.12, -Wd * 0.11); ctx.lineTo(Wd * 0.12, -Wd * 0.11); ctx.lineTo(Wd * 0.5, -Wd * 0.13); ctx.stroke();   // bars
+  ctx.lineWidth = 18; ctx.strokeStyle = '#111'; ctx.beginPath(); ctx.moveTo(-Wd * 0.5, -Wd * 0.13); ctx.lineTo(-Wd * 0.55, -Wd * 0.02); ctx.moveTo(Wd * 0.5, -Wd * 0.13); ctx.lineTo(Wd * 0.55, -Wd * 0.02); ctx.stroke();   // grips
+  ctx.strokeStyle = glove; ctx.lineWidth = 30; ctx.beginPath(); ctx.moveTo(-Wd * 0.52, -Wd * 0.1); ctx.lineTo(-Wd * 0.7, Wd * 0.5); ctx.moveTo(Wd * 0.52, -Wd * 0.1); ctx.lineTo(Wd * 0.7, Wd * 0.5); ctx.stroke();   // arms
+  ctx.fillStyle = '#f2c218'; for (const sg of [-1, 1]) { ctx.beginPath(); ctx.roundRect(sg * Wd * 0.53 - 17, -Wd * 0.17, 34, 40, 12); ctx.fill(); }   // gloves
+  ctx.restore();
+}
 function render(dt) {
+  if (bike && trackDef && trackDef.fp && track) { renderFP(bike, dt); return; }
   const b = bike, kx = 1 - Math.exp(-7.7 * dt), ky = 1 - Math.exp(-5 * dt), kz = 1 - Math.exp(-3.7 * dt);
   // camera
   if (b) {
@@ -2462,6 +2622,14 @@ function drawGround(x0, x1, yBot) {
     for (let cx = Math.floor(x0 / Sb); cx * Sb < x1; cx++) for (let cy = Math.floor((yBot - 60) / Sb); cy * Sb < top0; cy++) { const hv = hash1(cx * 57 + cy * 91);
       if (hv < 0.22) { ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(cx * Sb + 3, cy * Sb + 3, Sb - 6, Sb - 6); } else if (hv > 0.86) { ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(cx * Sb + 3, cy * Sb + 3, Sb - 6, Sb - 6); } }
     ctx.restore(); }
+  if (T.lego) {   // a wall of toy bricks, laid in staggered courses
+    ctx.save(); path(); ctx.lineTo(i1 * DX, yBot - 400); ctx.lineTo(Math.min(x0, i0 * DX), yBot - 400); ctx.closePath(); ctx.clip();
+    const BW = 96, BH = 40, top0 = cam.y + 300, pal = ['#d9322b', '#f2c218', '#2c64d8', '#2f9e4a', '#f08a1c', '#e8e8ec', '#8a44c9'];
+    for (let cy = Math.floor((yBot - 60) / BH); cy * BH < top0; cy++) { const off = (cy & 1) ? BW / 2 : 0;
+      for (let cx = Math.floor((x0 - off) / BW) - 1; cx * BW + off < x1; cx++) { const hv = hash1(cx * 131 + cy * 37 + 5), bx = cx * BW + off, by = cy * BH;
+        ctx.fillStyle = pal[(hv * pal.length) | 0]; ctx.fillRect(bx + 1.5, by + 1.5, BW - 3, BH - 3);
+        ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fillRect(bx + 1.5, by + BH - 8.5, BW - 3, 7); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(bx + 1.5, by + 1.5, BW - 3, 6); } }
+    ctx.restore(); }
   // strata band
   ctx.save(); ctx.translate(0, -26); path(); ctx.strokeStyle = 'rgba(70,36,18,.35)'; ctx.lineWidth = 16; ctx.stroke(); ctx.restore();
   // packed track surface
@@ -2469,6 +2637,9 @@ function drawGround(x0, x1, yBot) {
   if (T.blocky) { let lip = T.lip; if (T.dig) { lip = ctx.createLinearGradient(0, 20, 0, -120); lip.addColorStop(0, '#63b34a'); lip.addColorStop(1, '#8e8e98'); }
     ctx.save(); ctx.translate(0, -3); path(); ctx.strokeStyle = lip; ctx.lineWidth = 13; ctx.stroke(); ctx.restore(); }   // a thick grass (or stone) cap
   ctx.save(); ctx.translate(0, 2.5); path(); ctx.strokeStyle = T.lip; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+  if (T.lego) { ctx.save(); path(); ctx.translate(0, -3); path(); ctx.strokeStyle = T.top; ctx.lineWidth = 12; ctx.stroke(); ctx.restore();   // green baseplate on top, with studs
+    for (let x = Math.floor(x0 / 30) * 30; x < x1; x += 30) { const y = track.h(x); ctx.save(); ctx.translate(x, y + 2); ctx.rotate(track.slope(x));
+      ctx.fillStyle = '#2f9e4a'; ctx.fillRect(-8, 0, 16, 6); ctx.fillStyle = '#7ee89a'; ctx.fillRect(-8, 4, 16, 2.5); ctx.restore(); } }
   for (const pt of track.pits) if (pt.x1 > x0 && pt.x0 < x1) {   // river at the bottom of a deep canyon
     const y = pt.y + 26 + 3 * Math.sin(skyT * 2);
     ctx.fillStyle = T.water || 'rgba(52,120,170,.92)'; ctx.fillRect(pt.x0 - 20, pt.y - 10, pt.x1 - pt.x0 + 40, y - pt.y + 10);
@@ -2599,6 +2770,12 @@ function prop(type, x, y, s, i) {
     case 'gifts': C('#d63a3a'); Rr(-16, 0, 17, 15, 1); C('#2c64d8'); Rr(2, 0, 13, 11, 1); C('#f2c230'); Rr(-9, 0, 3, 15, 0); Rr(7, 0, 3, 11, 0); Rr(-16, 6, 17, 3, 0); Rr(2, 4, 13, 3, 0); break;
     case 'blocktree': C('#6b4a2c'); Rr(-6, 0, 12, 46, 0); C('#3f9a3a'); Rr(-26, 46, 52, 26, 0); Rr(-16, 72, 32, 22, 0); C('#52b24a'); Rr(-26, 66, 52, 6, 0); Rr(-16, 88, 32, 6, 0); break;
     case 'blockflower': C('#3f9a3a'); Rr(-1.5, 0, 3, 14, 0); C(i % 2 ? '#e8402a' : '#f2c218'); Rr(-5, 14, 10, 8, 0); C('#ffffff'); Rr(-1.5, 16, 3, 3, 0); break;
+    case 'legotree': C('#7a4a2a'); Rr(-7, 0, 14, 50, 1); C('#2f9e4a'); Rr(-30, 46, 60, 24, 2); Rr(-20, 68, 40, 22, 2); Rr(-10, 88, 20, 18, 2); C('#58cc72'); for (const sx of [-18, 0, 18]) Rr(sx - 5, 70, 10, 4, 1); Rr(-14, 90, 8, 4, 1); Rr(6, 90, 8, 4, 1); break;
+    case 'legoflower': C('#2f9e4a'); Rr(-2, 0, 4, 22, 1); C(['#d9322b', '#f2c218', '#8a44c9', '#f08a1c'][i & 3]); Rr(-9, 20, 18, 9, 2); Rr(-4, 29, 8, 5, 1); C('#fff'); Rr(-2, 22, 4, 4, 1); break;
+    case 'legofig': C('#2c64d8'); Rr(-8, 0, 7, 18, 1); Rr(1, 0, 7, 18, 1); C(['#d9322b', '#2f9e4a', '#f08a1c', '#8a44c9'][i & 3]); Rr(-11, 18, 22, 20, 2); C('#f2c218'); Rr(-15, 22, 5, 14, 2); Rr(10, 22, 5, 14, 2); E(0, 46, 9, 9); Rr(-3, 54, 6, 4, 1);
+      C('#222'); E(-3, 47, 1.2, 1.2); E(3, 47, 1.2, 1.2); ctx.strokeStyle = '#222'; ctx.lineWidth = 1 * s; ctx.beginPath(); ctx.arc(x, y + 44 * s, 4 * s, 0.2, Math.PI - 0.2); ctx.stroke(); break;
+    case 'legobrick': { const c = ['#d9322b', '#f2c218', '#2c64d8', '#f08a1c'][i & 3], c2 = ['#f2c218', '#2c64d8', '#2f9e4a', '#d9322b'][(i >> 1) & 3];
+      C(c); Rr(-24, 0, 48, 20, 2); C(c2); Rr(-16, 20, 48, 20, 2); C('rgba(255,255,255,.35)'); for (const sx of [-12, 2, 16, 30]) Rr(sx - 4, 40, 8, 4, 1); for (const sx of [-14, 8]) Rr(sx - 4, 20, 8, 0, 1); break; }
     case 'blockrock': C('#8a8a94'); Rr(-13, 0, 26, 16, 0); C('#a2a2ac'); Rr(-6, 16, 14, 8, 0); break;
     case 'torch': { C('#6a4a2a'); Rr(-2, 0, 4, 22, 0); const fl = 1 + 0.25 * Math.sin(skyT * 11 + i * 3); C('rgba(255,170,60,.16)'); E(0, 30, 30 * fl, 30 * fl); C('#ff7a1a'); Rr(-4, 22, 8, 10 * fl, 0); C('#ffd23a'); Rr(-2.5, 23, 5, 6 * fl, 0); break; }
     case 'seaweed': C('#2f8a5a'); for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 8 * s, y);
@@ -2819,7 +2996,7 @@ const TAB_NOTE = {
 const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer. 5 lives.'
   : n <= 200 ? 'The jumps outgrow a stock bike: upgrades from the Store help. 4 lives.' : n <= 400 ? 'Huge jumps and fewer checkpoints: you need a well-upgraded bike. 4 lives.'
   : n <= 600 ? 'Expert: long levels, crowded stretches, 3 lives and checkpoints far apart.' : n <= 800 ? 'Insane: gaps near the limit of a maxed bike and almost no flat ground to rest on.' : n <= 1000 ? 'Legendary: the biggest gaps, the most obstacles, 3 lives.' : 'Mythic: monster jumps that need a fully maxed bike, packed stretches, 3 lives. Level 1,500 ends at the giant flagpole.';
-const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS];
+const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS, ...ENDLESS_MODES];
 /* Stars: up to 3 per level, kept for good. 1 = finish it, 2 = beat par, 4 = finish with no crashes (all in one ride or over several). */
 const STARS = [[1, 'Finish it'], [2, 'Beat par'], [4, 'No crashes']];
 function starsOf(d) { const b = BEST[d.id]; if (!b || d.practice || d.endless || b.time == null) return 0; return (b.st | 0) | 1 | (b.time <= d.par ? 2 : 0); }
@@ -2904,7 +3081,7 @@ function renderLevels() {
   }
   if (menuTab === 'free') {
     groupHead(el, 'Endless');
-    el.appendChild(card(ENDLESS, '', `<span class="lvtop"><b>${ENDLESS.name}</b></span><small>${ENDLESS.blurb}</small><em>${bestLine(ENDLESS)}</em>`, () => { SND.init(); startTrack(ENDLESS); }));
+    [ENDLESS, ...ENDLESS_MODES].forEach(e => el.appendChild(card(e, '', `<span class="lvtop"><b>${e.name}</b></span><small>${e.blurb}</small><em>${bestLine(e)}</em>`, () => { SND.init(); startTrack(e); })));
     groupHead(el, 'Practice', 'no lives, no par');
     PRACTICE.forEach(d => el.appendChild(card(d, '', `<span class="lvtop"><b><span class="style">${ICON[d.icon]}</span>${d.name}</b></span><small>${d.blurb}</small>`, () => { SND.init(); startTrack(d); })));
     return;
@@ -2945,7 +3122,7 @@ $('btnNext').addEventListener('click', () => {
   if (run.failed) { startTrack(trackDef); return; }
   if (trackDef.diff) { if (trackDef.diff < NDIFF && diffOpen(trackDef.diff + 1)) startTrack(DIFF[trackDef.diff]); else if (trackDef.diff < NDIFF) startTrack(trackDef); else { menuTab = 'diff'; toMenu(); } return; }
   if (trackDef.world) { const nx = WORLD[trackDef.wl + 1]; if (nx) startTrack(nx); else { menuTab = 'world'; toMenu(); } return; }
-  const i = TRACKS_BY_SKILL.indexOf(trackDef); startTrack(i >= 0 && i < TRACKS.length - 1 ? TRACKS_BY_SKILL[i + 1] : ENDLESS); });
+  const i = TRACKS_BY_SKILL.indexOf(trackDef); startTrack(trackDef.endless ? trackDef : i >= 0 && i < TRACKS.length - 1 ? TRACKS_BY_SKILL[i + 1] : ENDLESS); });
 function toMenu() { theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
 
@@ -2953,7 +3130,7 @@ function showResults() {
   const d = trackDef, t = run.time, dist = Math.round(run.best / PX_PER_M);
   if (run.failed) {   // out of lives on a Difficulty level
     $('resTitle').textContent = 'Out of lives';
-    $('resMedal').innerHTML = 'You crashed ' + d.lives + ' times on ' + d.name + '. Start it again with ' + d.lives + ' fresh lives.'; $('resStars').innerHTML = '';
+    $('resMedal').innerHTML = 'You crashed ' + (d.lives + helmetLives()) + ' times on ' + d.name + '. Start it again with ' + (d.lives + helmetLives()) + ' fresh lives.'; $('resStars').innerHTML = '';
     $('resStats').innerHTML = [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Coins', '+' + run.coins.toLocaleString()]]
       .map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
     $('btnNext').textContent = 'Try ' + d.name + ' again';
@@ -2980,6 +3157,7 @@ function showResults() {
   const rows = d.endless ? [['Distance', dist + ' m'], ['Trick score', run.score.toLocaleString()], ['Time', fmtTime(t)]]
     : [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Best time', fmtTime(BEST[d.id].time)]];
   if (run.oneUp) rows.push(['1-UP', 'Extra life saved (' + G.oneUps + ' banked)']);
+  (run.bonuses || []).forEach(([a, n]) => rows.push([a, '+' + n + ' coins']));
   rows.push(['Coins', '+' + run.coins.toLocaleString()], ['Coin total', G.coins.toLocaleString()]);
   $('resStats').innerHTML = rows.map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
   $('btnNext').textContent = d.endless ? 'Ride again' : d.practice ? 'Pick a track' : d.diff ? (d.diff < NDIFF ? 'Level ' + (d.diff + 1) : 'All ' + NDIFF + ' done!') : d.world ? (WORLD[d.wl + 1] ? 'Next: ' + WORLD[d.wl + 1].name : 'Back to ' + WORLD_NAME) : (TRACKS_BY_SKILL.indexOf(d) < TRACKS.length - 1 ? 'Next track' : 'Try Endless Freeride');
@@ -3208,10 +3386,10 @@ $('btnResetAll').addEventListener('click', () => { S = clone(DEFAULTS); save(); 
    RD2- then base-36 numbers joined by dots, a check letter last. Fields only ever get added at the end. Best times and settings stay behind. Old RDMX1 codes still load. */
 const SAVE_TAG = 'RDMX1:', b36 = n => Math.max(0, Math.round(n || 0)).toString(36), mask = (keys, has) => keys.reduce((m, k, i) => has(k) ? m + 2 ** i : m, 0);
 function saveCode() {
-  const pk = Object.keys(PAINT_COST), f = [G.coins, ...UPGRADES.map(u => G.lv[u.id]), G.diffDone, G.worldDone, G.oneUps, mask(pk, k => G.paints.includes(k)),
+  const pk = Object.keys(PAINT_COST), f = [G.coins, ...UPGRADES.slice(0, UPGRADE_BASE).map(u => G.lv[u.id]), G.diffDone, G.worldDone, G.oneUps, mask(pk, k => G.paints.includes(k)),
     ...SHOP.slice(0, SHOP_BASE).map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), Object.keys(BIKE_COLORS).indexOf(S.bikeColor),
     ...SHOP.slice(0, SHOP_BASE).map(sec => Object.keys(sec.items).indexOf(S[sec.set])),
-    ...SHOP.slice(SHOP_BASE).map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), ...SHOP.slice(SHOP_BASE).map(sec => Object.keys(sec.items).indexOf(S[sec.set]))].map(b36);
+    ...SHOP.slice(SHOP_BASE).map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), ...SHOP.slice(SHOP_BASE).map(sec => Object.keys(sec.items).indexOf(S[sec.set])), ...UPGRADES.slice(UPGRADE_BASE).map(u => G.lv[u.id])].map(b36);
   const body = f.join('.'); return 'RD2-' + body + '.' + b36([...body].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7));
 }
 function readSaveCode(code) {
@@ -3220,14 +3398,15 @@ function readSaveCode(code) {
     if (chk !== b36([...body].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7))) throw new Error('typo');
     const n = parts.map(p => parseInt(p, 36)); if (n.some(isNaN) || n.length < 13 + 2 * SHOP_BASE) throw new Error('short');
     let k = 0; const take = () => n[k++], unmask = (keys, m) => keys.filter((_, i) => Math.floor(m / 2 ** i) % 2);
-    const garage = { coins: take(), lv: {}, paints: [], owned: {} }; UPGRADES.forEach(u => garage.lv[u.id] = Math.min(u.cost.length, take()));
+    const garage = { coins: take(), lv: {}, paints: [], owned: {} }; UPGRADES.slice(0, UPGRADE_BASE).forEach(u => garage.lv[u.id] = Math.min(u.cost.length, take()));
     garage.diffDone = Math.min(NDIFF, take()); garage.worldDone = Math.min(WORLD.length, take()); garage.oneUps = take(); garage.paints = unmask(Object.keys(PAINT_COST), take());
     SHOP.slice(0, SHOP_BASE).forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
     const settings = clone(S), bc = Object.keys(BIKE_COLORS)[take()]; if (bc) settings.bikeColor = bc;
     SHOP.slice(0, SHOP_BASE).forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; });
     const more = SHOP.slice(SHOP_BASE);   // newer sections: an older code simply stops before them
     if (n.length >= 13 + 2 * SHOP_BASE + 2 * more.length) { more.forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
-      more.forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; }); }
+      more.forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; });
+      const xu = UPGRADES.slice(UPGRADE_BASE); if (n.length >= 13 + 2 * SHOP_BASE + 2 * more.length + xu.length) xu.forEach(u => garage.lv[u.id] = Math.min(u.cost.length, take())); }
     return { settings, best: BEST, garage }; }
   if (!code.startsWith(SAVE_TAG)) throw new Error('not a save code');
   const json = new TextDecoder().decode(Uint8Array.from(atob(code.slice(SAVE_TAG.length)), c => c.charCodeAt(0))), d = JSON.parse(json);
@@ -3285,7 +3464,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-14b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-15a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
