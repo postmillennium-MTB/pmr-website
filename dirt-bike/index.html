@@ -73,6 +73,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pop{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;pointer-events:none;
   font-weight:900;font-size:clamp(1.2rem,4.2vw,2.2rem);letter-spacing:.02em;text-shadow:0 3px 0 #2a160a,0 0 12px rgba(0,0,0,.6)}
 #pop div{transition:opacity .4s, transform .4s}
+#cheer{position:fixed;left:50%;bottom:calc(50% + min(24vmin,130px));transform:translateX(-50%) scale(.6);opacity:0;pointer-events:none;z-index:6;white-space:nowrap;
+  background:#fff8e8;color:#1a0f07;font-weight:900;font-size:clamp(1.1rem,4.6vmin,1.8rem);padding:.45em .85em;border-radius:18px;border:3px solid #1a0f07;box-shadow:0 6px 0 rgba(0,0,0,.35);
+  transition:opacity .2s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+#cheer.on{opacity:1;transform:translateX(-50%) scale(1)}
+#cheer::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-9px;border:9px solid transparent;border-top:12px solid #1a0f07;border-bottom:0}
 #pop .sub{font-size:.55em;font-weight:700;color:#ffe3b0}
 #combo{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 26px);transform:translateX(-50%);pointer-events:none;
   font-weight:800;font-size:1rem;text-shadow:0 2px 0 #2a160a;white-space:nowrap}
@@ -292,6 +297,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 <div id="progress"><i></i></div>
 <div id="combo"></div>
 <div id="pop" aria-live="polite"></div>
+<div id="cheer" aria-live="polite"></div>
 <div id="fps"></div>
 
 <!-- TOUCH -->
@@ -378,6 +384,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>The <b>Pause</b> button now has a <b>Store</b> option too, so you can upgrade mid-ride; changes apply as soon as you resume. The Store also sells number plates, seat covers, fork colors, dust-trail colors, engine sounds and extra lives (1-UPs), and it plays its own chill music while you shop.</p>
     <h3>Finish bonuses</h3>
     <p>Roll across the finish line in a <b>wheelie</b> for <b>+50 coins</b>, or in a <b>stoppie</b> for <b>+100 coins</b>. Finish the same track three times in a row and you get <b>Hard work</b>, +150 coins. Finish it three times in a row without a single crash and you also get <b>Smooth Operator</b>, +300 coins. (Both start counting again after you collect them. Practice runs and Endless don't count.)</p>
+    <p>When you cross a finish line the camera slowly zooms in on your helmet and the rider gives you a thumbs-up and a one-liner. Tap or press any key to skip it.</p>
     <h3>More Endless modes</h3>
     <p>Under <b>Free ride</b> there are now six Endless modes: Freeride, Canyons, Rhythm, Climb, Big Air and Rock Garden. Each has three lives and gets harder the farther you go. The Crash helmet upgrade adds extra lives.</p>
     <h3>Brick Town and Brick Road</h3>
@@ -594,6 +601,8 @@ const TRICKS = [
   { id:'saran', name:'Saran Wrap', pts:300, rate:380,   // swing a leg round the front of the bars, one hand off
     pose: pose({ hip:[-6,24], sh:[4,44], head:[10,54], nk:[22,34], nf:[40,28], ne:[8,50], nh:[2,60] }) },
 ];
+const CHEER = pose({ hip:[-10,18], sh:[1,42], head:[7,53], ne:[13,36], nh:[25,47] });   // finish line: one arm out front for a thumbs-up
+const CHEER_LINES = ['Heck yeah!', 'Send it!', 'Nailed it!', 'Easy money!', 'Mom, did you see that?!', 'Hold my juice box!', 'Who needs brakes?', 'I regret nothing!', 'Smooth like butter!', 'Dirt: 0. Me: 1.', 'Absolutely ripping!'];
 const FLIP_PTS = { back: 1000, front: 1200 };
 /* 360: the bike turns flat, around the vertical axis (drawn as the side view squashing to edge-on and back).
    Tap to start one; hold (or tap again) to chain 720 / 1080. It must be facing forward again at landing. */
@@ -1679,6 +1688,7 @@ function setTheme(def) {
 }
 const helmetLives = () => Math.floor((G.lv.helmet || 0) / 10);
 function startTrack(def) {
+  hideCheer();
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   if (G.last !== def.id) { G.last = def.id; save(); }
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = []; floats = [];
@@ -1715,7 +1725,7 @@ function respawn() {
 }
 
 function poseNow(b) {
-  const L = b.lean, tp = b.trick.cur >= 0 ? TRICKS[b.trick.cur].pose : null, bl = b.trick.blend, out = {};
+  const L = b.lean, ch = b.cheer > 0, tp = ch ? CHEER : b.trick.cur >= 0 ? TRICKS[b.trick.cur].pose : null, bl = ch ? b.cheer : b.trick.blend, out = {};
   for (const k in BASE_POSE) {
     let [x, y] = BASE_POSE[k];
     // weight shift: back = hips back and low; forward = chest over bars
@@ -1918,7 +1928,10 @@ function update(dt) {
   if (b.settle > 0) b.settle -= dt;
   if (rider) stepRider(dt);
   if (b.crashed) { b.crashT += dt; if (b.crashT > 1.7 && state === 'crash') afterCrash(); }
-  if (b.done) { b.crashT += dt; if (b.crashT > (b.long ? 3.6 : 1.4) && state === 'done' && !run.shown) { run.shown = true; showResults(); } }
+  if (b.done) { b.crashT += dt; const cine = !trackDef.fp && !b.grab;   // the finish-line close-up: thumbs up, then a line of cheer
+    if (cine) { b.cheer = Math.min(1, Math.max(0, (b.crashT - 0.35) / 0.45));
+      if (b.crashT > 1.5 && !b.cheerOn) { b.cheerOn = true; const c = $('cheer'); c.textContent = CHEER_LINES[Math.floor(Math.random() * CHEER_LINES.length)]; c.classList.add('on'); hidePop(); } }
+    if (b.crashT > (!cine ? 1.4 : b.long ? 4.4 : 4.0) && state === 'done' && !run.shown) { run.shown = true; showResults(); } }
 
   for (const f of floats) f.t += dt; floats = floats.filter(f => f.t < 1.3);
   for (const p of parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 60 * dt; p.vx *= 0.98; }
@@ -2305,6 +2318,10 @@ function render(dt) {
     const lift = touchLift / cam.z;   // keep the bike clear of the on-screen buttons
     const ty = (pit ? Math.max(b.y - 170, pit.y + 260) : Math.max(b.y + 40, track.h(b.x + 200) + 120)) - lift;
     cam.x += (tx - cam.x) * kx; cam.y += (ty - cam.y) * ky;
+    if (b.done && !b.grab && !trackDef.fp && !matchMedia('(prefers-reduced-motion: reduce)').matches) {   // finish close-up: ease in on the helmet over about 2.6 s
+      if (b.cz0 == null) b.cz0 = cam.z;
+      const p = Math.min(1, Math.max(0, (b.crashT - 0.25) / 2.6)), e = p * p * (3 - 2 * p), P = b.poseCache || poseNow(b), hd = toWorld(b, P.head), z1 = Math.max(2.2, Math.min(5.5, Math.min(W, H) / 105));
+      cam.z = b.cz0 + (z1 - b.cz0) * e; const kc = 1 - Math.exp(-9 * dt); cam.x += (tx + (hd[0] - tx) * e - cam.x) * kc; cam.y += (ty + (hd[1] - ty) * e - cam.y) * kc; }
   } else { cam.z = viewZoom(); cam.x += 72 * dt; if (cam.x > track.len - 1500) cam.x = 300; cam.y = track.h(cam.x) + 90; }
   const z = cam.z, sx = S.shake ? (Math.random() - 0.5) * shake : 0, sy = S.shake ? (Math.random() - 0.5) * shake : 0;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -2899,7 +2916,8 @@ function drawBike(b) {
     const sh = pr(P.sh, 7 * z), el = pr(P[h + 'e'], 11 * z), hd = pr(P[h + 'h'], 13 * z);
     add(D((P.sh[0] + P[h + 'e'][0] + P[h + 'h'][0]) / 3, 10.3 * z), () => {
       limb(sh, el, hd, far ? shade(gcol, 0.55) : shade(gcol, 1.15), far ? 4.5 : 5.5);
-      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(hd[0], hd[1], 2.6, 0, 7); ctx.fill();
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(hd[0], hd[1], b.cheer > 0.5 && !far ? 3.6 : 2.6, 0, 7); ctx.fill();
+      if (b.cheer > 0.5 && !far) { const k = Math.min(1, (b.cheer - 0.5) * 2); line([hd[0] + 0.5, hd[1] + 1], [hd[0] + 0.5, hd[1] + 1 + 7 * k], '#222', 3.4); }   // thumbs up
     }); };
 
   arm(-1); legs(-1);
@@ -3130,10 +3148,12 @@ $('btnNext').addEventListener('click', () => {
   if (trackDef.diff) { if (trackDef.diff < NDIFF && diffOpen(trackDef.diff + 1)) startTrack(DIFF[trackDef.diff]); else if (trackDef.diff < NDIFF) startTrack(trackDef); else { menuTab = 'diff'; toMenu(); } return; }
   if (trackDef.world) { const nx = WORLD[trackDef.wl + 1]; if (nx) startTrack(nx); else { menuTab = 'world'; toMenu(); } return; }
   const i = TRACKS_BY_SKILL.indexOf(trackDef); startTrack(trackDef.endless ? trackDef : i >= 0 && i < TRACKS.length - 1 ? TRACKS_BY_SKILL[i + 1] : ENDLESS); });
-function toMenu() { theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
+['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { if (state === 'done' && bike && bike.done && bike.crashT > 1.2 && bike.crashT < 3.9 && !run.shown) bike.crashT = 99; }, true));   // tap to skip the close-up
+function toMenu() { hideCheer(); theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
 
 function showResults() {
+  hideCheer();
   const d = trackDef, t = run.time, dist = Math.round(run.best / PX_PER_M);
   if (run.failed) {   // out of lives on a Difficulty level
     $('resTitle').textContent = 'Out of lives';
@@ -3181,6 +3201,7 @@ function pop(main, sub) {
   el.firstChild.style.opacity = 1; clearTimeout(popTimer); popTimer = setTimeout(() => { if (el.firstChild) el.firstChild.style.opacity = 0; }, 1500);
 }
 function hidePop() { $('pop').innerHTML = ''; }
+function hideCheer() { $('cheer').classList.remove('on'); }
 function showAirCombo() {
   const a = bike.air; if (bike.crashed) return;
   const turns = Math.abs(a.rot) / (2 * Math.PI), f = Math.floor(turns + 0.15);
@@ -3222,7 +3243,7 @@ function updateTouchVisibility() {
   placeTricks();
   const coarse = matchMedia('(pointer: coarse)').matches;
   const want = S.touch === 'on' || (S.touch === 'auto' && coarse);
-  const on = want && (state === 'play' || state === 'crash' || state === 'done') && !stack.length;
+  const on = want && (state === 'play' || state === 'crash') && !stack.length;   // hidden during the finish close-up
   $('touch').classList.toggle('on', on);
   touchLift = 0;
   if (on) { const lean = $('touch').querySelector('.left .cluster'), portrait = H > W;
@@ -3471,7 +3492,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-15b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-16a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
