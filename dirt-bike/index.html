@@ -373,18 +373,18 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Stars</h3>
     <p>Every track, Difficulty level and Plumber's Paradise level has <b>3 stars</b>: one for finishing it, one for beating par, and one for a ride with no crashes. They don't have to come in the same ride, and once you have a star you keep it. Your stars show on each level's card.</p>
     <h3>Difficulty levels</h3>
-    <p>Tap <b>Difficulty</b> on the main menu for 500 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they stay hard and get longer, and every tenth level ends with a big finish jump. You get <b>5 lives</b> per level: crash 5 times and you start that level over. Finish a level to unlock the next one.</p>
+    <p>Tap <b>Difficulty</b> on the main menu for 1,000 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run, Gap Fest, Gauntlet or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they keep getting harder all the way to level 1,000: more obstacles in every stretch, less flat ground to rest on, bigger gaps and fewer checkpoints. Every tenth level ends with a big finish jump. You get <b>5 lives</b> per level at first, then 4 (from level 101) and 3 (from level 401): run out and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Wheelies</h3>
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
     <h3>Stoppies</h3>
-    <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. Stoppies work best at medium speed; if you're going fast it brakes first, then tips up.</p>
+    <p>Hold <b>STOPPIE</b> (<kbd>Z</kbd>, or down on the D-pad) while you ride: the bike brakes hard and tips up onto its front wheel. Let go to set the back wheel down. The back wheel lifts at any speed now: braking lifts it up to about 30 mph, and the STOPPIE button lifts it at any speed. A wheelie or stoppie counts once you hold it for about a third of a second.</p>
     <h3>Plumber's Paradise</h3>
     <p>Tap <b>Paradise</b> on the main menu for a world of eleven retro platform levels, from a brick meadow to an underwater reef to the final lava castle. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
     <h3>Block Builder Run, Deep Dig and Saint Nick</h3>
     <p><b>Block Builder Run</b>: the blocks behind you crumble, so keep moving. Grab a <b>pickaxe</b> to smash the next stone wall (or jump it). <b>Deep Dig</b>: ride down into the earth, grab ore blocks for coins, then grab the <b>diamond</b>. The lava starts rising, so climb out before it catches you. <b>Saint Nick</b>: jump the gaps from the lit-up fallen Christmas trees onto the wooden landings.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
-    <h3>Level 500</h3>
+    <h3>Level 1,000</h3>
     <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). The trick: press <b>TURBO</b> at the bottom of the ramp before the flagpole. That launches you to the very top, on any bike. Then you slide down with the flag and the victory tune plays.</p>
     <h3>More tricks</h3>
     <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
@@ -597,8 +597,8 @@ const SPIN = { time: 0.6, minTime: 0.22, buffer: 0.45, pts: 800, names: ['360', 
 /* Ground tricks, the same on every difficulty. Wheelie: hold the button and the bike holds the nose up at
    `angle` (rad above the ground) and can never loop out; gas is added if you are not on it. Stoppie: brake at
    low speed (under `vMax` px/s) and the back wheel lifts by itself, held at `angle`, never past `max`. */
-const WHEELIE = { maxSlope: 0.3, angle: 0.5, leanAdj: 0.12, max: 0.62, K: 260, gas: 0.6, minT: 0.5, rate: 80, show: 0.25 };
-const STOPPIE = { brake: 0.3, angle: -0.42, max: -0.52, K: 260, vMin: 70, vMax: 380, vEnd: 15, minT: 0.25, base: 150, rate: 100, show: -0.15 };
+const WHEELIE = { maxSlope: 0.42, angle: 0.5, leanAdj: 0.12, max: 0.62, K: 260, gas: 0.6, minT: 0.3, rate: 80, show: 0.25 };
+const STOPPIE = { brake: 0.3, angle: -0.42, max: -0.52, K: 260, vMin: 40, vMax: 650, vEnd: 15, minT: 0.25, base: 150, rate: 100, show: -0.15 };
 
 /* Tracks: feature lists, built left to right.
    flat L | slope L dh | rollers n amp wl | whoops n amp wl | hill h L
@@ -762,52 +762,67 @@ const TRACKS = [
 /* Plumber's Paradise: a world of eleven retro platform levels, unlocked one by one, each ending at the flagpole. Original art and names, a nod to classic 8-bit platformers. */
 const WORLD_NAME = "Plumber's Paradise";
 const WORLD = [
-  { id:'plumber', theme:'retro', name:'Brick Meadow', blurb:'Jump up onto floating brick platforms, ride across and hop off. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
-    ['flat',500],['rollers',3,22,240],['flat',700],['blocks',75,220,[[170,90,650]],0,0,420],['flat',500],['table',70,210,200,270],['flat',450],
-    ['cp'],['flat',700],['blocks',85,240,[[170,100,650],[80,90,320]],0,0,520],['flat',500],['whoops',6,10,100],['flat',450],
-    ['cp'],['flat',700],['blocks',90,250,[[170,105,650],[80,95,300],[80,85,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'cloudhop', theme:'retrosky', name:'Cloud Hop', blurb:'High in the sky: hop from cloud to cloud. Miss and you drop into the cloud sea.', seed:411, f:[
-    ['flat',700],['blocks',70,220,[[150,85,650],[80,75,300]],0,0,420],['flat',450],['double',65,200,170,62,280],['flat',400],
-    ['cp'],['flat',700],['blocks',80,240,[[160,95,650],[80,85,300],[80,75,320]],0,0,480],['flat',450],['rollers',4,22,240],['flat',400],
-    ['cp'],['flat',700],['blocks',85,250,[[160,100,650],[80,90,260],[80,80,280],[80,70,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'underbricks', theme:'retrocave', name:'Under the Bricks', blurb:'Down underground: blue bricks, rocky whoops and step-ups in the dark.', seed:421, f:[
-    ['flat',500],['whoops',6,10,100],['flat',700],['blocks',65,220,[[150,80,650]],0,0,420],['flat',450],['stepup',60,240],['flat',350],
-    ['cp'],['flat',400],['rocks',500,12],['flat',350],['blocks',80,240,[[150,95,650],[80,85,320]],0,0,520],['flat',450],
-    ['cp'],['flat',400],['stepdown',50,200,520],['flat',700],['blocks',85,250,[[160,100,650],[80,90,300],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'sandysteps', theme:'retrodesert', name:'Sandy Steps', blurb:'A sunny desert of sandstone stairs, tabletops and floating blocks.', seed:431, f:[
-    ['flat',500],['stairs',2,50,220,240],['flat',700],['blocks',75,230,[[160,90,650],[80,80,320]],0,0,460],['flat',450],
-    ['cp'],['flat',400],['table',80,220,220,280],['flat',400],['double',75,215,190,72,300],['flat',700],['blocks',90,250,[[170,105,650],[80,95,300]],0,0,520],['flat',450],
-    ['cp'],['flat',400],['stairs',3,50,220,240],['flat',700],['blocks',85,250,[[160,100,650],[80,90,280],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'frosty', theme:'retroice', name:'Frosty Blocks', blurb:'Ice blocks and snowy whale tails. Long chains of platforms to hop across.', seed:441, f:[
-    ['flat',500],['whaletail',60,212],['flat',700],['blocks',80,230,[[160,95,650],[80,85,320]],0,0,460],['flat',450],
-    ['cp'],['flat',400],['rollers',4,24,240],['flat',700],['blocks',85,250,[[170,100,650],[80,90,300],[80,80,320]],0,0,500],['flat',450],
-    ['cp'],['flat',400],['whaletail',75,230],['flat',700],['blocks',95,260,[[170,110,650],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'reef', theme:'retroreef', name:'Coral Reef Run', blurb:'Underwater on a coral reef, inspired by Australia\'s Great Barrier Reef. Lighter gravity: floaty jumps over coral platforms.', seed:461, f:[
-    ['flat',500],['rollers',4,20,260],['flat',700],['blocks',75,230,[[170,90,700],[80,80,320],[80,70,320]],0,0,460],['flat',500],['table',70,220,220,280],['flat',500],
-    ['cp'],['flat',700],['blocks',85,240,[[170,100,700],[80,90,300],[80,80,300],[80,70,320]],0,0,480],['flat',500],['whoops',6,10,110],['flat',500],
-    ['cp'],['flat',700],['blocks',90,250,[[180,105,700],[80,95,300],[80,85,300]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'polar', theme:'retropolar', name:'Polar Plunge', blurb:'Antarctica under the southern lights: ice blocks, penguins and gaps over freezing water.', seed:471, f:[
-    ['flat',500],['whaletail',60,212],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320],[80,80,320]],0,0,480],['flat',500],
-    ['cp'],['flat',500],['canyon',85,250,300,280,55,420],['flat',500],['rollers',4,24,240],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',500],
-    ['cp'],['flat',500],['whaletail',75,230],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'blossom', theme:'retrojapan', name:'Blossom Steps', blurb:'Spring in Kyoto, Japan: temple steps, cherry blossoms, a pagoda and red lacquer blocks.', seed:481, f:[
-    ['flat',500],['stairs',2,45,210,240],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320]],0,0,480],['flat',500],
-    ['cp'],['flat',500],['stairs',3,45,210,240],['flat',500],['stepdown',50,200,520],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,320]],0,0,500],['flat',500],
-    ['cp'],['flat',500],['double',75,215,190,72,300],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'jungletemple', theme:'retrojungle', name:'Jungle Temple', blurb:'Mossy stone blocks in a rainforest, inspired by the Maya pyramids of Chichén Itzá, Mexico.', seed:491, f:[
-    ['flat',500],['rocks',400,10],['flat',500],['climb',200,380],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320],[80,80,320]],0,0,480],['flat',500],
-    ['cp'],['flat',500],['canyon',85,250,320,280,55,420],['flat',500],['whoops',6,10,100],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300]],0,0,500],['flat',500],
-    ['cp'],['flat',500],['slope',800,-200],['flat',700],['blocks',95,260,[[180,110,680],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'rooftops', theme:'retrocity', name:'Rooftop Rush', blurb:'New York City at night: jump between brick rooftops high above the streets.', seed:501, f:[
-    ['flat',500],['table',70,210,200,270],['flat',700],['blocks',85,240,[[170,100,700],[80,90,320]],0,0,480],['flat',500],['gap',70,220,180,120,65,300],['flat',500],
-    ['cp'],['flat',500],['double',75,215,190,72,300],['flat',700],['blocks',90,250,[[170,105,680],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',500],
-    ['cp'],['flat',500],['gap',80,230,200,140,75,320],['flat',700],['blocks',100,260,[[180,115,680],[80,105,280],[80,95,280],[80,85,280],[80,75,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'lavacastle', theme:'retrocastle', name:'Lava Castle', blurb:'The final castle: stone blocks over lava and a giant lava gap. Reach the flag!', seed:451, f:[
-    ['flat',700],['blocks',85,240,[[170,100,650],[80,90,300]],0,0,480],['flat',450],['canyon',90,250,340,300,60,420],['flat',450],
-    ['cp'],['flat',700],['blocks',90,250,[[170,105,650],[80,95,280],[80,85,300]],0,0,500],['flat',450],['stepdown',55,220,560],['flat',400],
-    ['cp'],['flat',700],['blocks',95,260,[[170,110,650],[80,100,260],[80,90,260],[80,80,320]],0,0,520],['flat',800],['flagpole',120,260] ]},
+  // Each level has its own terrain mix and one big set piece, so no two ride alike.
+  { id:'plumber', theme:'retro', name:'Brick Meadow', blurb:'Rolling green meadow: hop onto floating bricks, ride across and jump off. The easy one to start. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
+    ['flat',500],['rollers',3,22,240],['flat',700],['blocks',75,220,[[170,90,1500]],0,0,420],['flat',500],['table',70,210,200,270],['flat',450],
+    ['cp'],['flat',700],['blocks',85,240,[[170,100,1500],[80,90,320]],0,0,520],['flat',500],['whoops',6,10,100],['flat',450],
+    ['cp'],['flat',700],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'cloudhop', theme:'retrosky', name:'Cloud Hop', blurb:'High in the sky, all air: a run of doubles, long cloud-to-cloud hops and a huge gap over the cloud sea. Miss and you drop.', seed:411, f:[
+    ['flat',600],['double',65,200,170,62,280],['flat',250],['double',70,205,185,66,280],['flat',250],['double',75,210,200,70,300],['flat',500],['blocks',70,220,[[150,85,1500],[80,75,300]],0,0,420],['flat',500],
+    ['cp'],['flat',700],['canyon',130,360,390,520,50,540],['flat',500],['blocks',80,240,[[160,95,1500],[80,85,300],[80,75,320]],0,0,480],['flat',450],
+    ['cp'],['flat',700],['gapup',90,230,230,120,110],['flat',500],['blocks',85,250,[[160,100,1500],[80,90,260],[80,80,280],[80,70,320]],0,0,480],['flat',600],['canyon',140,380,410,560,50,560],['flat',600],['flagpole',120,260] ]},
+  { id:'underbricks', theme:'retrocave', name:'Under the Bricks', blurb:'Down underground: a steep staircase of rock, a long whoop tunnel and a rock garden. Mostly ground, very little air.', seed:421, f:[
+    ['flat',500],['whoops',12,11,95],['flat',500],['stairs',4,40,200,230],['flat',500],['climb',380,700],['flat',350],['slope',700,-260],['flat',400],
+    ['cp'],['flat',400],['rocks',700,16],['flat',350],['stepup',70,260],['flat',450],['blocks',70,230,[[150,85,1500]],0,0,420],['flat',350],['rocks',500,14],['flat',350],
+    ['cp'],['flat',450],['stepdown',60,300,640],['flat',500],['whoops',10,12,95],['flat',500],['blocks',85,250,[[160,100,1500],[80,90,300],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'sandysteps', theme:'retrodesert', name:'Sandy Steps', blurb:'Sandstone terraces: a tall staircase up, then a big whale tail out over the dunes.', seed:431, f:[
+    ['flat',500],['stairs',3,55,220,240],['flat',350],['stairs',3,60,220,240],['flat',500],['whaletail',100,240],['flat',500],['hill',140,900],['flat',350],
+    ['cp'],['flat',500],['table',100,240,300,330],['flat',450],['gapup',85,220,200,115,120],['flat',500],['blocks',90,250,[[170,105,1500],[80,95,300]],0,0,520],['flat',450],
+    ['cp'],['flat',450],['stairs',4,55,220,240],['flat',500],['whaletail',110,250],['flat',600],['blocks',85,250,[[160,100,1500],[80,90,280],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'frosty', theme:'retroice', name:'Frosty Blocks', blurb:'A long frozen slope: big rolling hills, a fast downhill and a crevasse jump. Ice blocks to finish.', seed:441, f:[
+    ['flat',450],['hill',120,800],['flat',150],['hill',150,900],['flat',150],['hill',170,1000],['flat',400],['slope',900,-300],['flat',500],['double',90,240,220,86,300],['flat',450],
+    ['cp'],['flat',500],['rollers',6,26,230],['flat',600],['canyon',120,340,420,480,50,520],['flat',450],['blocks',80,230,[[160,95,1500],[80,85,320]],0,0,460],['flat',400],
+    ['cp'],['flat',450],['berm'],['flat',300],['whaletail',80,230],['flat',600],['blocks',95,260,[[170,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'reef', theme:'retroreef', name:'Coral Reef Run', blurb:'Underwater on the Great Barrier Reef: floaty low gravity, huge swells and long glides across wide gaps.', seed:461, f:[
+    ['flat',500],['hill',100,1000],['flat',250],['hill',130,1100],['flat',250],['hill',100,1000],['flat',600],['gap',90,230,400,200,80,320],['flat',500],
+    ['cp'],['flat',600],['table',80,230,300,300],['flat',450],['table',110,260,420,340],['flat',500],['blocks',85,240,[[170,100,1500],[80,90,300],[80,80,300],[80,70,320]],0,0,480],['flat',450],
+    ['cp'],['flat',600],['double',80,230,300,76,330],['flat',300],['double',85,235,320,80,330],['flat',500],['blocks',90,250,[[180,105,1500],[80,95,300],[80,85,300]],0,0,480],['flat',700],['flagpole',120,260] ]},
+  { id:'polar', theme:'retropolar', name:'Polar Plunge', blurb:'Antarctica: a huge whale-tail ramp, a steep ice climb and a giant crevasse over freezing water.', seed:471, f:[
+    ['flat',500],['whaletail',90,235],['flat',500],['climb',320,640],['flat',350],['slope',800,-320],['flat',450],['canyon',135,370,410,540,50,560],['flat',500],
+    ['cp'],['flat',500],['rollers',5,24,240],['flat',500],['stepup',75,280],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300]],0,0,500],['flat',450],
+    ['cp'],['flat',500],['whaletail',105,245],['flat',600],['gap',85,220,330,200,75,300],['flat',500],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'blossom', theme:'retrojapan', name:'Blossom Steps', blurb:'Kyoto in spring: temple stairs up and down, step-up gaps and a lacquer bridge over the garden stream.', seed:481, f:[
+    ['flat',500],['stairs',4,45,200,230],['flat',450],['stepdown',60,260,600],['flat',500],['gapup',90,230,230,130,120],['flat',450],
+    ['cp'],['flat',500],['stairs',3,50,210,240],['flat',400],['berm'],['flat',300],['woodgap',125,350,400,500,50,560],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,320]],0,0,500],['flat',400],
+    ['cp'],['flat',500],['stepup',80,280],['flat',450],['stairs',4,50,210,240],['flat',500],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'jungletemple', theme:'retrojungle', name:'Jungle Temple', blurb:'Mossy Maya pyramids: a big stone staircase up, a root-tangled rock garden and a giant wooden bridge gap.', seed:491, f:[
+    ['flat',500],['rocks',500,14],['flat',400],['climb',260,520],['flat',250],['stairs',5,50,210,230],['flat',400],['slope',700,-300],['flat',450],
+    ['cp'],['flat',500],['woodgap',130,360,420,520,50,560],['flat',450],['rocks',450,12],['flat',350],['whoops',8,12,95],['flat',600],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300]],0,0,500],['flat',450],
+    ['cp'],['flat',500],['stepup',75,270],['flat',400],['stairs',4,55,210,230],['flat',350],['stepdown',60,300,640],['flat',600],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'rooftops', theme:'retrocity', name:'Rooftop Rush', blurb:'New York at night: a skyline of rooftop gaps, one after another. Short runs, deep drops, no mercy.', seed:501, f:[
+    ['flat',500],['gap',80,220,220,200,70,260],['flat',450],['gap',85,225,260,220,75,260],['flat',450],['gap',90,230,300,240,80,280],['flat',500],['blocks',85,240,[[170,100,1500],[80,90,320]],0,0,480],['flat',450],
+    ['cp'],['flat',500],['gapup',95,240,240,135,130],['flat',450],['gap',95,235,340,260,85,300],['flat',500],['stepup',80,280],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',450],
+    ['cp'],['flat',500],['gap',100,240,340,280,90,320],['flat',600],['canyon',140,380,410,560,50,560],['flat',500],['blocks',100,260,[[180,115,1500],[80,105,280],[80,95,280],[80,85,280],[80,75,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
+  { id:'lavacastle', theme:'retrocastle', name:'Lava Castle', blurb:'The final castle: steep ramparts, a lava bridge and the biggest gap of all. Reach the flag!', seed:451, f:[
+    ['flat',600],['climb',340,680],['flat',250],['stairs',3,55,210,230],['flat',450],['woodgap',120,350,400,500,50,540],['flat',450],['blocks',85,240,[[170,100,1500],[80,90,300]],0,0,480],['flat',400],
+    ['cp'],['flat',600],['whoops',8,12,95],['flat',400],['stepdown',60,300,640],['flat',450],['canyon',140,380,430,560,50,560],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,280],[80,85,300]],0,0,500],['flat',400],
+    ['cp'],['flat',600],['rocks',450,14],['flat',400],['gapup',95,240,240,135,130],['flat',500],['canyon',150,400,450,580,55,580],['flat',500],['blocks',95,260,[[170,110,1500],[80,100,260],[80,90,260],[80,80,320]],0,0,520],['flat',800],['flagpole',120,260] ]},
 ];
 WORLD.forEach((d, i) => { d.world = 1; d.wl = i; });
+/* Run-up rule for the world levels: a big feature after another jump, or after a checkpoint restart, always gets room to land and build speed first
+   (a fast bike can still be in the air from the last jump when it reaches the next one). */
+WORLD.forEach(d => {
+  const AIR = ['table','double','whaletail','hill','canyon','woodgap','gap','gapup','stepdown','climb','blocks','stepup','treegap'], BIG = ['table','double','whaletail','canyon','woodgap','gap','gapup','blocks','stepup','climb'];
+  const out = []; let prev = 'cp', flat = 0;
+  for (const ft of d.f) {
+    if (ft[0] === 'flat') { flat += ft[1]; continue; }
+    const t = ft[0];
+    if (BIG.includes(t) && (AIR.includes(prev) || prev === 'cp' || prev === 'start')) { const far = ['table','double','whaletail','canyon','woodgap','gap','gapup'].includes(prev), need = t === 'blocks' ? 700 : (['canyon','woodgap','gap','gapup'].includes(t) ? 760 : 650) + (far ? 380 : 0); flat = Math.max(flat, need); }   // (platforms keep exactly 700: more speed just overshoots them)   // a maxed bike flies 1300 px off a kicker
+    if (t === 'blocks' && prev !== 'cp' && prev !== 'blocks') { out.push(['flat', Math.max(flat, 450)]); out.push(['cp']); flat = 700; prev = 'cp'; }   // platforms start fresh from a checkpoint, never straight off a jump
+    if (flat) out.push(['flat', flat]); flat = 0; out.push(ft); prev = t;
+  }
+  if (flat) out.push(['flat', flat]); d.f = out;
+});
 /* Practice: no par, no finish coins. Straight Run is dead flat (wheelies, stoppies, turbo); Jump Practice is only clean jumps on smooth ground. */
 const PRACTICE = [
   { id:'straight', theme:'prairie', name:'Straight Run', icon:'straight', blurb:'Dead flat forever, no jumps. Practice wheelies, stoppies and turbo.', practice:true, gen:'straight', smooth:true, seed:1 },
@@ -1208,7 +1223,7 @@ const SND = {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.setValueAtTime(vol, t + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0008, t + d);
     o.connect(g); g.connect(this.master); o.start(t); o.stop(t + d + 0.02);
   },
-  /* An original 8-bit victory tune: a short rising run for a finish, a full fanfare for the level-500 flagpole. */
+  /* An original 8-bit victory tune: a short rising run for a finish, a full fanfare for the level-1000 flagpole. */
   jingle(big) {
     if (!this.ctx) return; const t = this.ctx.currentTime + 0.03, N = { G4: 392, C5: 523, D5: 587, E5: 659, F5: 698, G5: 784, A5: 880, B5: 988, C6: 1047, E6: 1319, G6: 1568 };
     const short = [['C5', 0.1], ['E5', 0.1], ['G5', 0.1], ['C6', 0.35]];
@@ -1389,7 +1404,7 @@ function rotateHint() {
   $('rotHint').classList.toggle('on', show); clearTimeout(rotTimer);
   if (show) rotTimer = setTimeout(() => $('rotHint').classList.remove('on'), 5000);
 }
-/* Difficulty: 500 generated levels; finish one to unlock the next. Same seed = same level every time.
+/* Difficulty: 1,000 generated levels; finish one to unlock the next. Same seed = same level every time.
    How hard a level is (d) climbs the same way as before: 1-20 go from easy to hard, then they stay hard and get longer.
    What changes from level to level is its STYLE: each style picks its own mix of features, its length and its scenery,
    so two levels side by side ride differently (a hill climb, then a rhythm section, then a canyon run...). */
@@ -1416,6 +1431,10 @@ const DIFF_STYLES = {
             themes:['quarry','mars','moon','jungle','ghosttown','alpine','autumn'] },
   sprint: { name:'Speed Run',      icon:'straight', pool:{ double:3, table:3, gap:2, rollers:1 }, len:-2, per:-1, runup:420,
             themes:['saltflats','savanna','dunes','coast','prairie','harvest'] },
+  gapfest:{ name:'Gap Fest',       icon:'canyons',  pool:{ canyon:4, gap:3, gapup:2, double:2, table:1 }, canyons:3, runup:200,
+            themes:['canyon','gorge','redrock','lava','mars','glacier','synthwave','badlands'] },
+  gauntlet:{ name:'Gauntlet',      icon:'rhythm',   pool:{ whoops:3, rocks:2, rhythm:2, stairs:2, stepdown:2, climb:2, canyon:2, gap:1 }, per:1, canyons:1,
+            themes:['quarry','ghosttown','storm','swamp','jungle','night','moon','harvest'] },
   mixed:  { name:'Mixed Bag',      icon:'mix',      pool:{ rollers:1, table:2, double:3, climb:3, stepup:1, whoops:1, rocks:1, stepdown:2, gapup:2, whaletail:1, gap:1, stairs:1, canyon:2 },
             themes:ALL_THEMES },
 };
@@ -1431,7 +1450,7 @@ const DIFF_LABEL = { rollers:'rollers', table:'tabletops', double:'doubles', cli
 /* Levels 21-500 take the styles in shuffled rounds of nine, so every style comes up about once every nine levels and never twice in a row. */
 function diffStyle(n, prev) {
   if (n <= 20) return DIFF_FIRST[n - 1];
-  if (n === 500) return prev === 'canyon' ? 'air' : 'canyon';   // the last level: big air, then the giant flagpole
+  if (n === 1000) return prev === 'canyon' ? 'air' : 'canyon';   // the last level: big air, then the giant flagpole
   const k = DIFF_STYLE_KEYS.length, round = Math.floor((n - 21) / k), r = mulberry32(7000 + round * 31), order = DIFF_STYLE_KEYS.slice();
   for (let i = k - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const i = (n - 21) % k; return order[i] === prev ? order[(i + 1) % k] : order[i];
@@ -1439,13 +1458,14 @@ function diffStyle(n, prev) {
 function makeDiff(n, prevDef, seen) {
   // 1-20 ramp from easy to hard; 21-100 stay hard and get longer (up to 8 sections), with more drops and canyons
   const d = n <= 20 ? (n - 1) / 19 : Math.min(1, 0.65 + (n - 21) / 29 * 0.35), r = mulberry32(4000 + n * 97), R = (a, b) => a + (b - a) * r(), L = (a, b) => a + (b - a) * d;
-  const style = diffStyle(n, prevDef && prevDef.style), ST = DIFF_STYLES[style], boss = n % 10 === 0 && n < 500;   // every tenth level ends with a big finish
+  const style = diffStyle(n, prevDef && prevDef.style), ST = DIFF_STYLES[style], boss = n % 10 === 0 && n < 1000;   // every tenth level ends with a big finish
   const f = [['flat', 520]], used = [];
   // past level 20 the jumps keep growing: gaps up to twice as long and kickers up to 40% taller by level 400.
   // A stock bike runs out of speed for them somewhere past level 100; the mod bench (engine, gearing, pipe, big bore, turbo) gets you over.
-  const B = n <= 20 ? 1 : 1 + 1.0 * Math.min(1, (n - 20) / 380), Bh = 1 + (B - 1) * 0.4;
-  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 350 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
-  const per = Math.max(2, 3 + Math.round(d * 2) + (ST.per || 0));
+  const B = n <= 20 ? 1 : 1 + 1.2 * Math.min(1, (n - 20) / 500), Bh = 1 + (B - 1) * 0.4;
+  const H = n <= 20 ? 0 : Math.min(1, (n - 20) / 780);   // keeps rising to level 800: more per section, less breathing room, gaps near the limit of a maxed bike
+  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 500 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
+  const per = Math.max(2, 3 + Math.round(d * 2) + Math.round(H * 2) + (ST.per || 0));
   const canyonMax = (n > 60 ? 4 : n > 30 ? 3 : d > 0.8 ? 2 : 1) + Math.min(ST.canyons || 0, n <= 20 ? 1 : 9);
   // which features this level may use yet: the same unlock order as always, whatever the style
   const allowed = t => t === 'whoops' ? n > 1 : t === 'rocks' || t === 'stepdown' ? d > 0.15 : t === 'gapup' ? d > 0.2 : t === 'whaletail' ? d > 0.1
@@ -1460,15 +1480,15 @@ function makeDiff(n, prevDef, seen) {
     const fast = next ? (['stepdown', 'canyon', 'climb', 'hill'].includes(prev0) ? 400 + (n > 40 ? 150 : 0) : ['table', 'gap', 'double', 'gapup', 'whaletail', 'rhythm'].includes(prev0) && d > 0.5 ? (n > 40 ? 600 * B : 450) : n > 40 && prev0 === 'stepup' ? 300 : 0) : 0;   // a maxed bike flies a long way
     // a gap you can't bail out of straight after another jump: extra room, so a fast bike that flies long still lands before the lip
     const pit = ['gap', 'gapup', 'canyon'].includes(t) && ['table', 'gap', 'double', 'gapup', 'whaletail', 'rhythm', 'hill', 'stepdown'].includes(prev0) ? 350 : 0;
-    f.push(['flat', R(280, 380) + (slow ? 380 : 0) + fast + pit + (ST.runup || 0)]);
+    f.push(['flat', R(280, 380) * (1 - 0.4 * H) + (slow ? 380 : 0) + fast + pit + (ST.runup || 0)]);
     const j = () => R(0.94, 1.06);
     switch (t) {
       case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
-      case 'whoops': f.push(['whoops', 6 + Math.round(6 * d), L(10, 14), R(95, 110)]); break;
+      case 'whoops': f.push(['whoops', 6 + Math.round(6 * d) + Math.round(5 * H), L(10, 14) + 3 * H, R(95, 110)]); break;
       case 'table': { const h = Math.min(150, L(55, 130) * j() * Bh); f.push(['table', h, 150 + 1.05 * h, L(160, 320) * B, 240 + 1.1 * h]); break; }
       case 'double': { const h = L(55, 108) * j() * Bh; f.push(['flat', 220], ['double', h, 150 + 1.1 * h, L(140, 245) * B, h * 0.96, 250 + h]); break; }
       case 'rhythm': { const h = L(52, 88) * j(); f.push(['flat', 220]);   // three doubles in a row with short gaps between: pump the backsides
-        for (let k = 0; k < 3; k++) f.push(['double', h, 150 + 1.1 * h, L(140, 195) * B, h * 0.96, 250 + h], ['flat', 120 + 300 * (B - 1)]); break; }
+        for (let k = 0; k < 3 + Math.round(3 * H); k++) f.push(['double', h, 150 + 1.1 * h, L(140, 195) * B, h * 0.96, 250 + h], ['flat', 500 + 250 * (B - 1) - 40 * H]); break; }   // room to land and to line up the next kicker, even on a fast bike
       case 'climb': { const h = L(150, 520) * j(), g = L(0.6, 1.3) * R(0.92, 1.03);
         f.push(['climb', h, h * 1.57 / g], ['flat', 200], ['slope', R(550, 800), -h * R(0.75, 1)]); break; }
       case 'hill': f.push(['hill', L(70, 160) * j(), R(700, 950)]); break;
@@ -1476,18 +1496,19 @@ function makeDiff(n, prevDef, seen) {
       case 'stepup': f.push(['stepup', L(50, 95) * j(), 150 + 1.5 * L(50, 95)]); break;
       case 'stepdown': { const dr = L(100, 320) * j(); f.push(['stepdown', L(35, 60), dr, 380 + dr]); break; }
       case 'whaletail': { const h = Math.min(105, L(50, 90) * j() * Bh); f.push(['whaletail', h, 140 + 1.2 * h]); break; }
-      case 'rocks': f.push(['rocks', R(350, 550), Math.min(L(8, 18), n > 100 ? 14 : 99)]); break;
+      case 'rocks': f.push(['rocks', R(350, 550) + 200 * H, Math.min(L(8, 18), n > 100 ? 14 : 99) + 5 * H]); break;
       case 'gapup': { const h = L(60, 110) * j() * Bh; f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240) * B, h * R(1.15, 1.3)], ['flat', 200]); break; }
       case 'gap': { const h = L(80, 125) * j() * Bh; f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250) * B, L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
-      case 'stairs': f.push(['stairs', 2 + Math.round(2 * d), L(45, 65), 230, 250]); break;
-      case 'canyon': { canyons++; const gap = Math.min(n > 100 ? 690 : 740, L(160, 760) * j()), q = (gap - 300) / 440;
+      case 'stairs': f.push(['stairs', Math.min(4, 2 + Math.round(2 * d)), L(45, 65), 230, 250]); break;
+      case 'canyon': { canyons++; const cap = n > 100 ? 690 + 100 * Math.min(1, (n - 100) / 500) : 740, gap = Math.min(cap, L(160, 760) * j()) * (n > 100 ? R(0.86, 1) : 1), q = (gap - 300) / 440;
         const wd = r() < 0.5; if (wd) used[used.length - 1] = 'woodgap';   // half of them are wooden gaps
         f.push(['slope', 700 + 300 * q, -(160 + 240 * q)], ['flat', 250], [wd ? 'woodgap' : 'canyon', 90 + 30 * q, 260 + 40 * q, gap, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q], ['flat', 300]); break; }
     }
   };
+  const cpEvery = n <= 150 ? 1 : n <= 400 ? 2 : 3;   // later levels: fewer checkpoints, so a crash costs more
   const pool = Object.entries(ST.pool).flatMap(([t, w]) => Array(w).fill(t));
   for (let sc = 0; sc < sections; sc++) {
-    if (sc) { f.push(['cp']); prev = 'cp'; }
+    if (sc) { if (sc % cpEvery === 0) f.push(['cp']); prev = sc % cpEvery === 0 ? 'cp' : prev; }
     for (let k = 0; k < per; k++) {
       // canyons go at the end of a section (a Canyon Run can also put one in the middle), and only so many per level
       const canyonOK = canyons < canyonMax && (k === per - 1 || (ST.canyons && k === 1));
@@ -1504,7 +1525,7 @@ function makeDiff(n, prevDef, seen) {
     if (d > 0.45) { add('canyon', 'cp'); used.pop(); finale = 'Big finish: a giant canyon jump.'; }
     else { const h = Math.min(150, L(90, 140) * Bh); f.push(['flat', 700], ['table', h, 150 + 1.05 * h, L(260, 360) * B, 260 + 1.1 * h]); finale = 'Big finish: a monster tabletop.'; }
   }
-  if (n === 500) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
+  if (n === 1000) f.push(['flat', 700], ['flagpole', 120, 260]); else f.push(['flat', 400], ['finish']);
   // the card names the three features the level has most of; canyon jumps always make the list
   const count = {}; used.forEach(u => { u = u === 'woodgap' ? 'canyon' : u; count[u] = (count[u] || 0) + (u === 'canyon' ? 100 : 1); });
   const list = Object.keys(count).sort((a, b) => count[b] - count[a]).slice(0, 3).map(u => u === 'canyon' && count[u] >= 200 ? (count[u] / 100 | 0) + ' canyon jumps' : DIFF_LABEL[u]), blurb = list.join(', ').replace(/^./, c => c.toUpperCase()) + '.' + (finale ? ' ' + finale : '');
@@ -1513,12 +1534,12 @@ function makeDiff(n, prevDef, seen) {
     const th = ST.themes, step = th.length > 12 ? 7 : 1; let i = (seen[style] || 0) * step % th.length;
     if (prevDef && th[i] === prevDef.theme) i = (i + 1) % th.length; theme = th[i]; }
   seen[style] = (seen[style] || 0) + 1;
-  // ids carry a v2: the layouts changed, so best times from the old levels don't count against the new ones (unlocked levels carry over)
-  const def = { id: 'd' + n + 'v2', diff: n, style, sub: ST.name, place: PLACE[theme] || '', boss, theme, name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
+  // ids carry a v3: the layouts changed, so best times from the old levels don't count against the new ones (unlocked levels carry over)
+  const def = { id: 'd' + n + 'v3', diff: n, lives: n <= 100 ? 5 : n <= 400 ? 4 : 3, style, sub: ST.name, place: PLACE[theme] || '', boss, theme, name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
   let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
   return def;
 }
-const DIFF = [], NDIFF = 500, DIFF_PAGE = 50, diffSeen = {};
+const DIFF = [], NDIFF = 1000, DIFF_PAGE = 50, diffSeen = {};
 for (let n = 1; n <= NDIFF; n++) DIFF.push(makeDiff(n, DIFF[n - 2], diffSeen));
 [...TRACKS, ...WORLD].forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
@@ -1536,7 +1557,7 @@ function startTrack(def) {
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   if (G.last !== def.id) { G.last = def.id; save(); }
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = []; floats = [];
-  run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? 5 : Infinity, best: 0, coins: 0 };
+  run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 : def.diff ? (def.lives || 5) : Infinity, best: 0, coins: 0 };
   if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
   run.crumbleX = def.crumble ? bike.x - 700 : null; run.lavaY = null;
   cam.x = bike.x + 200; cam.y = bike.y + 60;
@@ -1791,13 +1812,13 @@ function groundTricks(b, playing, dt) {
   const v = b.vx * Math.cos(sl) + b.vy * Math.sin(sl), rel = Math.atan2(Math.sin(b.a - sl), Math.cos(b.a - sl));
   const was = b.mode || 0; let m = 0;
   if (playing && (rT || fT)) {
-    const leanW = !IN.wheelie && IN.lean > 0.5 && IN.brake < 0.5 && (IN.throttle > 0.2 || v > 120);   // leaning back on the ground pops a wheelie too
+    const leanW = !IN.wheelie && IN.lean > 0.5 && IN.brake < 0.5 && (IN.throttle > 0.2 || v > 60);   // leaning back on the ground pops a wheelie too
     // hysteresis: once a wheelie is up, a bump or a steeper face does not drop it (that flicker made the rider shake)
     if ((IN.wheelie || leanW) && rT && Math.abs(sl) < WHEELIE.maxSlope + (was === 1 ? 0.1 : 0)) m = 1;   // jump faces: ride them normally, pick it back up after
-    else if (!IN.wheelie && (IN.brake > 0.5 || IN.stoppie) && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && v < STOPPIE.vMax)) m = 2;
+    else if (!IN.wheelie && (IN.brake > 0.5 || IN.stoppie) && fT && (was === 2 ? v > STOPPIE.vEnd : v > STOPPIE.vMin && (IN.stoppie || v < STOPPIE.vMax))) m = 2;   // the STOPPIE button works at any speed; plain braking lifts the back wheel up to vMax
   }
-  // a mode only ends after it has failed for 0.15 s straight (wheel skipping over a bump), and a new one only starts after 0.1 s of holding
-  if (m !== was) { b.modeT = (b.modeT || 0) + dt; const need = was && !(playing && (rT || fT)) ? 0 : was ? 0.15 : IN.wheelie || IN.stoppie ? 0 : 0.1; if (b.modeT < need && playing && !b.crashed) m = was; else b.modeT = 0; }
+  // a mode only ends after it has failed for 0.15 s straight (wheel skipping over a bump), and a new one only starts after 0.04 s of holding
+  if (m !== was) { b.modeT = (b.modeT || 0) + dt; const need = was && !(playing && (rT || fT)) ? 0 : was ? 0.15 : IN.wheelie || IN.stoppie ? 0 : 0.04; if (b.modeT < need && playing && !b.crashed) m = was; else b.modeT = 0; }
   else b.modeT = 0;
   b.mode = m;
   const g = b.gt || (b.gt = { m: 0, t: 0 });
@@ -1901,7 +1922,7 @@ function stepRider(dt) {
   const r = rider; r.vy -= gNow() * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.a += r.w * dt;
   const g = track.h(r.x); if (r.y < g + 10) { r.y = g + 10; r.vy = Math.abs(r.vy) * 0.3; r.vx *= 0.82; r.w *= 0.7; if (Math.abs(r.vy) < 40) r.vy = 0; }
 }
-/* Level 500: hit the flagpole, slide down it with the flag, then the victory tune. */
+/* Level 1000: hit the flagpole, slide down it with the flag, then the victory tune. */
 const POLE_PTS = [[330, 5000, 'Top of the pole!'], [220, 2500, 'Huge grab!'], [120, 1000, 'Nice grab!'], [0, 400, 'Grabbed the pole']];
 function grabPole(b) {
   const P = track.pole, gy = track.h(P.x), hgt = Math.max(b.poleTurbo ? POLE_PTS[0][0] : 0, Math.min(P.h, b.y - gy - 40));   // a turbo launch always makes the top
@@ -2738,11 +2759,12 @@ let menuTab = 'tracks', diffPage = null;
 const worldOpen = d => d.wl <= (G.worldDone || 0);
 const TAB_NOTE = {
   tracks: 'Hand-built tracks, easiest first. Ride any of them, any time.',
-  diff: '500 levels in a row, each in its own style. 5 lives per level: finish one to unlock the next.',
+  diff: '1,000 levels in a row, each in its own style. 5 lives per level at first, fewer on the hardest: finish one to unlock the next.',
   world: WORLD_NAME + ': retro platform levels, unlocked one by one. Each ends at the flagpole.',
   free: 'No finish line. Practise one kind of feature, or see how far you get in Endless.' };
-const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer.'
-  : n <= 200 ? 'The jumps start to outgrow a stock bike: upgrades from the Store help.' : 'Huge jumps: you need a well-upgraded bike.';
+const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer. 5 lives.'
+  : n <= 200 ? 'The jumps outgrow a stock bike: upgrades from the Store help. 4 lives.' : n <= 400 ? 'Huge jumps and fewer checkpoints: you need a well-upgraded bike. 4 lives.'
+  : n <= 600 ? 'Expert: long levels, crowded stretches, 3 lives and checkpoints far apart.' : n <= 800 ? 'Insane: gaps near the limit of a maxed bike and almost no flat ground to rest on.' : 'Legendary: the biggest gaps, the most obstacles, 3 lives.';
 const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS];
 /* Stars: up to 3 per level, kept for good. 1 = finish it, 2 = beat par, 4 = finish with no crashes (all in one ride or over several). */
 const STARS = [[1, 'Finish it'], [2, 'Beat par'], [4, 'No crashes']];
@@ -2877,7 +2899,7 @@ function showResults() {
   const d = trackDef, t = run.time, dist = Math.round(run.best / PX_PER_M);
   if (run.failed) {   // out of lives on a Difficulty level
     $('resTitle').textContent = 'Out of lives';
-    $('resMedal').innerHTML = 'You crashed 5 times on ' + d.name + '. Start it again with 5 fresh lives.'; $('resStars').innerHTML = '';
+    $('resMedal').innerHTML = 'You crashed ' + d.lives + ' times on ' + d.name + '. Start it again with ' + d.lives + ' fresh lives.'; $('resStars').innerHTML = '';
     $('resStats').innerHTML = [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Coins', '+' + run.coins.toLocaleString()]]
       .map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
     $('btnNext').textContent = 'Try ' + d.name + ' again';
@@ -3193,7 +3215,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-13a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-14a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
