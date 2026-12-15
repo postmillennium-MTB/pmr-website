@@ -2771,12 +2771,18 @@
       read.style.top = (top + open / 2 - 6) + 'px';
     }
 
-    // drift: 1 whenever the viewport centre is inside the archive plate,
-    // ramping over most of a viewport either side. The ramp is eased
-    // (smoothstep) so it starts and ends gently instead of with a kink.
+    // drift: the page turns dark only as the Fig. 3 plate (#plate-archive)
+    // nears the TOP of the screen. Entry is measured from the plate's own
+    // top edge against the top of the viewport, so it is the same on a
+    // phone and a desktop: fully light until the plate's top edge is 35%
+    // of the screen height down, fully dark when it reaches 5% (the top).
+    // Leaving is unchanged: the fade back starts once the viewport centre
+    // passes the plate's bottom edge. Eased (smoothstep) so it starts and
+    // ends gently. Recomputed on every scroll and resize.
     var ar = archive.getBoundingClientRect();
-    var dist = Math.max(0, ar.top - mid, mid - ar.bottom);
-    var raw = Math.max(0, Math.min(1, 1 - dist / (vh * 0.95)));
+    var enter = Math.max(0, Math.min(1, (vh * 0.35 - ar.top) / (vh * 0.30)));
+    var leave = Math.max(0, Math.min(1, 1 - Math.max(0, mid - ar.bottom) / (vh * 0.95)));
+    var raw = Math.min(enter, leave);
     apply(raw * raw * (3 - 2 * raw));
   }
 
