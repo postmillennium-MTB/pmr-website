@@ -321,8 +321,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
   <div class="right">
     <div id="tricks"></div>
     <div class="cluster">
-      <button class="tbtn turbo" data-act="turbo" aria-label="Turbo, tap on or off">TURBO</button>
       <button class="tbtn" data-act="brake" aria-label="Brake">BRAKE</button>
+      <button class="tbtn turbo" data-act="turbo" aria-label="Turbo, tap on or off">TURBO</button>
       <button class="tbtn gas" data-act="throttle" aria-label="Gas">GAS</button>
     </div>
   </div>
@@ -403,6 +403,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Tap <b>Paradise</b> on the main menu for a world of eleven retro platform levels, from a brick meadow to an underwater reef to the final lava castle. Jump up from the dirt kicker onto the floating platforms, ride across, then ride off each edge onto the next one. Fall in a gap and you go back to the checkpoint. Finish a level to unlock the next, and grab the top of each flagpole for a 1-UP.</p>
     <h3>Block Builder Run, Deep Dig and Saint Nick</h3>
     <p><b>Block Builder Run</b>: the blocks behind you crumble, so keep moving. Grab a <b>pickaxe</b> to smash the next stone wall (or jump it). <b>Deep Dig</b>: ride down into the earth, grab ore blocks for coins, then grab the <b>diamond</b>. The lava starts rising, so climb out before it catches you. <b>Saint Nick</b>: jump the gaps from the lit-up fallen Christmas trees onto the wooden landings.</p>
+    <h3>Combo bonuses</h3>
+    <p>Land a <b>front flip</b> and then, on your very next jump, a <b>back flip</b> (or the other way round) for the <b>Flip Flop</b> bonus. Land all <b>nine tricks</b> in one ride for the <b>Full Deck</b> bonus. Both pay coins on top of your trick score.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
     <h3>Level 1,500</h3>
@@ -601,7 +603,7 @@ const TRICKS = [
   { id:'saran', name:'Saran Wrap', pts:300, rate:380,   // swing a leg round the front of the bars, one hand off
     pose: pose({ hip:[-6,24], sh:[4,44], head:[10,54], nk:[22,34], nf:[40,28], ne:[8,50], nh:[2,60] }) },
 ];
-const CHEER = pose({ hip:[-10,18], sh:[1,42], head:[7,53], ne:[13,36], nh:[25,47] });   // finish line: one arm out front for a thumbs-up
+const CHEER = pose({ hip:[-10,18], sh:[1,42], head:[7,53], ne:[9,63], nh:[13,83] });   // finish line: one arm up high, waving
 const CHEER_LINES = ['Heck yeah!', 'Send it!', 'Nailed it!', 'Easy money!', 'Mom, did you see that?!', 'Hold my juice box!', 'Who needs brakes?', 'I regret nothing!', 'Smooth like butter!', 'Dirt: 0. Me: 1.', 'Absolutely ripping!'];
 const FLIP_PTS = { back: 1000, front: 1200 };
 /* 360: the bike turns flat, around the vertical axis (drawn as the side view squashing to edge-on and back).
@@ -1972,7 +1974,7 @@ function groundTricks(b, playing, dt) {
 }
 /* Turns per second for a 360 starting now, or 0 if it can't finish before touchdown (Easy/Normal only). */
 function spinRateFor(b, A) {
-  if (!A.spinFit) return airTimeLeft(b) >= SPIN.time * 1.1 ? 1 / SPIN.time : 0;   // Pro: full speed, only when there is air for it
+  if (!A.spinFit && run.started) return airTimeLeft(b) >= SPIN.time * 1.1 ? 1 / SPIN.time : 0;   // Pro: full speed, only when there is air for it
   const left = airTimeLeft(b) * 0.9;
   return left >= SPIN.minTime ? 1 / Math.min(SPIN.time, left) : 0;
 }
@@ -1988,7 +1990,31 @@ function airTimeLeft(b) {
 /* Bank coins straight into the garage (saved), and count them for this run's results. */
 function earn(n) { n = Math.max(0, Math.round(n * (1 + 0.05 * lvEff(G.lv.prize || 0)))); if (!n) return 0; G.coins += n; run.coins += n; save(); return n; }
 const coinTxt = n => n ? '  ·  +' + n + (n === 1 ? ' coin' : ' coins') : '';
+/* Bonuses on top of a landing: tricks tallied for the Full Set, back-to-back opposite flips, and the hidden spins before the start. */
+const BONUS = { flipFlop: 150, fullSet: 400, spinCycle: 300 };
+function bonusPop(name, coins, why) {
+  const got = earn(coins); run.bonuses = run.bonuses || []; run.bonuses.push([name, got]); SND.ding(3); rumble(0.3, 0.8, 200);
+  setTimeout(() => pop(name + '!', why + coinTxt(got)), 450);
+}
 function land(b, airT, vy) {
+  landCore(b, airT, vy);
+  if (b.crashed || !run) return;
+  const a = b.air, turns = a.rot / (2 * Math.PI), flips = Math.round(Math.abs(turns));
+  if (!run.started) {   // hidden: ten hops in a row, each with a 360, before you move off the line
+    if (a.spins > 0) { run.preSpins = (run.preSpins || 0) + 1; if (run.preSpins >= 10 && !run.spinBonus) { run.spinBonus = true; bonusPop('Spin Cycle', BONUS.spinCycle, 'Ten 360s in a row'); } }
+    else if (airT > 0.25) run.preSpins = 0;   // a real hop without a spin ends the streak (tiny bounces don't)
+  }
+  if (airT >= 0.3 && flips > 0) {   // a front flip then a back flip (or back then front) on the next two jumps
+    const dir = turns > 0 ? 'back' : 'front';
+    if (run.lastFlip && run.lastFlip !== dir) { run.lastFlip = null; bonusPop('Flip Flop', BONUS.flipFlop, 'Front flip into back flip'); }
+    else run.lastFlip = dir;
+  } else if (airT >= 0.3) run.lastFlip = null;
+  if (a.tricks.length) {   // all nine tricks in one ride
+    const set = run.tricksDone || (run.tricksDone = new Set()); a.tricks.forEach(n => set.add(n));
+    if (set.size >= TRICKS.length && !run.fullSet) { run.fullSet = true; bonusPop('Full Deck', BONUS.fullSet, 'All nine tricks in one ride'); }
+  }
+}
+function landCore(b, airT, vy) {
   const tr = b.trick, A = AS();
   if (tr.cur >= 0 && tr.blend > A.trickBail) { crash('Bailed the ' + TRICKS[tr.cur].name + '!'); return; }
   if (tr.cur >= 0) { tr.blend = 0; tr.cur = -1; }                 // close enough: rider snaps back onto the bike
@@ -2084,7 +2110,7 @@ function finish(fanfare) {
   if (trackDef.world) G.worldDone = Math.max(G.worldDone || 0, trackDef.wl + 1);   // unlocks the next Plumber's Paradise level
   b.long = fanfare === true;   // let the big tune play before the results
   let bonus = trackDef.practice ? 0 : earn(COINS.finish + (run.time <= trackDef.par ? COINS.par : 0));
-  const named = []; run.bonuses = [];
+  const named = []; run.bonuses = run.bonuses || [];
   if (!trackDef.practice && !trackDef.endless) {
     const add = (name, n) => { const got = earn(n); bonus += got; named.push(name); run.bonuses.push([name, got]); };
     if (b.mode === 1) add('Wheelie finish', 50); else if (b.mode === 2) add('Stoppie finish', 100);
@@ -2919,8 +2945,10 @@ function drawBike(b) {
     const sh = pr(P.sh, 7 * z), el = pr(P[h + 'e'], 11 * z), hd = pr(P[h + 'h'], 13 * z);
     add(D((P.sh[0] + P[h + 'e'][0] + P[h + 'h'][0]) / 3, 10.3 * z), () => {
       limb(sh, el, hd, far ? shade(gcol, 0.55) : shade(gcol, 1.15), far ? 4.5 : 5.5);
-      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(hd[0], hd[1], b.cheer > 0.5 && !far ? 3.6 : 2.6, 0, 7); ctx.fill();
-      if (b.cheer > 0.5 && !far) { const k = Math.min(1, (b.cheer - 0.5) * 2); line([hd[0] + 0.5, hd[1] + 1], [hd[0] + 0.5, hd[1] + 1 + 7 * k], '#222', 3.4); }   // thumbs up
+      const wave = b.cheer > 0.5 && !far;
+      ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(hd[0], hd[1], wave ? 3.8 : 2.6, 0, 7); ctx.fill();
+      if (wave) { const k = Math.min(1, (b.cheer - 0.5) * 2), sw = Math.sin(performance.now() / 110) * 0.35;   // open hand, four fingers fanned, waving side to side
+        for (let i = 0; i < 4; i++) { const an = Math.PI / 2 + sw + (i - 1.5) * 0.3; line([hd[0], hd[1] + 1.5], [hd[0] + Math.cos(an) * 7.5 * k, hd[1] + 1.5 + Math.sin(an) * 7.5 * k], '#222', 2); } }
     }); };
 
   arm(-1); legs(-1);
@@ -3495,7 +3523,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-16b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-16c';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
