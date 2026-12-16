@@ -390,11 +390,11 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Brick Town and Brick Road</h3>
     <p><b>Brick Town</b> is a toy-brick world with a studded baseplate. <b>Brick Road (First Person)</b> puts you behind the handlebars: the view tips when you lean or pop a wheelie, and leans into every berm. It plays like any other track, with the same controls.</p>
     <h3>Practice</h3>
-    <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Hill Climb</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also on the <b>Practice</b> tab of the main menu, with Endless Freeride.</p>
+    <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Climb Practice</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also on the <b>Practice</b> tab of the main menu, with Endless Freeride.</p>
     <h3>Stars</h3>
     <p>Every track, Difficulty level and Plumber's Paradise level has <b>3 stars</b>: one for finishing it, one for beating par, and one for a ride with no crashes. They don't have to come in the same ride, and once you have a star you keep it. Your stars show on each level's card.</p>
     <h3>Difficulty levels</h3>
-    <p>Tap <b>Difficulty</b> on the main menu for 1,500 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run, Gap Fest, Gauntlet or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they keep getting harder all the way to level 1,500: more obstacles in every stretch, less flat ground to rest on, and jumps that keep getting bigger until they hit the limit of a fully upgraded bike and fewer checkpoints. Every tenth level ends with a big finish jump. You get <b>5 lives</b> per level at first, then 4 (from level 101) and 3 (from level 401): run out and you start that level over. Finish a level to unlock the next one.</p>
+    <p>Tap <b>Difficulty</b> on the main menu for 2,000 levels. Each level has its own style, shown on its card: Flow Trail, Air Time, Hill Climb, Rhythm Section, Drop Zone, Canyon Run, Rock Garden, Speed Run, Gap Fest, Gauntlet or Mixed Bag, in a different place each time. Levels 1 to 20 get harder one by one; after that they keep getting harder all the way to level 1,500: more obstacles in every stretch, less flat ground to rest on, and jumps that keep getting bigger until they hit the limit of a fully upgraded bike and fewer checkpoints. Every tenth level ends with a big finish jump. You get <b>5 lives</b> per level at first, then 4 (from level 101) and 3 (from level 401): run out and you start that level over. Finish a level to unlock the next one.</p>
     <h3>Wheelies</h3>
     <p>Hold <b>WHEELIE</b>, or just lean back while you ride on flat ground: the front wheel comes up and the bike holds it there without flipping over.</p>
     <h3>Stoppies</h3>
@@ -407,7 +407,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p>Land a <b>front flip</b> and then, on your very next jump, a <b>back flip</b> (or the other way round) for the <b>Flip Flop</b> bonus. Land all <b>nine tricks</b> in one ride for the <b>Full Deck</b> bonus. Both pay coins on top of your trick score.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
-    <h3>Level 1,500</h3>
+    <h3>Level 2,000</h3>
     <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). The trick: press <b>TURBO</b> at the bottom of the ramp before the flagpole. That launches you to the very top, on any bike. Then you slide down with the flag and the victory tune plays.</p>
     <h3>More tricks</h3>
     <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
@@ -865,7 +865,7 @@ const PRACTICE = [
   { id:'straight', theme:'prairie', name:'Straight Run', icon:'straight', blurb:'Dead flat forever, no jumps. Practice wheelies, stoppies and turbo.', practice:true, gen:'straight', smooth:true, seed:1 },
   { id:'jumps', theme:'farm', name:'Jump Practice', icon:'jumps', blurb:'Jumps forever, no bumps: tabletops, doubles, step-ups and gaps, small to big.', practice:true, gen:'jumps', smooth:true, seed:2 },
   { id:'drops', theme:'quarry', name:'Drop Run', icon:'drops', blurb:'Drops and step-ups forever: fly off ledges, then jump a gap up to the next one.', practice:true, gen:'drops', smooth:true, seed:3 },
-  { id:'climbs', theme:'frontrange', name:'Hill Climb', icon:'climbs', blurb:'Steep climbs and fast descents forever. Stay on the gas.', practice:true, gen:'climbs', smooth:true, seed:4 },
+  { id:'climbs', theme:'frontrange', name:'Climb Practice', icon:'climbs', blurb:'Steep climbs and fast descents forever. Stay on the gas.', practice:true, gen:'climbs', smooth:true, seed:4 },
   { id:'canyons', theme:'gorge', name:'Canyon Practice', icon:'canyons', blurb:'Canyon jumps and giant wood gaps forever, from small creeks to monster gaps.', practice:true, gen:'canyons', smooth:true, seed:5 },
   { id:'rhythm', theme:'city', name:'Rhythm Section', icon:'rhythm', blurb:'Whoops, rollers and rhythm doubles forever. Find the flow.', practice:true, gen:'rhythm', smooth:true, seed:6 },
   { id:'woodpark', theme:'swamp', name:'Wood Park', icon:'wood', blurb:'Wooden drops, step-ups and whale tails forever: roll off the decks, launch the lips.', practice:true, gen:'wood', smooth:true, seed:7 },
@@ -890,9 +890,10 @@ const ENDLESS_POOLS = {
 const ENDLESS_MODES = [
   { id:'endless-canyon', kind:'canyon', name:'Endless Canyons', blurb:'Gap after gap, wider the farther you go. Three lives.', themes:['canyon','gorge','redrock','lava','mars'], seed:0, endless:true },
   { id:'endless-rhythm', kind:'rhythm', name:'Endless Rhythm', blurb:'Whoops, rollers and rhythm doubles that never stop. Three lives.', themes:['city','synthwave','creek','snow','night'], seed:0, endless:true },
-  { id:'endless-climb',  kind:'climb',  name:'Endless Climb',  blurb:'Steeper and steeper hill climbs, forever. Three lives.', themes:['frontrange','alpine','storm','dunes','glacier'], seed:0, endless:true },
+  { id:'endless-climb',  kind:'climb',  name:'36th Chamber',  blurb:'Hill climb after hill climb, over and over, each one steeper. Three lives.', themes:['frontrange','alpine','storm','dunes','glacier'], seed:0, endless:true },
   { id:'endless-air',    kind:'air',    name:'Endless Big Air', blurb:'Tabletops, doubles and whale tails: go for the biggest tricks. Three lives.', themes:['sunset','moon','synthwave','coast','night'], seed:0, endless:true },
   { id:'endless-rock',   kind:'rock',   name:'Endless Rock Garden', blurb:'Rocks, stairs and step-ups without a break. Three lives.', themes:['quarry','ghosttown','jungle','badlands','mars'], seed:0, endless:true }];
+ENDLESS_MODES.push({ id:'endless-hill', kind:'hill', name:'Hill Climb', blurb:'One huge hill that never ends and only gets steeper. How high can you get? Three lives.', themes:['frontrange','alpine','dunes','glacier','storm'], seed:0, endless:true });
 const ENDLESS = { id:'endless', name:'Endless Freeride', blurb:'Random jumps forever. Three lives. How far can you go?', seed:0, endless:true };
 const TRACKS_BY_SKILL = TRACKS.map(d => (TRACK_SKILL[d.id] = TRACK_SKILL[d.id] || 2, d)).sort((a, b) => TRACK_SKILL[a.id] - TRACK_SKILL[b.id]);
 
@@ -912,30 +913,32 @@ const DEFAULT_KEYS = {
 const DEFAULT_PAD = { throttle:7, brake:6, leanBack:14, leanFwd:15, trick0:0, trick1:1, trick2:2, trick3:3,
   trick4:4, trick5:5, trick6:null, trick7:null, trick8:null, stoppie:13, hop:null, spin:11, wheelie:10, turbo:12, respawn:8, pause:9 };   // 11 = right-stick click; a right-stick flick also spins
 const BIKE_COLORS = { orange:'#e8761c', red:'#d6312b', blue:'#2c64d8', green:'#3da33a', yellow:'#f2c218', purple:'#8a44c9',
-  black:'#2e2f36', white:'#e9e7e1', pink:'#e0559a', teal:'#14a39a', gold:'#d4a92a', lime:'#86c232', navy:'#2b4384', sky:'#4fb0e6', brown:'#8a5a34', rainbow:'#e8761c' };
-const PAINT_COST = { black:200, white:200, pink:300, teal:300, gold:600, lime:250, navy:250, sky:250, brown:150, rainbow:1500 };   // the rest are free
+  black:'#2e2f36', white:'#e9e7e1', pink:'#e0559a', teal:'#14a39a', gold:'#d4a92a', lime:'#86c232', navy:'#2b4384', sky:'#4fb0e6', brown:'#8a5a34', rainbow:'#e8761c',
+  crimson:'#a3162a', mint:'#5fd0a0', copper:'#b8693a', graphite:'#4a4d57', magenta:'#c0289c', coral:'#ff6f5e', lavender:'#a98be0', olive:'#6b7a2a', ice:'#bfe6f5', sunset:'#f5894a' };
+const PAINT_COST = { black:200, white:200, pink:300, teal:300, gold:600, lime:250, navy:250, sky:250, brown:150, rainbow:1500, crimson:300, mint:300, copper:350, graphite:250, magenta:350, coral:300, lavender:300, olive:250, ice:350, sunset:500 };   // the rest are free
 /* More store items. Each: setting key in S, owned list in G.owned[id], items name -> [look, cost]. */
 const SHOP = [
   { id:'gear', name:'Rider gear', set:'gear', hint:'Jersey and helmet', items:{ match:['match', 0], white:['#f2f2f2', 150], black:['#2a2a2e', 150], red:['#d6312b', 200],
-      blue:['#2c64d8', 200], green:['#3da33a', 200], purple:['#8a44c9', 250], camo:['#5d6b3a', 350], gold:['#d4a92a', 500], rainbow:['rainbow', 1200] } },
+      blue:['#2c64d8', 200], green:['#3da33a', 200], purple:['#8a44c9', 250], camo:['#5d6b3a', 350], gold:['#d4a92a', 500], rainbow:['rainbow', 1200], teal:['#14a39a', 250], orange:['#f08a20', 200], pink:['#e0559a', 250], navy:['#24366b', 250], silver:['#c0c4cc', 300], ice:['#9ad8ff', 300], neon:['#c6ff2a', 450] } },
   { id:'rims', name:'Rims', set:'rims', hint:'Wheel color', items:{ silver:['#c9c9c9', 0], black:['#2a2a2a', 100], gold:['#e0b030', 300], blue:['#3a7ae0', 200],
-      red:['#e03a30', 200], green:['#3ab040', 200], orange:['#f08a20', 200], pink:['#e86aa8', 250] } },
+      red:['#e03a30', 200], green:['#3ab040', 200], orange:['#f08a20', 200], pink:['#e86aa8', 250], purple:['#8a44c9', 250], white:['#f4f4f4', 150], teal:['#14a39a', 250], lime:['#9ae020', 250], neon:['#c6ff2a', 350], bronze:['#b8793a', 300] } },
   { id:'flame', name:'Turbo flame', set:'flame', hint:'Color of the turbo blast', items:{ fire:[['#ff8a1c', '#ffe27a'], 0], blue:[['#2a7aff', '#bfe3ff'], 300],
-      green:[['#30c040', '#d0ffb0'], 300], purple:[['#9a3ad8', '#f0c0ff'], 350], white:[['#c8d8ff', '#ffffff'], 350], rainbow:[['rainbow', '#ffffff'], 900] } },
+      green:[['#30c040', '#d0ffb0'], 300], purple:[['#9a3ad8', '#f0c0ff'], 350], white:[['#c8d8ff', '#ffffff'], 350], rainbow:[['rainbow', '#ffffff'], 900], pink:[['#ff4fa8', '#ffd0ea'], 350], teal:[['#14c9b8', '#c8fff6'], 350], red:[['#e02a2a', '#ffb0a0'], 300], gold:[['#d4a92a', '#fff3b0'], 500], lime:[['#9ae020', '#f2ffc0'], 350] } },
   // Added later: the save code stores these after the first three, so older codes still load.
   { id:'plate', name:'Number plate', set:'plate', hint:'Side and front plates', items:{ white:['#f4f4f4', 0], yellow:['#f2c218', 80], black:['#26262a', 100], red:['#d6312b', 120],
-      blue:['#2c64d8', 120], green:['#3da33a', 120], pink:['#e0559a', 150], orange:['#f08a20', 150], gold:['#d4a92a', 400] } },
+      blue:['#2c64d8', 120], green:['#3da33a', 120], pink:['#e0559a', 150], orange:['#f08a20', 150], gold:['#d4a92a', 400], purple:['#8a44c9', 150], teal:['#14a39a', 150], lime:['#86c232', 150], silver:['#c0c4cc', 200], navy:['#24366b', 150] } },
   { id:'seat', name:'Seat', set:'seat', hint:'Seat cover', items:{ black:['#1a1a1a', 0], grey:['#6a6a72', 80], brown:['#6b4a2b', 120], red:['#9a2a2a', 150], blue:['#2a4a9a', 150],
-      white:['#e8e8e8', 200], orange:['#d9731c', 200], gold:['#d4a92a', 450] } },
+      white:['#e8e8e8', 200], orange:['#d9731c', 200], gold:['#d4a92a', 450], green:['#2a6a3a', 150], purple:['#5a2a8a', 150], pink:['#c0457f', 200], teal:['#14867f', 200], tan:['#b89a6a', 120] } },
   { id:'fork', name:'Forks', set:'forkc', hint:'Fork legs and swingarm', items:{ gold:['#d9b34a', 0], silver:['#cfcfcf', 100], black:['#2a2a2e', 150], red:['#d6312b', 200], blue:['#2c64d8', 200],
-      green:['#3da33a', 200], pink:['#e0559a', 250], purple:['#8a44c9', 250] } },
+      green:['#3da33a', 200], pink:['#e0559a', 250], purple:['#8a44c9', 250], orange:['#f08a20', 200], teal:['#14a39a', 250], white:['#f2f2f2', 150], lime:['#86c232', 250], bronze:['#b8793a', 300] } },
   { id:'trail', name:'Dust trail', set:'trail', hint:'Color of the dust and dirt you kick up', items:{ dirt:['#b07a50', 0], snow:['#f4f8ff', 150], pink:['#ff7ab8', 250], blue:['#4a9aff', 250],
-      green:['#4ad06a', 250], purple:['#a45af0', 300], gold:['#f2c230', 400], rainbow:['rainbow', 800] } },
-  { id:'esound', name:'Engine sound', set:'esound', hint:'Tap one you own to hear it', items:{ stock:['#e8761c', 0], twostroke:['#f2c218', 150], twin:['#8a44c9', 200], retro:['#3da33a', 250], electric:['#4fb0e6', 350] } },
+      green:['#4ad06a', 250], purple:['#a45af0', 300], gold:['#f2c230', 400], rainbow:['rainbow', 800], orange:['#f08a20', 250], teal:['#2ad0c0', 250], red:['#e04a3a', 250], black:['#2a2a2e', 200], lime:['#9ae020', 250] } },
+  { id:'esound', name:'Engine sound', set:'esound', hint:'Tap one you own to hear it', items:{ stock:['#e8761c', 0], twostroke:['#f2c218', 150], twin:['#8a44c9', 200], retro:['#3da33a', 250], electric:['#4fb0e6', 350], v8:['#c0392b', 450], chainsaw:['#e0a020', 400], turbine:['#7fb8e8', 500], diesel:['#6a6a72', 450], arcade:['#e0559a', 350] } },
 ];
 const SHOP_BASE = 3;   // sections 0-2 were the original store; their order in the save code never changes
 const ENGINE_TONES = { stock:{ t1:'sawtooth', t2:'square', m:1 }, twostroke:{ t1:'square', t2:'sawtooth', m:1.75 }, twin:{ t1:'sawtooth', t2:'triangle', m:0.62 },
-  retro:{ t1:'square', t2:'square', m:1.25 }, electric:{ t1:'sine', t2:'triangle', m:2.3 } };
+  retro:{ t1:'square', t2:'square', m:1.25 }, electric:{ t1:'sine', t2:'triangle', m:2.3 },
+  v8:{ t1:'sawtooth', t2:'square', m:0.42 }, chainsaw:{ t1:'sawtooth', t2:'sawtooth', m:2.9 }, turbine:{ t1:'sine', t2:'sine', m:1.7 }, diesel:{ t1:'square', t2:'triangle', m:0.36 }, arcade:{ t1:'triangle', t2:'square', m:1.5 } };
 const shopCol = (id, key, def) => { const sec = SHOP.find(x => x.id === id), it = sec && sec.items[S[key]]; return it ? it[0] : def; };
 let trailRGB = null, trailKey = '';
 function trailColor(a) {   // rgba string for a dust puff of alpha a
@@ -968,14 +971,20 @@ const UPGRADE_BASE = UPGRADES.length, curve = (a, k) => Array.from({ length: 30 
 UPGRADES.push(
   { id:'prize',  name:'Prize money',  what:'Coins',        each:'+5% coins from everything you earn per level', cost:curve(200, 1.22) },
   { id:'helmet', name:'Crash helmet', what:'Lives',        each:'+1 life in Difficulty and Endless at levels 10, 20 and 30', cost:curve(400, 1.21) },
-  { id:'fins',   name:'Cooling fins', what:'Turbo refill', each:'+0.05 faster turbo refill per level', cost:curve(140, 1.21) });
+  { id:'fins',   name:'Cooling fins', what:'Turbo refill', each:'+0.05 faster turbo refill per level', cost:curve(140, 1.21) },
+  { id:'valves', name:'Engine valves', what:'Top end',     each:'+10 mph-ish pull at the top end and a little more power per level', cost:curve(190, 1.22) },
+  { id:'cam',    name:'Camshaft',     what:'Power',        each:'+4% acceleration per level', cost:curve(170, 1.22) },
+  { id:'intake', name:'Air intake',   what:'Breathing',    each:'+2% power and faster turbo refill per level', cost:curve(130, 1.21) },
+  { id:'clutch', name:'Clutch plates', what:'Launch',      each:'+3% grip and +2% power per level', cost:curve(150, 1.21) },
+  { id:'chain',  name:'Chain & sprockets', what:'Speed',   each:'+0.7 mph top speed per level', cost:curve(160, 1.22) },
+  { id:'linkage', name:'Shock linkage', what:'Handling',    each:'+3% softer landings and +2% air control per level', cost:curve(150, 1.21) });
 const PRO_LV = 5, ELITE_LV = 10, LEGEND_LV = 20;   // 6-10 Pro levels add half as much, 11-20 Elite a quarter, 21-30 Legend a tenth (keeps a maxed bike rideable)
 const lvEff = n => Math.min(n, PRO_LV) + 0.5 * Math.max(0, Math.min(n, ELITE_LV) - PRO_LV) + 0.25 * Math.max(0, Math.min(n, LEGEND_LV) - ELITE_LV) + 0.1 * Math.max(0, n - LEGEND_LV);
 function bikeStats() {
   const L = {}; for (const k in G.lv) L[k] = lvEff(G.lv[k]);
-  return { vmax: Math.min(1780, PHYS.vmax + 45 * L.engine + 22 * L.gears), drive: PHYS.drive * (1 + 0.08 * L.pipe) * (1 + 0.04 * L.bore), mu: PHYS.mu * (1 + 0.06 * L.tires),
-    damp: PHYS.c * (1 + 0.05 * L.forks), brake: PHYS.brake * (1 + 0.08 * L.brakes),
-    air: 1 + 0.045 * L.shocks, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo + 0.05 * L.fins };
+  return { vmax: Math.min(1780, PHYS.vmax + 45 * L.engine + 22 * L.gears + 14 * L.valves + 16 * L.chain), drive: PHYS.drive * (1 + 0.08 * L.pipe) * (1 + 0.04 * L.bore) * (1 + 0.02 * L.valves + 0.04 * L.cam + 0.02 * L.intake + 0.02 * L.clutch), mu: PHYS.mu * (1 + 0.06 * L.tires + 0.03 * L.clutch),
+    damp: PHYS.c * (1 + 0.05 * L.forks + 0.03 * L.linkage), brake: PHYS.brake * (1 + 0.08 * L.brakes),
+    air: 1 + 0.045 * L.shocks + 0.02 * L.linkage, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo + 0.05 * L.fins + 0.03 * L.intake };
 }
 /* Coins: every landed trick or combo pays total/40 (a clean backflip ~29); finishing pays 25, beating par 25 more. */
 const ORE = { c: { name: 'Coal', col: '#3a3a44', pts: 2 }, i: { name: 'Iron', col: '#e0b090', pts: 4 }, g: { name: 'Gold', col: '#f2c230', pts: 8 }, d: { name: 'Diamond', col: '#4ae0e8', pts: 20 } };
@@ -1012,13 +1021,13 @@ const DEFAULTS = { volume:0.6, engine:true, units:'mph', shake:true, fps:false, 
    ===================================================================== */
 const STORE = 'pmr-redDirtMX-v1';
 const clone = o => JSON.parse(JSON.stringify(o));
-let S = clone(DEFAULTS), BEST = {}, G = { coins: 0, lv: { engine: 0, pipe: 0, tires: 0, shocks: 0, turbo: 0, bore: 0, gears: 0, forks: 0, brakes: 0, prize: 0, helmet: 0, fins: 0 }, paints: [], diffDone: 0, owned: {} };
+let S = clone(DEFAULTS), BEST = {}, G = { coins: 0, lv: { engine: 0, pipe: 0, tires: 0, shocks: 0, turbo: 0, bore: 0, gears: 0, forks: 0, brakes: 0, prize: 0, helmet: 0, fins: 0, valves: 0, cam: 0, intake: 0, clutch: 0, chain: 0, linkage: 0 }, paints: [], diffDone: 0, owned: {} };
 try {
   const raw = JSON.parse(localStorage.getItem(STORE) || '{}');
   if (raw.settings) S = Object.assign(clone(DEFAULTS), raw.settings,
     { keys: Object.assign(clone(DEFAULT_KEYS), raw.settings.keys || {}), pad: Object.assign(clone(DEFAULT_PAD), raw.settings.pad || {}) });
   BEST = raw.best || {};
-  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0, worldDone: raw.garage.worldDone | 0, last: typeof raw.garage.last === 'string' ? raw.garage.last : '', streak: raw.garage.streak && typeof raw.garage.streak.id === 'string' ? raw.garage.streak : null };
+  if (raw.garage) G = { coins: raw.garage.coins | 0, lv: Object.assign(G.lv, raw.garage.lv || {}), paints: raw.garage.paints || [], diffDone: raw.garage.diffDone | 0, owned: raw.garage.owned || {}, oneUps: raw.garage.oneUps | 0, worldDone: raw.garage.worldDone | 0, last: typeof raw.garage.last === 'string' ? raw.garage.last : '', streak: raw.garage.streak && typeof raw.garage.streak.id === 'string' ? raw.garage.streak : null, spinDone: raw.garage.spinDone && typeof raw.garage.spinDone === 'object' ? raw.garage.spinDone : {} };
 } catch (e) { /* private mode or bad JSON: run on defaults */ }
 function save() { try { localStorage.setItem(STORE, JSON.stringify({ settings:S, best:BEST, garage:G })); } catch (e) {} }
 let BK = null;   // current bike stats (set from the mod bench at each start)
@@ -1153,6 +1162,7 @@ class Track {
   ensure(x) {
     if (this.def.gen) return this.practice(x);
     if (!this.def.endless) return;
+    if (this.def.kind === 'hill') return this.endlessHill(x);
     if (this.def.kind) return this.endlessKind(x);
     while (this.len < x + 2500) {
       const r = this.rng, d = Math.min(1, this.len / 40000), R = (a, b) => a + (b - a) * r();
@@ -1171,6 +1181,14 @@ class Track {
       else if (d > 0.2 && pick < 0.96) this.apply(['stairs', 2 + (r() * 2 | 0), R(45, 65), R(220, 260), R(240, 300)]);
       else if (d > 0.3) { const h = R(80, 110); this.apply(['flat', 400]); this.apply(['gap', h, R(230, 290), R(140, 150 + 120 * d), R(80, 140), h * 0.92, R(320, 370)]); }
       else this.apply(['table', R(60, 90), R(200, 240), R(160, 220), R(260, 320)]);
+    }
+  }
+  /* Hill Climb: a single slope that never stops going up. It starts at about 10 degrees and steepens with distance (to about 37, then on towards 50), with small bumps on the way. */
+  endlessHill(x) {
+    while (this.len < x + 2500) {
+      const r = this.rng, L = 480 + r() * 240, g = 0.18 + 0.57 * Math.min(1, this.len / 45000) + 0.55 * Math.min(1, Math.max(0, (this.len - 45000) / 150000)) + (r() - 0.5) * 0.08, k = Math.max(1, Math.round(L / 240)), rise = L * g;
+      if (this.len - (this.cps[this.cps.length - 1] || 0) > 3500) this.apply(['cp']);
+      this.n++; this.seg(L, t => rise * t + 6 * Math.sin(2 * Math.PI * k * t), rise);
     }
   }
   /* The themed Endless modes: a weighted list of features, getting bigger with distance (up to about 40,000 px). */
@@ -1538,7 +1556,7 @@ function rotateHint() {
   $('rotHint').classList.toggle('on', show); clearTimeout(rotTimer);
   if (show) rotTimer = setTimeout(() => $('rotHint').classList.remove('on'), 5000);
 }
-/* Difficulty: 1,500 generated levels; finish one to unlock the next. Same seed = same level every time.
+/* Difficulty: 2,000 generated levels; finish one to unlock the next. Same seed = same level every time.
    How hard a level is (d) climbs the same way as before: 1-20 go from easy to hard, then they stay hard and get longer.
    What changes from level to level is its STYLE: each style picks its own mix of features, its length and its scenery,
    so two levels side by side ride differently (a hill climb, then a rhythm section, then a canyon run...). */
@@ -1597,10 +1615,11 @@ function makeDiff(n, prevDef, seen) {
   // past level 20 the jumps keep growing: gaps up to twice as long and kickers up to 40% taller by level 400.
   // A stock bike runs out of speed for them somewhere past level 100; the mod bench (engine, gearing, pipe, big bore, turbo) gets you over.
   const E = Math.min(1, Math.max(0, (n - 600) / 900));   // past level 600 the jumps keep growing, to the very limit of a maxed bike
-  const B = n <= 20 ? 1 : 1 + 1.2 * Math.min(1, (n - 20) / 500) + 0.5 * Math.min(1, Math.max(0, (n - 520) / 980)), Bh = 1 + (B - 1) * 0.4;
+  const B = n <= 20 ? 1 : 1 + 1.2 * Math.min(1, (n - 20) / 500) + 0.5 * Math.min(1, Math.max(0, (n - 520) / 980)) + 0.06 * Math.min(1, Math.max(0, (n - 1500) / 500)), Bh = 1 + (B - 1) * 0.4;
   const H = n <= 20 ? 0 : Math.min(1, (n - 20) / 780);   // keeps rising to level 800: more per section, less breathing room, gaps near the limit of a maxed bike
-  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 1000 ? 12 : n > 500 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
-  const per = Math.max(2, 3 + Math.round(d * 2) + Math.round(H * 2) + (ST.per || 0));
+  const Z = Math.min(1, Math.max(0, (n - 1500) / 500));   // past level 1500: even longer levels, tighter run-ups, and gaps a hair wider
+  const sections = Math.max(2, (n <= 20 ? 3 + (d > 0.6 ? 1 : 0) : Math.min(n > 1500 ? 14 : n > 1000 ? 12 : n > 500 ? 10 : n > 200 ? 9 : 8, 4 + Math.floor((n - 21) / 10))) + (ST.len || 0));
+  const per = Math.max(2, 3 + Math.round(d * 2) + Math.round(H * 2) + Math.round(Z) + (ST.per || 0));
   const canyonMax = (n > 60 ? 4 : n > 30 ? 3 : d > 0.8 ? 2 : 1) + Math.min(ST.canyons || 0, n <= 20 ? 1 : 9);
   // which features this level may use yet: the same unlock order as always, whatever the style
   const allowed = t => t === 'whoops' ? n > 1 : t === 'rocks' || t === 'stepdown' ? d > 0.15 : t === 'gapup' ? d > 0.2 : t === 'whaletail' ? d > 0.1
@@ -1615,7 +1634,7 @@ function makeDiff(n, prevDef, seen) {
     const fast = next ? (['stepdown', 'canyon', 'climb', 'hill'].includes(prev0) ? 400 + (n > 40 ? 150 : 0) : ['table', 'gap', 'double', 'gapup', 'whaletail', 'rhythm'].includes(prev0) && d > 0.5 ? (n > 40 ? 600 * B : 450) : n > 40 && prev0 === 'stepup' ? 300 : 0) : 0;   // a maxed bike flies a long way
     // a gap you can't bail out of straight after another jump: extra room, so a fast bike that flies long still lands before the lip
     const pit = ['gap', 'gapup', 'canyon'].includes(t) && ['table', 'gap', 'double', 'gapup', 'whaletail', 'rhythm', 'hill', 'stepdown'].includes(prev0) ? 350 : 0;
-    f.push(['flat', R(280, 380) * (1 - 0.4 * H) + (slow ? 380 : 0) + fast + pit + (ST.runup || 0)]);
+    f.push(['flat', R(280, 380) * (1 - 0.4 * H - 0.08 * Z) + (slow ? 380 : 0) + fast + pit + (ST.runup || 0)]);
     const j = () => R(0.94, 1.06);
     switch (t) {
       case 'rollers': f.push(['rollers', 3 + (r() * 3 | 0), L(22, 36) * j(), R(220, 260)]); break;
@@ -1635,7 +1654,7 @@ function makeDiff(n, prevDef, seen) {
       case 'gapup': { const h = L(60, 110) * j() * Bh; f.push(['flat', 180], ['gapup', h, 150 + 1.2 * h, L(120, 240) * B, h * R(1.15, 1.3)], ['flat', 200]); break; }
       case 'gap': { const h = L(80, 125) * j() * Bh; f.push(['flat', 200], ['gap', h, 110 + 1.5 * h, L(140, 250) * B, L(90, 160), h * 0.92, 200 + 1.4 * h]); break; }
       case 'stairs': f.push(['stairs', Math.min(4, 2 + Math.round(2 * d)), L(45, 65), 230, 250]); break;
-      case 'canyon': { canyons++; const cap = n > 100 ? 690 + 100 * Math.min(1, (n - 100) / 500) + 60 * E : 740, gap = Math.min(cap, L(160, 760 + 120 * E) * j()) * (n > 100 ? R(0.86, 1) : 1), q = (gap - 300) / 440;
+      case 'canyon': { canyons++; const cap = n > 100 ? 690 + 100 * Math.min(1, (n - 100) / 500) + 60 * E + 30 * Z : 740, gap = Math.min(cap, L(160, 760 + 120 * E + 30 * Z) * j()) * (n > 100 ? R(0.86, 1) : 1), q = (gap - 300) / 440;
         const wd = r() < 0.5; if (wd) used[used.length - 1] = 'woodgap';   // half of them are wooden gaps
         f.push(['slope', 700 + 300 * q, -(160 + 240 * q)], ['flat', 250], [wd ? 'woodgap' : 'canyon', 90 + 30 * q, 260 + 40 * q, gap, 260 + 500 * q, 50 + 10 * q, 520 + 120 * q], ['flat', 300]); break; }
     }
@@ -1674,7 +1693,7 @@ function makeDiff(n, prevDef, seen) {
   let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
   return def;
 }
-const DIFF = [], NDIFF = 1500, DIFF_PAGE = 50, diffSeen = {};
+const DIFF = [], NDIFF = 2000, DIFF_PAGE = 50, diffSeen = {};
 for (let n = 1; n <= NDIFF; n++) DIFF.push(makeDiff(n, DIFF[n - 2], diffSeen));
 [...TRACKS, ...WORLD].forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
@@ -1926,7 +1945,7 @@ function update(dt) {
   // (going nowhere on the gas: also catches a bike rocking back and forth at the foot of a climb it can't make)
   if (playing && IN.throttle > 0.3 && !b.mode && b.sx != null && Math.abs(b.x - b.sx) < 40) b.stuck = (b.stuck || 0) + dt; else { b.stuck = 0; b.sx = b.x; }
   if (b.stuck > 2.5 && !b.hinted) { b.hinted = true; pop('Stuck?', 'Press ' + keyName(S.keys.respawn[0]) + (padConnected ? ' or ' + padName(S.pad.respawn) : '') + ' to go back to the checkpoint'); }
-  if (b.stuck > 5) { respawn(); return; }
+  if (b.stuck > 5) { if (trackDef.kind === 'hill') crash('Too steep to climb!'); else respawn(); return; }   // Hill Climb: a stall at the steepest point costs a life, so the run ends
   if (b.settle > 0) b.settle -= dt;
   if (rider) stepRider(dt);
   if (b.crashed) { b.crashT += dt; if (b.crashT > 1.7 && state === 'crash') afterCrash(); }
@@ -2001,7 +2020,7 @@ function land(b, airT, vy) {
   if (b.crashed || !run) return;
   const a = b.air, turns = a.rot / (2 * Math.PI), flips = Math.round(Math.abs(turns));
   if (!run.started) {   // hidden: ten hops in a row, each with a 360, before you move off the line
-    if (a.spins > 0) { run.preSpins = (run.preSpins || 0) + 1; if (run.preSpins >= 10 && !run.spinBonus) { run.spinBonus = true; bonusPop('Spin Cycle', BONUS.spinCycle, 'Ten 360s in a row'); } }
+    if (a.spins > 0) { run.preSpins = (run.preSpins || 0) + 1; if (run.preSpins >= 10 && !run.spinBonus) { run.spinBonus = true; const sd = G.spinDone || (G.spinDone = {}); if (!sd[trackDef.id]) { sd[trackDef.id] = 1; bonusPop('Spin Cycle', BONUS.spinCycle, 'Ten 360s in a row'); } } }
     else if (airT > 0.25) run.preSpins = 0;   // a real hop without a spin ends the streak (tiny bounces don't)
   }
   if (airT >= 0.3 && flips > 0) {   // a front flip then a back flip (or back then front) on the next two jumps
@@ -3046,12 +3065,12 @@ let menuTab = 'tracks', diffPage = null;
 const worldOpen = d => d.wl <= (G.worldDone || 0);
 const TAB_NOTE = {
   tracks: 'Hand-built tracks, easiest first. Ride any of them, any time.',
-  diff: '1,500 levels in a row, each in its own style. 5 lives per level at first, fewer on the hardest: finish one to unlock the next.',
+  diff: '2,000 levels in a row, each in its own style. 5 lives per level at first, fewer on the hardest: finish one to unlock the next.',
   world: WORLD_NAME + ': retro platform levels, unlocked one by one. Each ends at the flagpole.',
   free: 'No finish line. Practise one kind of feature, or see how far you get in Endless.' };
 const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 100 ? 'Hard levels that keep getting longer. 5 lives.'
   : n <= 200 ? 'The jumps outgrow a stock bike: upgrades from the Store help. 4 lives.' : n <= 400 ? 'Huge jumps and fewer checkpoints: you need a well-upgraded bike. 4 lives.'
-  : n <= 600 ? 'Expert: long levels, crowded stretches, 3 lives and checkpoints far apart.' : n <= 800 ? 'Insane: gaps near the limit of a maxed bike and almost no flat ground to rest on.' : n <= 1000 ? 'Legendary: the biggest gaps, the most obstacles, 3 lives.' : 'Mythic: monster jumps that need a fully maxed bike, packed stretches, 3 lives. Level 1,500 ends at the giant flagpole.';
+  : n <= 600 ? 'Expert: long levels, crowded stretches, 3 lives and checkpoints far apart.' : n <= 800 ? 'Insane: gaps near the limit of a maxed bike and almost no flat ground to rest on.' : n <= 1000 ? 'Legendary: the biggest gaps, the most obstacles, 3 lives.' : n <= 1500 ? 'Mythic: monster jumps that need a fully maxed bike, packed stretches, 3 lives.' : 'Beyond: the longest levels, the tightest run-ups and the widest gaps in the game. Level 2,000 ends at the giant flagpole.';
 const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS, ...ENDLESS_MODES];
 /* Stars: up to 3 per level, kept for good. 1 = finish it, 2 = beat par, 4 = finish with no crashes (all in one ride or over several). */
 const STARS = [[1, 'Finish it'], [2, 'Beat par'], [4, 'No crashes']];
@@ -3465,7 +3484,7 @@ function readSaveCode(code) {
     const more = SHOP.slice(SHOP_BASE);   // newer sections: an older code simply stops before them
     if (n.length >= 13 + 2 * SHOP_BASE + 2 * more.length) { more.forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
       more.forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; });
-      const xu = UPGRADES.slice(UPGRADE_BASE); if (n.length >= 13 + 2 * SHOP_BASE + 2 * more.length + xu.length) xu.forEach(u => garage.lv[u.id] = Math.min(u.cost.length, take())); }
+      const xu = UPGRADES.slice(UPGRADE_BASE); xu.forEach(u => { if (k < n.length) garage.lv[u.id] = Math.min(u.cost.length, take()); }); }
     return { settings, best: BEST, garage }; }
   if (!code.startsWith(SAVE_TAG)) throw new Error('not a save code');
   const json = new TextDecoder().decode(Uint8Array.from(atob(code.slice(SAVE_TAG.length)), c => c.charCodeAt(0))), d = JSON.parse(json);
@@ -3523,7 +3542,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-16c';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-16e';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
