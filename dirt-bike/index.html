@@ -1900,7 +1900,7 @@ function update(dt) {
     if (!b.crashed) { // head / torso contact = crash
       const P = b.poseCache || poseNow(b), hd = toWorld(b, P.head), sh = toWorld(b, P.sh);
       const hh = track.contact(hd[0], hd[1], 8), hs = track.contact(sh[0], sh[1], 6);
-      if ((hh && hh.pen > 0) || (hs && hs.pen > 0)) { crash('Head first!'); break; }
+      if ((hh && hh.pen > 0) || (hs && hs.pen > 0)) { const cc = crashKind(b, !!(hh && hh.pen > 0)); crash(cc[0], cc[1]); break; }
     }
   }
   b.poseCache = poseNow(b);
@@ -2084,11 +2084,28 @@ function collectItems(b) {
       else crash('Hit the stone wall!');
       break; } }
 }
-function crash(msg) {
+/* What kind of crash was it? Picks a name and a way for the rider to fly off: upside down, looped out, over the bars, a slow tip-over, a head or body hit. */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function crashKind(b, head) {
+  const da = Math.atan2(Math.sin(b.a - track.slope(b.x)), Math.cos(b.a - track.slope(b.x))), sp = Math.hypot(b.vx, b.vy), air = b.air.t > 0.25, back = b.air.rot > 0;
+  if (Math.abs(da) > 2.3) return air && Math.abs(b.air.rot) > 3 ? [back ? pick(['Backflip gone wrong!', 'Came up short on the backflip!']) : pick(['Frontflip gone wrong!', 'Came up short on the frontflip!']), back ? 'back' : 'endo']
+    : [pick(['Landed on your back!', 'Flat on your back!', 'Upside down!']), 'back'];
+  if (da > 0.95) return [b.mode === 1 ? 'Wheelie gone wrong!' : pick(['Looped out!', 'Flipped over backwards!', 'Went over backwards!']), 'back'];
+  if (da < -0.95) return [b.mode === 2 ? 'Stoppie gone wrong!' : pick(['Over the bars!', 'Endo!', 'Nose dive!']), 'endo'];
+  if (sp < 160) return [pick(['Tipped over!', 'Slow-motion fall!', 'Timber!']), 'tip'];
+  return [head ? pick(['Head first!', 'Face plant!', 'Lights out!', 'Ate some dirt!', 'Noggin check!']) : pick(['Slammed into the ground!', 'Rolled it!', 'Washed out!', 'Ouch, that one hurt!', 'Cartwheel!']), head ? '' : 'roll'];
+}
+function crash(msg, kind) {
   const b = bike; if (b.crashed || b.done) return;
+  if (kind != null && !run.moose && Math.random() < 0.18) { msg = 'Moose hooves!'; run.moose = true; }   // now and then a wipeout gets a silly name, at most once per ride
   b.crashed = true; b.crashT = 0; run.crashes++;
   const P = b.poseCache || poseNow(b), hip = toWorld(b, P.hip);
-  rider = { x: hip[0], y: hip[1] + 10, vx: b.vx * 0.85, vy: b.vy + 220, a: b.a, w: (Math.random() < 0.5 ? -1 : 1) * 9, rest: 0 };
+  const sg = Math.random() < 0.5 ? -1 : 1;   // how the rider flies off depends on the kind of crash
+  rider = kind === 'endo' ? { x: hip[0], y: hip[1] + 10, vx: b.vx * 1.1, vy: b.vy + 320, a: b.a, w: -10, rest: 0 }       // thrown forward over the bars, tumbling nose-first
+    : kind === 'back' ? { x: hip[0], y: hip[1] + 10, vx: b.vx * 0.5, vy: b.vy + 260, a: b.a, w: 8, rest: 0 }              // dumped off the back
+    : kind === 'tip' ? { x: hip[0], y: hip[1] + 4, vx: b.vx * 0.4, vy: 120, a: b.a, w: sg * 3, rest: 0 }                  // slow tip-over: flops off the side
+    : kind === 'roll' ? { x: hip[0], y: hip[1] + 10, vx: b.vx * 0.95, vy: b.vy + 160, a: b.a, w: sg * 14, rest: 0 }       // rolling cartwheel
+    : { x: hip[0], y: hip[1] + 10, vx: b.vx * 0.85, vy: b.vy + 220, a: b.a, w: sg * 9, rest: 0 };
   b.trick.cur = -1; b.trick.blend = 0; b.air.pts = 0; b.air.tricks = []; b.air.spins = 0; b.spin.ph = -1;
   SND.crash(); rumble(1, 1, 400); shake = 10; landDust(b, 1);
   for (let i = 0; i < 18; i++) parts.push({ x: hip[0], y: hip[1], vx: (Math.random() - 0.5) * 400, vy: Math.random() * 300, r: 3 + Math.random() * 5, t: 0, life: 1, col: 'dust' });
@@ -3542,7 +3559,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-16e';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-17b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
