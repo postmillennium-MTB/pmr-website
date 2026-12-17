@@ -2086,6 +2086,8 @@ function collectItems(b) {
 }
 /* What kind of crash was it? Picks a name and a way for the rider to fly off: upside down, looped out, over the bars, a slow tip-over, a head or body hit. */
 const pick = a => a[Math.floor(Math.random() * a.length)];
+const SILLY = ['That better not be my sock', 'dot com', 'Donita Donata!', 'Oh, Ken - I love your stubble', 'Moose hooves!', 'Whisker Pup', 'The cow is stuck in the brambles!', 'What are we eating here, turkey?'];
+let lastSilly = '';
 function crashKind(b, head) {
   const da = Math.atan2(Math.sin(b.a - track.slope(b.x)), Math.cos(b.a - track.slope(b.x))), sp = Math.hypot(b.vx, b.vy), air = b.air.t > 0.25, back = b.air.rot > 0;
   if (Math.abs(da) > 2.3) return air && Math.abs(b.air.rot) > 3 ? [back ? pick(['Backflip gone wrong!', 'Came up short on the backflip!']) : pick(['Frontflip gone wrong!', 'Came up short on the frontflip!']), back ? 'back' : 'endo']
@@ -2097,7 +2099,7 @@ function crashKind(b, head) {
 }
 function crash(msg, kind) {
   const b = bike; if (b.crashed || b.done) return;
-  if (kind != null && !run.moose && Math.random() < 0.18) { msg = 'Moose hooves!'; run.moose = true; }   // now and then a wipeout gets a silly name, at most once per ride
+  if (kind != null && !run.silly && Math.random() < 0.22) { const pool = SILLY.filter(m => m !== lastSilly); msg = lastSilly = pick(pool); run.silly = true; }   // now and then a wipeout gets a silly line, at most one per ride
   b.crashed = true; b.crashT = 0; run.crashes++;
   const P = b.poseCache || poseNow(b), hip = toWorld(b, P.hip);
   const sg = Math.random() < 0.5 ? -1 : 1;   // how the rider flies off depends on the kind of crash
@@ -3559,7 +3561,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-17b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-17d';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
