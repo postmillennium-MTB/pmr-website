@@ -2097,6 +2097,7 @@ function crashKind(b, head) {
 }
 function crash(msg, kind) {
   const b = bike; if (b.crashed || b.done) return;
+  if (kind != null && !run.moose && Math.random() < 0.18) { msg = 'Moose hooves!'; run.moose = true; }   // now and then a wipeout gets a silly name, at most once per ride
   b.crashed = true; b.crashT = 0; run.crashes++;
   const P = b.poseCache || poseNow(b), hip = toWorld(b, P.hip);
   const sg = Math.random() < 0.5 ? -1 : 1;   // how the rider flies off depends on the kind of crash
@@ -3558,7 +3559,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-17a';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-17b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
