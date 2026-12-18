@@ -79,6 +79,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cheer.on{opacity:1;transform:translateX(-50%) scale(1)}
 #cheer::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-9px;border:9px solid transparent;border-top:12px solid #1a0f07;border-bottom:0}
 #pop .sub{font-size:.55em;font-weight:700;color:#ffe3b0}
+#replayUI{position:fixed;inset:0;z-index:8;display:none;cursor:pointer;background:transparent}
+#replayUI.on{display:block}
+#replayUI .rpbadge{position:absolute;left:max(14px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));background:#1a0f07;color:#fff8e8;font-weight:900;font-size:.8rem;letter-spacing:.08em;padding:.4em .8em;border-radius:10px;border:2px solid #ffe3b0}
+#replayUI .rpskip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:rgba(20,12,6,.75);color:#fff8e8;font-weight:800;font-size:.8rem;padding:.4em .8em;border-radius:10px;border:2px solid rgba(255,246,234,.5)}
+#rpFade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .18s;pointer-events:none}
 #combo{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 26px);transform:translateX(-50%);pointer-events:none;
   font-weight:800;font-size:1rem;text-shadow:0 2px 0 #2a160a;white-space:nowrap}
 #fps{position:fixed;right:8px;bottom:6px;font-size:.7rem;color:var(--ink-dim);display:none}
@@ -298,6 +303,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
 <div id="combo"></div>
 <div id="pop" aria-live="polite"></div>
 <div id="cheer" aria-live="polite"></div>
+<div id="replayUI" aria-label="Highlight reel, tap to skip"><span class="rpbadge">HIGHLIGHTS</span><span class="rpskip">Tap to skip</span><div id="rpFade"></div></div>
 <div id="fps"></div>
 
 <!-- TOUCH -->
@@ -405,6 +411,8 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <p><b>Block Builder Run</b>: the blocks behind you crumble, so keep moving. Grab a <b>pickaxe</b> to smash the next stone wall (or jump it). <b>Deep Dig</b>: ride down into the earth, grab ore blocks for coins, then grab the <b>diamond</b>. The lava starts rising, so climb out before it catches you. <b>Saint Nick</b>: jump the gaps from the lit-up fallen Christmas trees onto the wooden landings.</p>
     <h3>Combo bonuses</h3>
     <p>Land a <b>front flip</b> and then, on your very next jump, a <b>back flip</b> (or the other way round) for the <b>Flip Flop</b> bonus. Land all <b>nine tricks</b> in one ride for the <b>Full Deck</b> bonus. Both pay coins on top of your trick score.</p>
+    <h3>Highlight reel</h3>
+    <p>After you finish a level in which you landed tricks, the results screen has a <b>Watch highlights</b> button: a 5-second montage of the two best, different moves from that very ride. Tap anywhere (or press any key) to skip. It is not offered on Endless, Practice or first-person levels.</p>
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
     <h3>Level 2,000</h3>
@@ -459,6 +467,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <div class="stats" id="resStats"></div>
     <div class="stack">
       <button class="btn primary" id="btnNext">Next track</button>
+      <button class="btn" id="btnReplay" hidden>Watch highlights (5 s)</button>
       <button class="btn" id="btnRetry">
         <svg class="lucide lucide-rotate-ccw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
         Ride again</button>
@@ -1708,12 +1717,16 @@ function setTheme(def) {
   skyGrad = null;
 }
 const helmetLives = () => Math.floor((G.lv.helmet || 0) / 10);
+/* Highlight reel: while a run is played, a light snapshot of the bike and camera is kept 30 times a second, and every scored landing is noted.
+   After a finish, the two best (different) moves are replayed as a 5-second montage by feeding those snapshots back through the normal renderer. */
+let REC = { on: false, step: 0, f: [], seg: 0 }, RP = null;
 function startTrack(def) {
-  hideCheer();
+  hideCheer(); hideReplayUI();
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   if (G.last !== def.id) { G.last = def.id; save(); }
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = []; floats = [];
-  run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 + helmetLives() : def.diff ? (def.lives || 5) + helmetLives() : Infinity, best: 0, coins: 0 };
+  run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 + helmetLives() : def.diff ? (def.lives || 5) + helmetLives() : Infinity, best: 0, coins: 0, hl: [] };
+  REC = { on: !(def.endless || def.gen || def.fp), step: 0, f: [], seg: 0 };
   if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
   run.crumbleX = def.crumble ? bike.x - 700 : null; run.lavaY = null;
   cam.x = bike.x + 200; cam.y = bike.y + 60;
@@ -1739,7 +1752,7 @@ function respawn() {
   const cps = [120, ...track.cps].filter(x => x <= Math.max(run.cp, 120));
   const x = cps[cps.length - 1] + 30;
   const keepSpin = bike ? bike.wheels.map(w => w.spin) : [0, 0];
-  bike = newBike(x); bike.wheels.forEach((w, i) => w.spin = keepSpin[i]); rider = null; setState('play'); updateCombo();
+  bike = newBike(x); bike.wheels.forEach((w, i) => w.spin = keepSpin[i]); rider = null; setState('play'); updateCombo(); REC.seg++;
   for (const it of track.items) if (it.x > x - 40) it.taken = false;   // pickaxes, ore and the gem come back after a crash; walls too
   for (const w of track.walls) if (w.x > x) { w.broken = false; w.hinted = false; }
   run.crumbleX = track.def.crumble ? x - 700 : null; run.lavaY = track.lava && x > track.lava.x ? bike.y - 300 : null;
@@ -1904,6 +1917,7 @@ function update(dt) {
     }
   }
   b.poseCache = poseNow(b);
+  recFrame(b);
   b.wheels.forEach(w => { w.comp += (Math.min(9, w.load / 260) - w.comp) * Math.min(1, dt * 18); });
 
   // air / landing
@@ -2057,9 +2071,10 @@ function landCore(b, airT, vy) {
   const clean = diff < 0.16;
   const combo = Math.max(1, b.air.tricks.length + flips + spins);
   let total = Math.round((pts + airPts) * combo + (clean && pts > 0 ? 150 : 0));
-  if (total <= 0) { if (airT > 0.9) { total = airPts; run.score += total; pop('Big Air', '+' + total + coinTxt(earn(total / COINS.per))); } return; }
+  if (total <= 0) { if (airT > 0.9) { total = airPts; run.score += total; hl('Big Air', total); pop('Big Air', '+' + total + coinTxt(earn(total / COINS.per))); } return; }
   run.score += total;
-  const title = parts_.length ? parts_.join(' + ') : 'Big Air', coins = earn(total / COINS.per);
+  const title = parts_.length ? parts_.join(' + ') : 'Big Air'; hl(title, total);
+  const coins = earn(total / COINS.per);
   pop(title, '+' + total.toLocaleString() + (combo > 1 ? '  (x' + combo + ' combo)' : '') + (clean && pts > 0 ? '  Clean landing' : '') + coinTxt(coins));
   SND.ding(Math.min(3, combo + 1)); rumble(0.2, 0.6, 90);
 }
@@ -2141,6 +2156,52 @@ function poleSlide(b, dt) {
   b.vx = b.vy = b.w = 0; b.a += (0 - b.a) * Math.min(1, dt * 8);
   if (g.t > 0.35) { b.y = Math.max(gy, b.y - 320 * dt); g.flagY = Math.max(b.y + 30, g.flagY - 320 * dt); }   // slide down, flag comes with you
   if (b.y <= gy && g.t > 0.5) { b.grab = null; finish(true); }
+}
+const RPCLIP = 2.5, RPAFTER = 0.6;   // two clips of 2.5 s: 1.9 s up to the landing, 0.6 s after it
+function recFrame(b) {
+  REC.step++; if (!REC.on || state !== 'play' || b.crashed || b.done || REC.step % 4 || REC.f.length > 36000) return;
+  REC.f.push([REC.step * STEP, b.x, b.y, b.a, b.wheels[0].comp, b.wheels[0].spin, b.wheels[1].comp, b.wheels[1].spin, b.spin.ph, b.spin.dir || 1, b.trick.cur, b.trick.blend, b.lean, b.mode || 0, b.turbo.on ? 1 : 0, REC.seg, cam.x, cam.y, cam.z]);
+}
+function hl(title, total) { if (REC.on) run.hl.push({ t: REC.step * STEP, title, total, seg: REC.seg }); }
+/* The two best scored moves with different names, played in the order they happened. One move: it plus the run to the finish line. None: no reel. */
+function buildReel() {
+  if (!REC.on || !REC.f.length || trackDef.endless || trackDef.gen || trackDef.fp || !run.hl.length) return [];
+  const best = [...run.hl].sort((a, b) => b.total - a.total), a = best[0], other = best.find(h => h.title !== a.title && Math.abs(h.t - a.t) > RPCLIP);
+  const picks = other ? [a, other].sort((p, q) => p.t - q.t) : [a], clips = [];
+  const clipAt = (tEnd, seg, title, pts) => {
+    const t1 = tEnd + RPAFTER, fr = REC.f.map((f, i) => i).filter(i => REC.f[i][15] === seg && REC.f[i][0] <= t1 && REC.f[i][0] >= t1 - RPCLIP - 0.5);
+    if (fr.length < 12) return null; return { i0: fr[0], i1: fr[fr.length - 1], title, pts, dur: Math.min(RPCLIP, REC.f[fr[fr.length - 1]][0] - REC.f[fr[0]][0]) };
+  };
+  picks.forEach(h => { const c = clipAt(h.t, h.seg, h.title, h.total); if (c) clips.push(c); });
+  if (clips.length < 2) { const last = REC.f[REC.f.length - 1], c = clipAt(last[0] - RPAFTER, last[15], 'Over the line', 0); if (c && !clips.some(k => k.i0 === c.i0)) clips.push(c); }
+  return clips;
+}
+function hideReplayUI() { $('replayUI').classList.remove('on'); $('rpFade').style.opacity = 0; }
+function startReplay() {
+  if (state !== 'done' || !run.reel || !run.reel.length) return;
+  RP = { clips: run.reel, k: -1, t: 0, bike: newBike(120), save: { bike, parts, rider, crumbleX: run.crumbleX, lavaY: run.lavaY, shake } };
+  RP.total = run.reel.reduce((s, c) => s + c.dur, 0) + 0.0; RP.start = [0]; run.reel.forEach((c, i) => RP.start.push(RP.start[i] + c.dur));
+  parts = []; rider = null; run.crumbleX = null; run.lavaY = null; shake = 0; SND.engine(0, 0, false);
+  showScreen(null); setState('replay'); $('replayUI').classList.add('on'); hideCheer();
+}
+function stepReplay(dt) {
+  const R = RP; if (!R) { endReplay(); return; }
+  R.t += Math.min(dt, 0.05);
+  if (R.t >= R.total) { endReplay(); return; }
+  let k = 0; while (k < R.clips.length - 1 && R.t >= R.start[k + 1]) k++;
+  const c = R.clips[k], lt = R.t - R.start[k];
+  if (k !== R.k) { R.k = k; pop(c.title, c.pts ? '+' + c.pts.toLocaleString() : ''); }
+  $('rpFade').style.opacity = lt < 0.12 || lt > c.dur - 0.12 ? 0.85 : 0;   // quick dip to black at each cut
+  const tt = REC.f[c.i0][0] + lt; let i = c.i0; while (i < c.i1 - 1 && REC.f[i + 1][0] <= tt) i++;
+  const A = REC.f[i], B = REC.f[Math.min(c.i1, i + 1)], u = B[0] > A[0] ? Math.max(0, Math.min(1, (tt - A[0]) / (B[0] - A[0]))) : 0, L = (j) => A[j] + (B[j] - A[j]) * u;
+  const b = R.bike; b.x = L(1); b.y = L(2); b.a = L(3); b.wheels[0].comp = L(4); b.wheels[0].spin = L(5); b.wheels[1].comp = L(6); b.wheels[1].spin = L(7);
+  b.spin.ph = A[8] >= 0 && B[8] >= 0 && Math.abs(B[8] - A[8]) < 0.5 ? L(8) : A[8]; b.spin.dir = A[9]; b.trick.cur = A[10]; b.trick.blend = A[10] >= 0 ? L(11) : 0; b.lean = L(12); b.mode = A[13]; b.turbo.on = !!A[14];
+  b.crashed = false; b.done = false; b.cheer = 0; b.poseCache = poseNow(b);
+  R.cx = L(16); R.cy = L(17); R.cz = L(18); bike = b; RP.cx = R.cx; RP.cy = R.cy; RP.cz = R.cz;
+}
+function endReplay() {
+  const R = RP; RP = null; if (R) { bike = R.save.bike; parts = R.save.parts; rider = R.save.rider; run.crumbleX = R.save.crumbleX; run.lavaY = R.save.lavaY; shake = R.save.shake; }
+  hideReplayUI(); hidePop(); setState('done'); showScreen('scrResults');
 }
 function finish(fanfare) {
   const b = bike; b.done = true; b.crashT = 0; setState('done'); SND.jingle(fanfare === true); rumble(0.3, 0.8, 300);
@@ -2376,7 +2437,8 @@ function render(dt) {
   if (bike && trackDef && trackDef.fp && track) { renderFP(bike, dt); return; }
   const b = bike, kx = 1 - Math.exp(-7.7 * dt), ky = 1 - Math.exp(-5 * dt), kz = 1 - Math.exp(-3.7 * dt);
   // camera
-  if (b) {
+  if (RP && b) { cam.x = RP.cx; cam.y = RP.cy; cam.z = RP.cz; }   // highlight reel: the camera is replayed exactly as it was
+  else if (b) {
     const sp = Math.hypot(b.vx, b.vy);
     const pit = track.pits.find(pt => b.x > pt.x0 - 260 && b.x < pt.x1 + 60);   // over a canyon: pull back and look down into it
     const zt = viewZoom() * (1 - Math.min(0.2, sp / (BK ? BK.vmax : PHYS.vmax) * 0.2)) * (pit ? 0.62 : 1);
@@ -3204,6 +3266,9 @@ $('btnRestart').addEventListener('click', () => startTrack(trackDef));
 $('btnCheckpoint').addEventListener('click', () => { showScreen(null); toCheckpoint(); });
 $('btnQuit').addEventListener('click', toMenu);
 $('btnMenu2').addEventListener('click', toMenu);
+$('btnReplay').addEventListener('click', startReplay);
+$('replayUI').addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'replay' && RP && RP.t > 0.4) endReplay(); });
+window.addEventListener('keydown', e => { if (state === 'replay') { e.preventDefault(); endReplay(); } });
 PRACTICE.forEach(d => { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = ICON[d.icon] + ' ' + (d.id === 'straight' ? 'Try Straight Run' : d.name);
   b.addEventListener('click', () => startTrack(d)); $('practiceBtns').appendChild(b); });
 $('btnRetry').addEventListener('click', () => startTrack(trackDef));
@@ -3222,7 +3287,7 @@ function toMenu() { hideCheer(); theme = THEMES.redrock; skyGrad = null; save();
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
 
 function showResults() {
-  hideCheer();
+  hideCheer(); run.reel = run.failed ? [] : buildReel(); $('btnReplay').hidden = !run.reel.length;
   const d = trackDef, t = run.time, dist = Math.round(run.best / PX_PER_M);
   if (run.failed) {   // out of lives on a Difficulty level
     $('resTitle').textContent = 'Out of lives';
@@ -3539,7 +3604,8 @@ const STEP = 1 / 120;
 function frame(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
   pollInput();
-  if (state !== 'menu' && state !== 'paused' && bike) {
+  if (state === 'replay') stepReplay(dt);
+  else if (state !== 'menu' && state !== 'paused' && bike) {
     acc += dt; let n = 0;
     while (acc >= STEP && n < 8) { update(STEP); acc -= STEP; n++; }
     if (n === 8) acc = 0;
@@ -3561,7 +3627,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-17d';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-18a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
