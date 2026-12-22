@@ -17,7 +17,9 @@ accessible navigation. The root `README.md` describes the site; this file says h
   installed) covers the structure, the registry pattern, confidence-tiering for anything factual,
   and the audit.
 * A new public tool also needs a card on the homepage (`index.html`) and an entry in
-  `sitemap.xml`. An unlisted page (for example `dirt-bike/`, `JBike6/`) gets neither.
+  `sitemap.xml`. An unlisted page (for example `dirt-bike/`, `JBike6/`) gets neither, and neither does an old-address
+  redirect (`parks-nz/` forwards to `kiwi/`; the root `autonomy-paradox.html` forwards to `autonomy-paradox/`): keep them so
+  old links open.
 * Shared assets live in `images/`. Prefer WebP for new photos and artwork.
 * Match the style of the file you are editing. Folder and file names are `kebab-case` for new work
   (older ones such as `MTB-inflation/` and `JBike6/` keep their names, since the URLs are public).
