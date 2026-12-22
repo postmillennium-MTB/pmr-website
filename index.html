@@ -1443,7 +1443,7 @@
 
       <p class="wheel-hint">Drag the wheel sideways to spread the hub &middot; scroll to orbit it</p>
 
-      <a class="plate-cta" id="w-cta" href="/wheel-comparison-widget2/#sm=148">
+      <a class="plate-cta" id="w-cta" href="/wheel-compare/#sm=148">
         Interactive MTB wheel strength comparison <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
       </a>
       <p class="wheel-cta-note" id="w-cta-note" hidden>The comparison covers 148&times;12 and 157&times;12 hubs only, so 142 opens on the 148&times;12 wheel.</p>
@@ -1554,7 +1554,8 @@
                 at that place (see FEATURED above).
          path — must start and end with "/" and match the folder name.
                 It is also the card's identity for the saved drag order,
-                so changing a path resets that visitor's custom order.
+                so changing a path resets that visitor's custom order,
+                unless the old path is added to MOVED in loadOrder().
          tag  — the small uppercase category line. Reuse existing tags
                 where they fit; each new one is a new category in effect.
          desc — hidden on phones (cards go square, tag + name only), so
@@ -1593,13 +1594,13 @@
       name: "Bike Parks",
       desc: "Lift-served bike parks. Pick USA, Canada, New Zealand or Europe.",
       children: [
-        { path: "/parks-us/",
+        { path: "/usa/",
           tag:  "Bike Parks",
           name: "USA Lift-Served Bike Parks",
           desc: "90+ lift access parks across 30 states from sea to shining sea.",
           iconSize: 30, iconInset: [5, 4],  // px: box size, and (right, bottom) nudge so its edge lines up with the maple leaf's
           icon: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc. --><path fill="currentColor" d="M32 0C49.7 0 64 14.3 64 32l0 16 69-17.2c38.1-9.5 78.3-5.1 113.5 12.5 46.3 23.2 100.8 23.2 147.1 0l9.6-4.8C423.8 28.1 448 43.1 448 66.1l0 36.1-44.7 16.2c-42.8 15.6-90 13.9-131.6-4.6l-16.1-7.2c-20.3-9-41.8-14.7-63.6-16.9l0 32.2c17.4 2.1 34.4 6.7 50.6 13.9l16.1 7.2c49.2 21.9 105 23.8 155.6 5.4l33.7-12.3 0 62-44.7 16.2c-42.8 15.6-90 13.9-131.6-4.6l-16.1-7.2c-40.2-17.9-85-22.5-128.1-13.3l-63.5 13.6 0 32.7 70.2-15.1c36.4-7.8 74.3-3.9 108.4 11.3l16.1 7.2c49.2 21.9 105 23.8 155.6 5.4l33.7-12.3 0 61.9-44.7 16.2c-42.8 15.6-90 13.9-131.6-4.6l-16.1-7.2c-40.2-17.9-85-22.5-128.1-13.3l-63.5 13.6 0 32.7 70.2-15.1c36.4-7.8 74.3-3.9 108.4 11.3l16.1 7.2c49.2 21.9 105 23.8 155.6 5.4l33.7-12.3 0 33.5c0 13.3-8.3 25.3-20.8 30l-34.7 13c-46.2 17.3-97.6 14.6-141.7-7.4-37.9-19-81.4-23.7-122.5-13.4L64 400 64 480c0 17.7-14.3 32-32 32S0 497.7 0 480L0 32C0 14.3 14.3 0 32 0zm80 96a16 16 0 1 0 -32 0 16 16 0 1 0 32 0zm32 0a16 16 0 1 0 0-32 16 16 0 1 0 0 32zm-32 48a16 16 0 1 0 -32 0 16 16 0 1 0 32 0zm32 0a16 16 0 1 0 0-32 16 16 0 1 0 0 32z"/></svg>' },
-        { path: "/parks-ca/",
+        { path: "/canada/",
           tag:  "Bike Parks",
           name: "Canadian Bike Parks",
           desc: "Canadian lift served bike parks: stats & maps.",
@@ -1627,7 +1628,7 @@
       tag:  "Data visualization",
       name: "Sports Popularity Over Time",
       desc: "Pickleball, mountain biking, skateboarding: who’s growing and who’s fading?" },
-    { path: "/wheel-comparison-widget2/", featured: 7,
+    { path: "/wheel-compare/", featured: 7,
       tag:  "Wheel mechanics",
       name: "Wheel Strength Comparison Tool",
       desc: "The quick answer: which hub builds the stronger rear wheel, 148×12 or 157×12, and by how much. Matt Ford’s research." },
@@ -2280,7 +2281,7 @@
     // Below 145 mm (142 QR and narrower) there is no matching hub, so a
     // one-line note says the link opens on 148x12.
     var std = mm >= 152.5 ? 157 : 148;
-    elC.setAttribute('href', '/wheel-comparison-widget2/#sm=' + std);
+    elC.setAttribute('href', '/wheel-compare/#sm=' + std);
     elN.hidden = mm >= 145;
     var bs = dets.querySelectorAll('.detent');
     for (var i = 0; i < bs.length; i++) {
@@ -2873,6 +2874,10 @@
       if (!raw) return null;
       var order = JSON.parse(raw);
       if (!Array.isArray(order)) return null;
+      // A card's id is its path, so a page that moved keeps its place in a
+      // saved order by mapping its old path to the new one.
+      var MOVED = { '/wheel-comparison-widget2/': '/wheel-compare/' };
+      order = order.map(function (id) { return MOVED[id] || id; });
       // Guard against a stale saved order (cards added/removed since last visit)
       var currentIds = DEFAULT_ORDER.slice().sort();
       var savedIds = order.slice().sort();
