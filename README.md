@@ -27,7 +27,9 @@ confidence-tiered sourcing for anything factual.
   `MTB-inflation/`, `wheel-comparison-widget2/`, `maintenance/`, `bmx/`,
   `dst/`, `1977/`, `autonomy-paradox/`, `studies/`, `stickers/`, `privacy/`,
   `JBike6/` (bicycle dynamics workbench), `dirt-bike/` (Red Dirt MX, a game; `dirtbike/` is a short-address redirect to it),
-  `quill/` (The Quill and the Compass), `random/` (STOCHASTIC_OS)),
+  `quill/` (The Quill and the Compass), `random/` (STOCHASTIC_OS), `changelog/`,
+  `euro/`, `kiwi/`, `methodology/`; the root `autonomy-paradox.html` is only a redirect to
+  `autonomy-paradox/`, kept so the old link still opens),
   each with its own `index.html`.
 - `images/` — shared site assets, including the carpet texture (below).
 - `textures/` — twenty-eight recolorable background patterns (carpets and a tire tread from
@@ -75,8 +77,8 @@ python3 -m http.server 8000
 
 ## Deployment
 
-Push to the deployed branch; GitHub Pages serves the repo root directly
-using `CNAME` for the custom domain. No CI build step — what's committed is
+Merge to `main` (Claude's work arrives through a PR from a `claude/<topic>` branch); GitHub Pages
+serves the repo root directly using `CNAME` for the custom domain. No CI build step — what's committed is
 what ships.
 
 ## License

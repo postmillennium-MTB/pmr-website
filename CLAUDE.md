@@ -17,8 +17,9 @@ accessible navigation. The root `README.md` describes the site; this file says h
   installed) covers the structure, the registry pattern, confidence-tiering for anything factual,
   and the audit.
 * A new public tool also needs a card on the homepage (`index.html`) and an entry in
-  `sitemap.xml`. An unlisted page (for example `dirt-bike/`, `JBike6/`) gets neither. One
-  deliberate exception: `random/` (STOCHASTIC_OS V7) has no card; it is reached by the small dice
+  `sitemap.xml`. An unlisted page (for example `dirt-bike/`, `JBike6/`) gets neither, and neither does an old-address
+  redirect (the root `autonomy-paradox.html` forwards to `autonomy-paradox/`): keep it so the old link opens. One
+  deliberate exception to the card rule: `random/` (STOCHASTIC_OS V7) has no card; it is reached by the small dice
   icon link in the homepage header (`.random-link`) and is listed in `sitemap.xml`.
 * Shared assets live in `images/`. Prefer WebP for new photos and artwork.
 * Match the style of the file you are editing. Folder and file names are `kebab-case` for new work
@@ -26,6 +27,21 @@ accessible navigation. The root `README.md` describes the site; this file says h
   Colors come from CSS variables per theme (`--bg`, `--accent`, ...): day, spring, autumn, winter, 2049.
 * Wrap async operations (fetch, image decode, clipboard) in `try/catch` and show a plain fallback
   message instead of failing silently.
+
+## Red Dirt MX (`dirt-bike/index.html`)
+A single-file 2D dirt-bike game, unlisted (no homepage card, no sitemap entry). Phones run it as a
+home-screen web app, so a few rules keep players' saves and updates working:
+* **Bump `const BUILD` on every change.** The app compares it with the live file and only updates when it
+  differs. Players update by closing and reopening the app; **never tell them to delete the home-screen
+  icon**, because that erases the save (coins, upgrades, best times).
+* **Save codes (`RD2-`) are append-only.** New shop items, paints and upgrades go at the **end** of their
+  list (`SHOP`, `BIKE_COLORS`/`PAINT_COST`, `UPGRADES`), and new fields at the end of `saveCode()`;
+  the reader must tolerate missing trailing fields so older codes still load. Check a code from the
+  previous build still loads.
+* **Never rename a track or level id** (`d<n>v3` etc.): best times and stars are keyed by it.
+* **Test with the game's own step.** Scripted rides must call `update(STEP)` (STEP = 1/120 s), and call
+  `render()` if the camera matters. A bot ride says nothing about how hard a level feels to a person.
+* Say in the PR what was not tested: real iPhone/Safari, sound and haptics, and human difficulty.
 
 ## Running and checking
 * Open `index.html` directly, or serve the folder: `python3 -m http.server 8000`.
