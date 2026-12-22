@@ -215,23 +215,23 @@ R^2 = 0.982, adj. R^2 = 0.982 (SEs clustered by hub).
 
 | Beta | std beta | p (clustered) | VIF | partial R^2 |
 |---|---|---|---|---|
-| `tension_kgf` | 0.653 | <0.001 | 1.00 | 0.427 |
-| `tension_ratio` | 0.471 | <0.001 | 1.75 | 0.126 |
-| `rim_stiffness_index` | 0.365 | <0.001 | 1.00 | 0.133 |
-| `flange_width` | 0.294 | <0.001 | 3.40 | 0.025 |
-| `spoke_count` | 0.272 | <0.001 | 1.00 | 0.074 |
-| `wheel_erd` | -0.197 | <0.001 | 1.00 | 0.039 |
+| `tension_kgf` | 0.652 | <0.001 | 1.00 | 0.425 |
+| `tension_ratio` | 0.468 | <0.001 | 1.75 | 0.125 |
+| `rim_stiffness_index` | 0.364 | <0.001 | 1.00 | 0.132 |
+| `flange_width` | 0.296 | <0.001 | 3.34 | 0.026 |
+| `spoke_count` | 0.271 | <0.001 | 1.00 | 0.073 |
+| `wheel_erd` | -0.196 | <0.001 | 1.00 | 0.039 |
 | `spoke_diameter` | -0.075 | <0.001 | 1.00 | 0.006 |
-| `standard_157` | -0.011 | 0.178 | 4.16 | <0.0001 |
-| `pcd_mean` | 0.009 | 0.110 | 1.07 | 0.0001 |
+| `standard_157` | -0.010 | 0.215 | 4.13 | <0.0001 |
+| `pcd_mean` | 0.008 | 0.112 | 1.07 | 0.0001 |
 
 **Reading it, in order of what's actually driving strength:**
 
-1. **Build tension leads** (std beta 0.65, partial R² 0.43). With the
+1. **Build tension leads** (std beta 0.65, partial R² 0.42). With the
    measured rim no build is near buckling, so more tension means more
    lateral strength in every one of them.
 2. **Tension symmetry is second** (std beta 0.47), ahead of flange width
-   (0.29).
+   (0.30).
 3. **Rim stiffness is third** (std beta 0.36, partial R² 0.13). A much
    softer rim, which would put builds close to buckling, would raise its
    weight.
@@ -246,7 +246,7 @@ R^2 = 0.982, adj. R^2 = 0.982 (SEs clustered by hub).
 
 VIF for every build-spec beta is exactly 1.00 -- they're orthogonal to
 everything else and to each other by construction (a balanced factorial
-design). `flange_width` and `standard_157` carry a 3.4 and 4.2 VIF from
+design). `flange_width` and `standard_157` carry a 3.3 and 4.1 VIF from
 157mm hubs mechanically running wider flanges.
 
 ## What the wheel strength regressor actually tells you
@@ -260,7 +260,7 @@ implemented in `wheel-physics-core`. They are model outputs, not lab tests.
 slack in Ford's discrete-spoke model: sideways for lateral (`F_lat`),
 vertical for radial (`F_rad`). It measures how much spoke tension is left
 in reserve, not a breaking load. Lateral averages about 43 kgf and radial
-about 196 kgf across the dataset. Read the numbers relative to each other
+about 197 kgf across the dataset. Read the numbers relative to each other
 ("this build is 20% stronger than that one"), not as how hard a wheel can be
 cornered before it fails.
 
@@ -282,7 +282,7 @@ Ford's model matches real wheels, not the statistics.
 
 | Change, everything else held fixed | Lateral strength | Radial strength | How consistent |
 |---|---|---|---|
-| Same brand, 148 hub &rarr; 157 hub (14 pairs) | +17% (range +14 to +27%) | +6% (+2 to +18%) | All 14 pairs gain, on both axes |
+| Same brand, 148 hub &rarr; 157 hub (14 pairs) | +18% (range +14 to +27%) | +6% (+2 to +18%) | All 14 pairs gain, on both axes |
 | Best hub vs worst hub, same build | 1.5&times; | 1.4&times; | Every build |
 | Tension 90 &rarr; 120 kgf | +29% (+23 to +32%) | +34% | Every build, both axes |
 | 29" &rarr; 27.5" | +8% | +3% | Every build, both axes |
@@ -295,7 +295,7 @@ What each row means on the bike:
    laterally are the DMR Zone 148 and e*thirteen Sidekick 148, about 21%
    below average. Both have a 21 mm drive-side flange offset, so the drive
    side carries most of the tension. The strongest are the Spank Hex J-Type
-   157, KOM Xeno 157 and Project 321 G3 157, 18 to 19% above average; all
+   157, KOM Xeno 157 and Project 321 G3 157, 17 to 19% above average; all
    three have unusually even tension.
 2. **Tension is the biggest lever, and on this rim it never backfires.**
    Going from 90 to 120 kgf adds 23 to 32% lateral strength in every
@@ -354,9 +354,9 @@ These go one step past the data, so each says what it rests on.
   precision, but that checks the port, not the physics against real rims.
 - **Collinearity between hub traits.** 157 hubs, total flange width and
   tension balance tend to come together across the 30 hubs (157 vs flange
-  width correlation 0.76, 157 vs balance 0.43). The regression splits their
+  width correlation 0.76, 157 vs balance 0.45). The regression splits their
   shared effect among them somewhat arbitrarily. Fit lateral strength on
-  the 157 flag alone and it is worth +7.0 kgf. Add flange width, balance
+  the 157 flag alone and it is worth +7.1 kgf. Add flange width, balance
   and the build specs and its coefficient drops to &minus;0.2 kgf. The 157
   bar near zero in the explorer does not mean axle width doesn't matter.
   Its benefit shows up through the wider flanges and more even tension it
