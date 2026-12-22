@@ -1496,6 +1496,16 @@ const VIEW_MODES=[
    ticked and kept while it stays ticked. TO ADD A SHAPE: add its name here and a case in drawMarker().  */
 const MARKERS=["circle","square","triangle","diamond","plus","bar"];
 
+/* ==== OVERLAY_COLORS — the colors Overlay uses for its first six layers. ======
+   Overlay draws every ticked model in one frame, so its layers must be told apart by more than the
+   models' own (user-pickable) colors, which are only checked in pairs of two or three. These six were
+   picked by search and checked against the plot background (#0f0018), all 15 pairs: worst pair
+   ΔE 24.1 for normal vision and 12.6 under simulated protan / deutan / tritan vision (limits 15 and 8),
+   all >= 4.6:1 contrast. Slot i goes with MARKERS[i], so each layer also has its own shape. Models beyond the
+   sixth keep their own color and repeat a shape; the note under the plot then points to Side by side.
+   Re-run the check (CLAUDE.md, Color accessibility) if you change one.                                   */
+const OVERLAY_COLORS=["#3dffff","#ffff3d","#ec93dd","#26d926","#d94426","#3d7eff"];
+
 /* ==== RACE_METHODS REGISTRY — the point sets that race in Core 5. =============
    TO ADD A METHOD: add ONE entry. Its dart board, chart line, legend and table row are generated.
    Colors were checked with the dataviz validator against the plot background (#0f0018), all pairs:
@@ -1818,7 +1828,13 @@ function renderStandard(reroll,quiet){
   for(const id of [...shapeSlot.keys()]) if(!layers.some(L=>L.m.id===id)) shapeSlot.delete(id);
   for(const L of layers) if(!shapeSlot.has(L.m.id)){
     const used=new Set(shapeSlot.values()); let i=0; while(used.has(i)) i++;
-    shapeSlot.set(L.m.id,i<MARKERS.length?i:shapeSlot.size%MARKERS.length);   // more models than shapes: shapes repeat (color and legend still differ)
+    shapeSlot.set(L.m.id,i<MARKERS.length?i:shapeSlot.size%MARKERS.length);   // more models than shapes: shapes repeat (and the model keeps its own color)
+  }
+  // Overlay with several models: the first six get the checked OVERLAY_COLORS (one per marker shape).
+  // The plot, the legend chips and the single-out dimming all read L.col, so they stay in step.
+  if(viewMode==="overlay"&&layers.length>1){
+    const taken=new Set();
+    for(const L of layers){ const k=shapeSlot.get(L.m.id); if(k<OVERLAY_COLORS.length&&!taken.has(k)){ taken.add(k); L.col=OVERLAY_COLORS[k]; } }
   }
   if(focusId&&!layers.some(L=>L.m.id===focusId)) focusId=null;
   const multi=layers.length>1, grid=viewMode==="grid", cells=grid&&multi&&!focusId;
@@ -1890,7 +1906,9 @@ function renderLegend(layers,shapeOf){
 // The line under the plot: the note of the singled-out model, else of the one touched last, else of the first.
 function updateNote(layers){
   const pick=layers.find(L=>L.m.id===focusId)||layers.find(L=>L.m.id===lastTouched)||layers[0];
-  const hint=layers.length<2?"":focusId?" Tap its name again to bring the others back.":" Tap a name above the plot to single it out.";
+  const crowded=viewMode==="overlay"&&layers.length>MARKERS.length;
+  const hint=(crowded?" More than "+MARKERS.length+" layers repeat shapes and may be hard to tell apart (especially with color-blindness): try Side by side.":"")
+    +(layers.length<2?"":focusId?" Tap its name again to bring the others back.":" Tap a name above the plot to single it out.");
   const sig=(pick?pick.m.id:"")+"|"+hint;
   if(sig===noteSig) return;
   noteSig=sig;

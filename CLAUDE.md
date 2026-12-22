@@ -78,9 +78,9 @@ Single-file tool plus `random/README.md`, the reference for every model (formula
   `random/index.html`, and the Disclaimer section of the README. Spell it "adviser". Do not change the
   wording without Jon's go-ahead: it is reviewed by compliance. Keep the outputs described as hypothetical
   and simulated, never as forecasts.
-* **Colors:** each model's default color is an identity hint, not the only cue: every plot has a name label
-  and Overlay adds a marker shape. Core 5's palette is checked against the rules below; re-run the check
-  if you change it.
+* **Colors:** each model's own color is an identity hint, not the only cue: every plot has a name label and
+  Overlay adds a marker shape. Overlay's first six layers use the checked `OVERLAY_COLORS`, and Core 5 has its
+  own checked palette; re-run the color check (rules below) if you change either.
 
 ## Icons
 
