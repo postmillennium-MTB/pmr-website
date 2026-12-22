@@ -33,6 +33,7 @@
     · ICON_PATHS ................. the Lucide icons used (toggle, play, chevron, power-off, lock, origami)
     · MS_MODES ................... the Middle-Square collapse switch (reseed / report / pure)
     · CORES ...................... the five panels: jump links, plain-English subtitles, share buttons
+    · TOUR ....................... the stops of the guided tour, in order
     · VIEW_MODES ................. the Core 1 layouts (side by side / overlay)
     · MARKERS .................... dot shapes that tell Overlay layers apart without color
     · RACE_METHODS ............... the point sets that race in Core 5
@@ -40,6 +41,7 @@
     · tuning constants ........... point counts, sizes, load factor
     · renderers .................. renderStandard / renderBlender / renderForge / render3D / renderRace
     · share links ................ buildShareURL / applyShareState (the page state travels in the URL #fragment)
+    · guided tour ................ startTour / tourGo / closeTour (drives the real controls, then puts the visitor's setup back)
     · init() ..................... builds the UI from the registries
 
   TO ADD A MODEL:  write its generator, add ONE entry to MODELS (adv:true puts it in the collapsed
@@ -113,6 +115,51 @@ h3{margin:.5rem 0 .25rem; font-size:.8rem; text-transform:uppercase}
 .sub{margin:.25rem 0 0; font-size:.8rem; letter-spacing:.15em; text-transform:uppercase; color:var(--ink-dim)}
 .pmr-link{display:inline-block; padding:.9rem .5rem; color:var(--ink-dim); font-size:.8rem}
 .intro{max-width:44rem; margin:.6rem auto 0; font-size:.85rem; line-height:1.45; color:var(--ink)}
+/* Guided tour: the start button in the header, and the caption bar pinned to the bottom while it runs (above the scanlines). */
+.btn.tour-start{display:flex; align-items:center; justify-content:center; gap:.6rem; width:max-content; margin:.9rem auto 0; padding:.4rem 1.25rem;
+  background:rgba(0,255,255,.1); color:var(--cyan); border:2px solid var(--cyan); box-shadow:0 0 10px rgba(0,255,255,.3)}
+.btn.tour-start:hover{background:var(--cyan); color:#000}
+.tour-hint{margin:.35rem 0 0; font-size:.7rem; color:var(--ink-dim)}
+.tour{position:fixed; left:50%; bottom:0; transform:translateX(-50%); z-index:60; width:min(46rem,100%); padding:.6rem .75rem calc(.6rem + env(safe-area-inset-bottom));
+  background:#0f0018; color:var(--ink); border:2px solid var(--cyan); border-bottom:0; border-radius:8px 8px 0 0; box-shadow:0 -6px 24px #000}
+.tour[hidden], .tour [hidden]{display:none}
+.tour-top{display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.1rem}
+.tour-where{font-size:.7rem; color:var(--ink-dim)}
+.tour-x{display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin:-.5rem -.5rem -.5rem 0; padding:0; cursor:pointer; color:var(--ink); background:none; border:0}
+.tour-x:hover{color:var(--cyan)}
+.tour-title{margin:0 0 .2rem; font-size:1rem; font-weight:bold; color:var(--cyan)}
+.tour-text{margin:0; font-size:.85rem; line-height:1.45}
+.tour-track{height:4px; margin:.5rem 0; background:rgba(255,255,255,.2); border-radius:2px; overflow:hidden}
+.tour-fill{height:100%; background:var(--cyan); transform:scaleX(0); transform-origin:left}
+.tour-btns{display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:.5rem}
+.tour-btns.two{grid-template-columns:1fr 1fr}
+.tour-btns button{display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-height:44px; padding:.25rem .5rem; cursor:pointer; font-family:var(--mono); font-size:.8rem;
+  color:var(--ink); background:rgba(0,255,255,.08); border:1px solid var(--cyan); border-radius:4px}
+.tour-btns button:hover:not(:disabled){background:var(--cyan); color:#000}
+.tour-btns button:disabled{opacity:.45; cursor:default}
+/* Short, wide screens (a phone held sideways): caption on the left, buttons on the right. */
+@media (max-height:520px) and (min-width:560px){
+  .tour{width:100%; display:grid; grid-template-columns:1fr auto; column-gap:1rem; padding-top:.4rem; border-radius:0}
+  .tour-top{grid-column:1 / -1; margin-bottom:0}
+  .tour-top .tour-x{height:36px; margin-top:-.4rem; margin-bottom:-.5rem}
+  .tour-title{margin:0; font-size:.9rem}
+  .tour-text{font-size:.78rem; line-height:1.35}
+  .tour-track{grid-column:1 / -1; grid-row:3; margin:.35rem 0 0}
+  .tour-btns, .tour-btns.two{grid-column:2; grid-row:2; align-self:center; grid-template-columns:auto auto auto}
+}
+.tour svg{width:18px; height:18px; flex:none}
+/* While the tour runs every plot is kept short enough to fit above the bar. --tour-h is the bar's height, set by measureTour(). */
+.touring{--tour-gap:10.5rem; --room:calc(100vh - var(--tour-h,12rem) - var(--tour-gap)); padding-bottom:calc(var(--tour-h,12rem) + 2rem)}
+@supports (height:100svh){ .touring{--room:calc(100svh - var(--tour-h,12rem) - var(--tour-gap))} }
+.touring .stage > canvas{width:auto; max-width:100%; max-height:max(9rem,var(--room)); margin-left:auto; margin-right:auto}
+.touring .stage > #cv-darts{max-height:max(5rem,calc(var(--room)*.38))}
+.touring .stage > #cv-race{max-height:max(8rem,calc(var(--room)*.72))}
+@media (max-height:520px) and (min-width:560px){
+  .touring{--tour-gap:7rem}
+  .touring .sticky-preview .legend, .touring .stage-hint{display:none}
+  .touring .stage > canvas{max-height:max(6.5rem,var(--room))}
+  .touring .stage > #cv-darts, .touring .stage > #cv-race{display:inline-block; vertical-align:top; max-width:49%; max-height:max(6.5rem,var(--room)); margin:0}
+}
 /* Jump links to the five panels (built from CORES). */
 .jump{display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem; margin-top:.25rem}
 .jump a{display:inline-flex; align-items:center; min-height:44px; padding:0 .75rem; font-size:.75rem; color:var(--ink);
@@ -293,7 +340,7 @@ h3{margin:.5rem 0 .25rem; font-size:.8rem; text-transform:uppercase}
 #dial-box[hidden], .dial[hidden]{display:none}
 .dial{display:flex; flex-direction:column; gap:.15rem; margin:.5rem .5rem 0; padding-left:.5rem; border-left:2px solid currentColor; font-size:.75rem}
 .dial .row{display:flex; justify-content:space-between; gap:.5rem; color:var(--ink)}
-.dial .val{color:#fff; white-space:nowrap}
+.dial .val{color:#fff; text-align:right; min-width:0; overflow-wrap:anywhere}   /* long readouts wrap; on one line they widened the page on phones */
 .dial .help{margin:0 0 .15rem; font-size:.7rem; line-height:1.3; color:var(--ink-dim)}
 .opt-help{margin:.25rem .5rem 0; font-size:.7rem; line-height:1.3; color:var(--ink-dim)}
 
@@ -401,6 +448,9 @@ select{background:var(--bg); color:var(--yellow); border:1px solid var(--yellow)
     <h1 class="flicker">STOCHASTIC_OS V7</h1>
     <p class="sub">[ Five-Core Architecture Online ]</p>
     <p class="intro">A randomness lab. Compare random-number generators, chaos and copulas side by side, and see where each one breaks.</p>
+    <!-- Guided tour: stops BUILT FROM the `TOUR` registry; its caption bar is #tour near the end of the page. -->
+    <button type="button" class="btn tour-start" id="btn-tour"></button>
+    <p class="tour-hint" id="tour-hint"></p>
     <a class="pmr-link" href="https://www.postmillenniumrenaissance.com/" target="_top">← Post Millennium Renaissance</a>
     <!-- Jump links: BUILT FROM the `CORES` registry by init(). -->
     <nav class="jump" id="jump" aria-label="Jump to a panel"></nav>
@@ -586,6 +636,19 @@ select{background:var(--bg); color:var(--yellow); border:1px solid var(--yellow)
   <div class="fin-gate">
     <button type="button" class="btn-ghost" id="btn-fin" aria-haspopup="dialog"><span id="fin-ico" class="fin-ico"></span><span id="fin-label"></span></button>
     <p class="opt-help" id="fin-help"></p>
+  </div>
+
+  <!-- Guided tour caption bar: hidden until the tour starts; filled by tourGo() from the `TOUR` registry. -->
+  <div class="tour" id="tour" role="region" aria-label="Guided tour" hidden>
+    <div class="tour-top"><span class="tour-where" id="tour-where"></span><button type="button" class="tour-x" id="tour-x" aria-label="End the tour" title="End the tour"></button></div>
+    <div id="tour-say" aria-live="polite" aria-atomic="true"><p class="tour-title" id="tour-title"></p><p class="tour-text" id="tour-text"></p></div>
+    <div class="tour-track" aria-hidden="true"><div class="tour-fill" id="tour-fill"></div></div>
+    <div class="tour-btns" id="tour-run">
+      <button type="button" id="tour-back"></button><button type="button" id="tour-play"></button><button type="button" id="tour-next"></button>
+    </div>
+    <div class="tour-btns two" id="tour-end">
+      <button type="button" id="tour-keep">Keep what's on screen</button><button type="button" id="tour-undo">Put my setup back</button>
+    </div>
   </div>
 
   <!-- Disclaimer (wording supplied by the author). Styled by .legal; text is deliberately muted but kept above 11px and at full opacity so it stays readable. -->
@@ -1571,6 +1634,12 @@ const ICON_PATHS={
   "play":         '<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
   "lock":         '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
   "lock-open":    '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  // Guided tour.
+  "route":        '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+  "pause":        '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+  "chevron-left": '<path d="m15 18-6-6 6-6"/>',
+  "chevron-right":'<path d="m9 18 6-6-6-6"/>',
+  "x":            '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   // Share-link button (icon chosen by Jon).
   "origami":      '<path d="M12 12V4a1 1 0 0 1 1-1h6.297a1 1 0 0 1 .651 1.759l-4.696 4.025"/><path d="m12 21-7.414-7.414A2 2 0 0 1 4 12.172V6.415a1.002 1.002 0 0 1 1.707-.707L20 20.009"/><path d="m12.214 3.381 8.414 14.966a1 1 0 0 1-.167 1.199l-1.168 1.163a1 1 0 0 1-.706.291H6.351a1 1 0 0 1-.625-.219L3.25 18.8a1 1 0 0 1 .631-1.781l4.165.027"/>',
 };
@@ -1608,6 +1677,57 @@ const CORES=[
   {n:3, head:"h-core3", tint:"green", short:"Forge",      sub:"Build a weak random-number generator on purpose and watch it fail: starve its memory and the dots line up into stripes."},
   {n:4, head:"h-core4", tint:"pink", short:"3-D viewer", sub:"Turn a chaotic orbit around in 3-D. Drag the picture to rotate it."},
   {n:5, head:"h-core5", tint:"orange", short:"π race",     sub:"Throw darts at a square to estimate π, and see how the kind of “random” you use changes how fast the answer closes in."},
+];
+
+/* ==== TOUR REGISTRY — the stops of the guided tour, in order. ================
+   TO ADD A STOP: add ONE entry. The stop count, the total time and the buttons derive from the list.
+   NEVER use a Financial model here: those stay behind the disclaimer dialog.
+
+     core   number of the panel (CORES) the stop scrolls to; 0 = top of the page
+     sec    how long the stop lasts (about 0.35 s per word of `text`, and at least 9)
+     title / text   what the caption bar says. Plain words, about 30 of them
+     play   function(f) called every frame with f running 0 to 1. It must set the picture for ANY f (the visitor can go back,
+            and with "reduce motion" on it is called once, with f = 1). Hold still for the first 10% or so, while the
+            page scrolls. Change the whole picture at most about once a second: faster flashing can be harmful
+   Helpers: tourShow([ids]) ticks exactly those models · tourDial(model,dial,value) · tourSet(controlId,value)
+            tourRamp(f,from,to) = 0 to 1 between two moments · tourStep(f,[values]) = one value after another
+   Every Core 1 stop starts from classic dials, ordinary dots, Side by side and TOUR_SEED.                              */
+const TOUR=[
+  {core:1, sec:12, title:"Real chance looks clumpy",
+   text:"Math.random imitates pure chance, so its dots clump and leave gaps. Halton spaces its dots evenly on purpose. Poisson-Disk is chance with one rule: no dot too close to another.",
+   play:f=>tourShow(["prng","halton","poisson"].slice(0,f<0.12?1:f<0.3?2:3))},
+  {core:1, sec:12, title:"A famous generator that failed",
+   text:"RANDU was IBM's generator in the 1960s, and its dots look random. Now turn the view slowly: every one of them sits on just 15 flat sheets.",
+   play:f=>{ tourShow(["randu"]); tourDial("randu","view",90*(1-tourRamp(f,0.2,0.75))); }},
+  {core:1, sec:12, title:"How order turns into chaos",
+   text:"One short growth formula, turned up from left to right. It settles on one value, then swings between two, then four, until it never settles at all.",
+   play:f=>{ tourShow(["bifur"]); tourDial("bifur","r0",2.8+0.65*tourRamp(f,0.5,0.9)); }},
+  {core:1, sec:12, title:"Chaos has a shape",
+   text:"Chaos is not the same as random. These paths never repeat, yet each one stays on a shape of its own, called a strange attractor.",
+   play:f=>tourShow(["lorenz","thomas","halvorsen","aizawa"].slice(0,1+tourStep(f,[0,1,2,3,3])))},
+  {core:1, sec:12, title:"The same path, with 500,000 dots",
+   text:"First, 1,500 dots. Then High density follows the same path for 500,000 steps. The brighter a spot, the more often the path passes through it.",
+   play:f=>tourShow(["clifford"],f>=0.4)},
+  {core:1, sec:13, title:"Turn one dial, change everything",
+   text:"Many models have dials. This one is Hopalong, and only a single number is changing between these pictures.",
+   play:f=>{ tourShow(["hopalong"],true); tourDial("hopalong","c",tourStep(f,[0,0.1,0.3,0.7,1.2,0.3])); }},
+  {core:1, sec:13, title:"Build a mountain",
+   text:"A made-up ridgeline, not a real one. One number sets how rough it is, from rolling hills to jagged rock and back.",
+   play:f=>{ tourShow(["terrain"]); tourDial("terrain","H",f<0.55?0.95-0.75*tourRamp(f,0.12,0.5):0.2+0.6*tourRamp(f,0.6,0.92)); }},
+  {core:2, sec:12, title:"Blend two models",
+   text:"Pick any two models and slide from one picture to the other. It is a way to explore shapes, not a new model.",
+   play:f=>{ tourBlend("lorenz","halvorsen"); tourSet("blend-pos",Math.round(100-200*tourRamp(f,0.15,0.85))); }},
+  {core:3, sec:12, title:"Break a generator on purpose",
+   text:"Here you build your own random-number generator. Take away its memory and it starts repeating itself, so the dots fall into a pattern.",
+   play:f=>{ tourSet("forge-comp",0); tourSet("forge-mem",tourStep(f,[24,24,14,12,11,10,9,8,8])); }},
+  {core:4, sec:12, title:"Walk around chaos",
+   text:"The same attractors in 3-D. Drag the picture to turn it yourself, and pinch or press Ctrl and scroll to zoom.",
+   play:f=>{ tourSet("c4-model",f<0.5?"lorenz":"thomas"); tourSet("v3-az",Math.round(30+300*f)); }},
+  {core:5, sec:14, title:"Does it matter? A race to π",
+   text:"Throw darts at a square, count the hits, and you can estimate π. Evenly spread darts usually get close with far fewer throws than purely random ones.",
+   play:f=>tourSet("race-n",RACE_LOG2_MIN+(RACE_LOG2_MAX-RACE_LOG2_MIN)*tourRamp(f,0.1,0.8))},
+  {core:0, sec:0, title:"Your turn",
+   text:"Tick models in the list, and open Advanced models for many more. The folded-paper button beside a plot copies a link to exactly what you see."},
 ];
 
 /* ==== VIEW_MODES REGISTRY — the two Core 1 layouts. The FIRST entry is the default. ====
@@ -1765,6 +1885,8 @@ const DENSE_MIN_LIT=3;               // an orbit lighting fewer than 3 x (width 
 const DENSE_TOP=0.995;              // the 99.5th-percentile pixel is full brightness, so a few very busy pixels cannot dim the rest
 const DENSE_FLOOR=0.18, DENSE_WHITE_FROM=0.65, DENSE_WHITE=0.75;  // opacity of a pixel visited once; where the ramp starts turning white, and how white it gets
 const DENSE_MAX_SCALE=2;            // finest cell is half a CSS pixel, even on 3x phone screens
+const TOUR_SEED=4242;               // the tour's own random seed, so every seeded picture in it looks the same for everyone
+const TOUR_MAX_FRAME_S=0.1;         // longest time step per frame: the tour waits while the tab is hidden
 const SHARE_HIDE_MS=9000;           // the "link copied" bar hides itself after this long
 
 /* ---------- runtime state ---------- */
@@ -2519,7 +2641,7 @@ function buildAdvancedMenu(){
 // Attraction dials ----------------------------------------------------------------
 // One group per (model, dial). The slider is 0–100% "pull"; the real parameter it maps to
 // is printed beside it. A group is visible only while its model is checked, and takes the model's color.
-let dialQueued=false;
+let dialQueued=false, blendStale=false;   // blendStale: a dial moved on a model that Core 2 is showing
 // Both the Core 1 slider ("dial-") and the Core 4 slider ("dial4-") for a dial show the same readout.
 function dialReadout(m,d){
   const txt=Math.round(dialPctOf(m,d))+"% · "+d.fmt(dialParam(m.id,d.id));
@@ -2543,11 +2665,11 @@ function setDialPct(m,d,pct){
   delete stdCache[m.id]; delete denseCache[m.id];                    // new parameter -> new points
   if(m.orbit&&denseOn()){ denseDraft=true; clearTimeout(denseTimer);
     denseTimer=setTimeout(()=>{ denseDraft=false; renderStandard(false,true); },DENSE_SETTLE_MS); }   // full count once the dial rests
-  for(const slot of ["a","b"]) if($("blend-"+slot).value===m.id) rollBlendSlot(slot);
+  for(const slot of ["a","b"]) if($("blend-"+slot).value===m.id){ rollBlendSlot(slot); blendStale=true; }
   if(m.id===c4Model){ c4Dirty=true; queue3D(); }
   if(dialQueued) return;
   dialQueued=true;
-  requestAnimationFrame(()=>{ dialQueued=false; renderStandard(false,true); renderBlender(); });
+  requestAnimationFrame(()=>{ dialQueued=false; renderStandard(false,true); if(blendStale){ blendStale=false; renderBlender(); } });
 }
 // A dial group (label, readout, help, slider). `pre` is "dial-" (Core 1) or "dial4-" (Core 4).
 function dialGroup(m,d,pre){
@@ -2866,6 +2988,169 @@ async function shareSetup(core){
   logTerminal(copied?"SHARE LINK COPIED":"SHARE LINK READY","#00ffff");
 }
 
+/* ==== GUIDED TOUR ==========================================================
+   Walks through the TOUR registry by moving the page's real controls. startTour() saves the visitor's setup; the last stop
+   offers to put it back or to keep what is on screen. Touching the page pauses the tour, so the visitor can try things.
+   With "reduce motion" on nothing moves by itself: each stop shows its finished picture and waits for Next.             */
+let tour=null;                       // null = not running; else {i stop, f progress 0-1, auto, frozen, touched, raf, last, saved}
+let tourShown="";                    // what tourShow() drew last, so holding a picture costs nothing
+const tourLast=()=>TOUR.length-1;
+const tourRamp=(f,from,to)=>smoothstep(from,to,f);
+const tourStep=(f,list)=>list[Math.min(list.length-1,Math.floor(f*list.length))];
+
+function tourShow(ids,dense){
+  const key=ids.join()+(dense?"+":""); if(key===tourShown) return; tourShown=key;
+  for(const id of ids) if(modelById(id).adv) advancedOn.add(id);
+  for(const m of MODELS) $("chk-"+m.id).checked=ids.includes(m.id);
+  $("opt-dense").checked=!!dense; lastTouched=ids[ids.length-1]; focusId=null;
+  syncAdvancedUI(); rebuildBlendOptions(); syncDials(); renderStandard(false,true);
+}
+function tourDial(mid,did,value){
+  const m=modelById(mid), d=m.dials.find(x=>x.id===did), pct=100*(value-d.weak)/(d.strong-d.weak);   // linear dials only
+  if(Math.abs(pct-dialPctOf(m,d))>1e-6) setDialPct(m,d,pct);
+}
+// Moves a slider or a dropdown the way a visitor would, so its readout and its redraw follow.
+function tourSet(id,value){
+  const el=$(id), was=el.value; el.value=value;
+  if(el.value!==was) el.dispatchEvent(new Event(el.tagName==="SELECT"?"change":"input"));
+}
+function tourBlend(a,b){
+  for(const id of [a,b]) if(modelById(id).adv&&!advancedOn.has(id)){ advancedOn.add(id); syncAdvancedUI(); rebuildBlendOptions(); }
+  tourSet("blend-a",a); tourSet("blend-b",b);
+}
+// Set every dial at once: to the values in `pcts`, or to its classic value where there is none.
+function setAllDials(pcts){
+  for(const m of MODELS) for(const d of (m.dials||[])){
+    const k=m.id+"."+d.id; if(k in pcts) dialPct[k]=pcts[k]; else delete dialPct[k];
+    for(const pre of ["dial-","dial4-"]){ const el=$(pre+m.id+"-"+d.id); if(el) el.value=dialPctOf(m,d); }
+    dialReadout(m,d); }
+}
+const tourControls=()=>[...document.querySelectorAll(".wrap input[id], .wrap select[id]")].filter(el=>!/^(col|dial|dial4|fin|share)-/.test(el.id));
+function saveSetup(){
+  return {controls:tourControls().map(el=>[el.id,el.type==="checkbox"?el.checked:el.value]), advanced:[...advancedOn], picked:[...pickedColor], shapes:[...shapeSlot],
+    dials:Object.assign({},dialPct), view:viewMode, focus:focusId, touched:lastTouched, ms:msMode, simSeed, attractorStart, stdCache, blendSeeds, blendCache:Object.assign({},blendCache),
+    c4Model, c4Pair, c4Az, c4Auto, raceSeed, race, shut:[...document.querySelectorAll(".panel.collapsed")], y:window.scrollY};
+}
+function restoreSetup(S){
+  const allowed=id=>modelById(id).cat!=="fin"||financeUnlocked;          // never bring a Financial model back if they were locked again meanwhile
+  const refill=(set,items)=>{ set.clear(); for(const it of items) Array.isArray(it)?set.set(it[0],it[1]):set.add(it); };
+  refill(advancedOn,S.advanced.filter(allowed)); refill(pickedColor,S.picked); refill(shapeSlot,S.shapes);
+  if(msMode!==S.ms){ setMsMode(S.ms); const r=document.querySelector('input[name="ms-mode"][value="'+S.ms+'"]'); if(r) r.checked=true; }
+  setAllDials(S.dials); syncAdvancedUI(); rebuildBlendOptions();
+  for(const [id,v] of S.controls){ const el=$(id);
+    if(el.type==="checkbox") el.checked=v&&(!id.startsWith("chk-")||allowed(id.slice(4)));
+    else if(el.tagName!=="SELECT"||[...el.options].some(o=>o.value===v)) el.value=v; }
+  simSeed=S.simSeed; attractorStart=S.attractorStart; stdCache=S.stdCache; denseCache={};
+  blendSeeds=S.blendSeeds; for(const k of ["a","b"]) blendCache[k]=allowed($("blend-"+k).value)&&S.controls.some(([id,v])=>id==="blend-"+k&&v===$(id).value)?S.blendCache[k]:null;
+  c4Model=S.c4Model; c4Pair=S.c4Pair; c4Az=S.c4Az; c4Dirty=true; buildCore4Dials(); for(const p of VIEW3D_PARAMS) v3Readout(p.id);
+  stopRace(); raceSeed=S.raceSeed; race=S.race;
+  for(const sec of S.shut) if(!sec.classList.contains("collapsed")) sec.querySelector(".collapse-btn").click();
+  setViewMode(S.view); focusId=S.focus; lastTouched=S.touched;
+  syncDials(); syncBlendReadouts(); queueForge();
+}
+// The bar keeps the height of its longest caption, so the plots above it do not change size from stop to stop.
+function measureTour(){
+  const say=$("tour-say"), t=$("tour-title").textContent, x=$("tour-text").textContent; let h=0; say.style.minHeight="";
+  say.setAttribute("aria-live","off");
+  for(const s of TOUR){ $("tour-title").textContent=s.title; $("tour-text").textContent=s.text; h=Math.max(h,say.offsetHeight); }
+  $("tour-title").textContent=t; $("tour-text").textContent=x; say.style.minHeight=h+"px";
+  say.setAttribute("aria-live","polite");
+  document.body.style.setProperty("--tour-h",$("tour").offsetHeight+"px");
+}
+function startTour(){
+  if(tour) return;
+  stopRace(); $("share-status").hidden=true;
+  tour={i:0,f:0,auto:!reducedMotion(),frozen:false,touched:false,raf:0,last:0,saved:saveSetup()};
+  c4Auto=false; syncAutoSwitch();                                       // the tour turns the 3-D view itself, so Pause can stop it
+  $("note-std").setAttribute("aria-live","off");                        // one voice at a time: the caption bar
+  $("tour").hidden=false; $("tour-run").hidden=false; $("tour-end").hidden=true;
+  document.body.classList.add("touring"); measureTour(); redrawAll();
+  for(const ev of ["wheel","touchmove","pointerdown","keydown"]) document.addEventListener(ev,tourTakeover,{passive:true,capture:true});
+  logTerminal("GUIDED TOUR STARTED","#00ffff");
+  tourGo(0); $("tour-play").focus({preventScroll:true});
+}
+function tourGo(i,stay){
+  const s=TOUR[i], last=i===tourLast(), core=CORES.find(c=>c.n===s.core);
+  cancelAnimationFrame(tour.raf); Object.assign(tour,{i,f:last||reducedMotion()?1:0,frozen:false,touched:false,raf:0,last:performance.now()});
+  if(last) tour.auto=false;
+  $("tour-title").textContent=s.title; $("tour-text").textContent=s.text;
+  $("tour-run").hidden=last; $("tour-end").hidden=!last;
+  if(core){ const sec=$(core.head).closest("section"); if(sec.classList.contains("collapsed")) sec.querySelector(".collapse-btn").click(); }
+  if(s.core===1){
+    setAllDials({}); simSeed=TOUR_SEED; attractorStart=startFromSeed(TOUR_SEED); stdCache={}; denseCache={}; tourShown="";
+    $("opt-normal-margins").checked=false; viewMode=VIEW_MODES[0].id; for(const b of $("view-seg").children) b.setAttribute("aria-pressed",String(b.dataset.mode===viewMode)); }
+  if(s.core===5){ raceSeed=TOUR_SEED; race=null; renderRace(); }
+  if(s.play) s.play(tour.f);
+  if(!stay){
+    // Core 1's plot is pinned while scrolling on phones, so aim at its section; elsewhere at the plot itself.
+    const at=s.core===1?document.querySelector(".core1"):core?$(core.head).closest("section").querySelector(".stage"):null;
+    window.scrollTo({top:at?at.getBoundingClientRect().top+window.scrollY-8:0, behavior:reducedMotion()?"auto":"smooth"}); }
+  syncTour();
+  if(tour.f<1) tour.raf=requestAnimationFrame(tourFrame);
+}
+function tourFrame(t){
+  if(!tour) return;
+  const s=TOUR[tour.i]; tour.raf=0;
+  tour.f=Math.min(1,tour.f+Math.min(TOUR_MAX_FRAME_S,Math.max(0,(t-tour.last)/1000))/s.sec); tour.last=t;
+  s.play(tour.f); $("tour-fill").style.transform="scaleX("+tour.f+")";
+  if(tour.f<1) tour.raf=requestAnimationFrame(tourFrame);
+  else if(tour.auto) tourGo(tour.i+1);
+  else syncTour();
+}
+const tourMoving=()=>!tour.frozen&&(tour.auto||tour.f<1);
+function syncTour(){
+  const s=TOUR[tour.i], core=CORES.find(c=>c.n===s.core), last=tour.i===tourLast(), moving=!last&&tourMoving();
+  $("tour-where").textContent=(last?"End of the tour":(moving?"":"Paused · ")+(tour.i+1)+" of "+tourLast())+(core?" · Core "+core.n+": "+core.short:"");
+  $("tour-fill").style.transform="scaleX("+tour.f+")";
+  $("tour-play").innerHTML=lucide(moving?"pause":"play")+"<span>"+(moving?"Pause":"Play")+"</span>";
+  $("tour-back").disabled=tour.i===0;
+}
+function pauseTour(){ cancelAnimationFrame(tour.raf); tour.raf=0; tour.auto=false; tour.frozen=true; syncTour(); }
+function playTour(){
+  if(tourMoving()){ pauseTour(); return; }
+  tour.auto=!reducedMotion();
+  if(tour.touched){ tourGo(tour.i); return; }                            // the visitor changed something: show this stop again from its start
+  if(tour.f>=1){ tourGo(tour.i+1); return; }
+  tour.frozen=false; tour.last=performance.now(); tour.raf=requestAnimationFrame(tourFrame); syncTour();
+}
+function tourTakeover(e){
+  if(!tour||!e.isTrusted||$("fin-dialog").open) return;
+  if(e.type==="keydown"&&e.key==="Escape"){ if(tour.i===tourLast()) closeTour(true); else quitTour(); return; }
+  if($("tour").contains(e.target)||tour.i===tourLast()) return;
+  if(e.type==="keydown"&&(e.ctrlKey||e.metaKey||e.altKey||["Tab","Shift","Control","Alt","Meta"].includes(e.key))) return;   // moving the focus is not taking over
+  tour.touched=true; if(tourMoving()) pauseTour();
+}
+function quitTour(){ tourGo(tourLast(),true); $("tour-keep").focus({preventScroll:true}); }
+function closeTour(restore){
+  const S=tour.saved; cancelAnimationFrame(tour.raf); tour=null;
+  for(const ev of ["wheel","touchmove","pointerdown","keydown"]) document.removeEventListener(ev,tourTakeover,{capture:true});
+  clearTimeout(denseTimer); denseDraft=false;
+  if(restore) restoreSetup(S);
+  c4Auto=S.c4Auto; syncAutoSwitch();
+  $("tour").hidden=true; document.body.classList.remove("touring"); $("note-std").setAttribute("aria-live","polite");
+  redrawAll();
+  $("btn-tour").focus({preventScroll:true});
+  if(restore){                                                           // repeated over two frames: a smooth scroll still under way would shift the first one
+    const back=()=>{ if(!tour) window.scrollTo({top:S.y,behavior:"auto"}); };
+    back(); requestAnimationFrame(()=>{ back(); requestAnimationFrame(back); }); }
+  logTerminal(restore?"GUIDED TOUR ENDED, SETUP RESTORED":"GUIDED TOUR ENDED","#00ffff");
+}
+function initTour(){
+  const min=Math.round(TOUR.reduce((a,s)=>a+s.sec,0)/30)/2;
+  $("btn-tour").innerHTML=lucide("route")+"<span>Take the tour</span>";
+  $("tour-hint").textContent=tourLast()+" stops, about "+(min%1?Math.floor(min)+"½":min)+" minutes. Pause or stop whenever you like; your own setup can be put back.";
+  $("tour-x").innerHTML=lucide("x");
+  $("tour-back").innerHTML=lucide("chevron-left")+"<span>Back</span>";
+  $("tour-next").innerHTML="<span>Next</span>"+lucide("chevron-right");
+  $("btn-tour").addEventListener("click",startTour);
+  $("tour-x").addEventListener("click",()=>{ if(tour.i===tourLast()) closeTour(true); else quitTour(); });
+  $("tour-back").addEventListener("click",()=>tourGo(Math.max(0,tour.i-1)));
+  $("tour-next").addEventListener("click",()=>{ tourGo(tour.i+1); if(tour.i===tourLast()) $("tour-keep").focus({preventScroll:true}); });
+  $("tour-play").addEventListener("click",playTour);
+  $("tour-keep").addEventListener("click",()=>closeTour(false));
+  $("tour-undo").addEventListener("click",()=>closeTour(true));
+}
+
 // Redraw everything whose labels depend on the canvas' displayed size (after a resize or un-collapsing a panel).
 function redrawAll(){ renderStandard(false,true); renderBlender(); queue3D(); renderRace(); }
 
@@ -2988,6 +3273,7 @@ function init(){
   buildDials();
   initCore4();
   initRace();
+  initTour();
   syncBlendReadouts();
   logTerminal("SYS_INIT: "+MODELS.length+" models loaded.","#ff00ff");
 
@@ -3005,7 +3291,7 @@ function init(){
   // Canvas labels are sized from the canvas' displayed width, so redraw when that changes.
   let resizeQueued=false;
   window.addEventListener("resize",()=>{ if(resizeQueued) return; resizeQueued=true;
-    requestAnimationFrame(()=>{ resizeQueued=false; redrawAll(); }); });
+    requestAnimationFrame(()=>{ resizeQueued=false; if(tour) measureTour(); redrawAll(); }); });
 }
 init();
 </script>

@@ -27,16 +27,17 @@ A line with no tag has not been checked at all.
 5. [Core 3 — the Algorithmic Forge](#core-3--the-algorithmic-forge)
 6. [Core 4 — the 3-D viewer](#core-4--the-3-d-viewer)
 7. [Core 5 — the Convergence Race](#core-5--the-convergence-race)
-8. [Share links](#share-links)
-9. [Copulas](#copulas)
-10. [Financial stochastic processes](#financial-stochastic-processes)
-11. [Related resources](#related-resources)
-12. [Shared numerical methods](#shared-numerical-methods)
-13. [Verification log](#verification-log)
-14. [Not yet included](#not-yet-included)
-15. [Adding a model](#adding-a-model)
-16. [Disclaimer](#disclaimer)
-17. [License](#license)
+8. [Guided tour](#guided-tour)
+9. [Share links](#share-links)
+10. [Copulas](#copulas)
+11. [Financial stochastic processes](#financial-stochastic-processes)
+12. [Related resources](#related-resources)
+13. [Shared numerical methods](#shared-numerical-methods)
+14. [Verification log](#verification-log)
+15. [Not yet included](#not-yet-included)
+16. [Adding a model](#adding-a-model)
+17. [Disclaimer](#disclaimer)
+18. [License](#license)
 
 ## Conventions used by the tool
 
@@ -373,6 +374,19 @@ Estimates π by throwing *N* points ("darts") at the unit square: the share land
 
 ---
 
+## Guided tour
+
+*Take the tour* at the top of the page walks through 11 stops in about 2½ minutes: seven in Core 1 and one in each of Cores 2 to 5. It scrolls to a panel, moves that panel's real controls and explains the picture in a caption bar at the bottom of the screen.
+
+- **Stops** are the `TOUR` registry: panel, length, title, text, and a `play(f)` function that sets the picture for any moment `f` from 0 to 1. To add one, add one entry; the count and the total time update themselves.
+- **Controls:** Back, Pause / Play, Next and ✕ (or Esc). Scrolling, tapping or typing on the page pauses the tour, so a visitor can try the controls; Play then shows that stop again.
+- **Your setup is saved first.** The last stop, ✕ and Esc all offer *Keep what's on screen* or *Put my setup back* (ticked models, dials, colors, layout, seeds, all Core 2 to 5 controls, folded panels and scroll position).
+- **Financial models are not in the tour** and must not be added: it never opens the disclaimer dialog, never unlocks them, and unticks them while it runs if the visitor had already added them.
+- **Same pictures for everyone:** Core 1 and Core 5 use a fixed seed (`TOUR_SEED`), except `Math.random`, which cannot be seeded, and Core 2 and Core 4, which use the page's current random start.
+- **Reduce motion:** with that system setting on, nothing moves by itself. Each stop shows its finished picture and waits for Next.
+
+---
+
 ## Share links
 
 Every plot has a share button (Lucide `origami`). It copies a link that reopens the page with the current setup; the state is carried after the `#` in the URL and nothing is stored on a server.
@@ -543,6 +557,7 @@ Run during the build that added the Advanced models (headless browser plus a sep
 
 - Logistic bifurcation, Poisson-disk, Lévy flight, fractal terrain, Hopalong and Mackey–Glass (22 December 2026): checks listed in each entry; every dial at 0 / 50 / 100 % over 8 seeds gave 1,500 finite points, and every default reproduced its classic value. Their six colors were checked against each other: worst pair ΔE 18.0 normal, 9.4 simulated color-blind, contrast at least 5.7:1.
 - High density (22 December 2026): the ordinary 1,500 points of Clifford, de Jong and Hopalong were compared with the previous version at 24 seed and dial combinations each and are identical; the first 1,500 of the 500,000 dots are those same points; every dot was finite and landed inside the picture at 120 random dial settings per map; a share link reproduced all 500,000. One map takes about 50 ms on the test machine and 0.2 s with the processor slowed four times to imitate a phone.
+- Guided tour (22 December 2026): run start to finish in Chromium with no page errors. A default page, a shared-link page and a heavily customised page (own colors, dials, Overlay, High density, folded panels, financial models added) each came back identical afterwards, down to the pixels of the five plots compared (Cores 1, 2, 3 and 5). No financial model was shown or unlocked at any stop. Every plot fits above the caption bar at 390×844, 320×568, 768×1024 and 1440×900, and with a phone held sideways at 844×390, 667×375 and 568×320. **Not** tested in Safari, on a real iPhone or with a screen reader.
 - **Citation check, 22 December 2026.** The first version of this line said every citation had been searched and about 100 items re-tagged **[V]**. **That was wrong:** the search had been done for most entries, but only 17 tags had been changed and the Shared numerical methods table had been skipped. It was then redone: the journal references tagged **[V] (citation)** were matched on title, year, volume and pages against publisher records (OpenAlex, Crossref, RePEc) and re-tagged one by one. That confirms that a paper exists as cited, not that this file describes it correctly. Corrections made: the Sprott quadratic flow is from his 1997 paper, not the 1994 one; the Sprott piecewise-linear flow's source was not found and the wrong citation was removed; Aizawa is Langford's system; the Clifford and de Jong book attributions were dropped; Dadras `c = 1.7` is no longer called "the published set"; Paskov & Traub pages, the Wichmann–Hill title, the Ikeda reference, Salmon, Sklar and the Samuelson GBM paper were completed. Still **[R]**: Chen's `c ∈ [20, 28.4]` range, the Ikeda *u* values, the Chua constants, the Dadras equations and parameters, the Duffing parameter set, the Rössler classic values, the Tinkerbell credits, Kou's `μ`, Roberts' page and the Burke–Shaw parameters. No earlier **[N]** result was re-run, except the Mersenne Twister outputs (reproduced from scratch).
 
 **What this does *not* show:** that a cited paper says what this file says it does, that a published parameter set was recalled correctly, or that the models are suitable for any real-world purpose.
