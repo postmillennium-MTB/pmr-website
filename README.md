@@ -28,8 +28,8 @@ confidence-tiered sourcing for anything factual.
   `dst/`, `1977/`, `autonomy-paradox/`, `studies/`, `stickers/`, `privacy/`,
   `JBike6/` (bicycle dynamics workbench), `dirt-bike/` (Red Dirt MX, a game; `dirtbike/` is a short-address redirect to it),
   `quill/` (The Quill and the Compass), `random/` (STOCHASTIC_OS), `changelog/`,
-  `euro/`, `kiwi/`, `methodology/`; `parks-nz/` and the root `autonomy-paradox.html` are only redirects
-  to `kiwi/` and `autonomy-paradox/`, kept so old links still open),
+  `euro/`, `kiwi/`, `methodology/`; the root `autonomy-paradox.html` is only a redirect to
+  `autonomy-paradox/`, kept so the old link still opens),
   each with its own `index.html`.
 - `images/` — shared site assets, including the carpet texture (below).
 - `textures/` — twenty-eight recolorable background patterns (carpets and a tire tread from
