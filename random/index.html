@@ -26,7 +26,7 @@
   <script> #2
     ==== ALL DATA LIVES IN ONE CONTIGUOUS BLOCK ====
     · CATEGORIES ................. the four Core 1 groups (generators / attractors / copulas / financial)
-    · MODELS ..................... 15 core + 42 advanced (adv:true) generators, one entry each
+    · MODELS ..................... 15 core + 48 advanced (adv:true) generators, one entry each
     · FORGE_PARAMS ............... the three Core 3 sliders
     · VIEW3D_PARAMS .............. the Core 4 view sliders (azimuth, elevation, speed, zoom, perspective, size)
     · FIN_TERMS .................. the disclaimer points a visitor must accept before Financial models appear
@@ -912,6 +912,76 @@ function doublePendulumPath(deg,every,jitter){
   return pts;
 }
 
+// Bifurcation diagram of the logistic map: r runs from r0 to 4 left to right, one point per r. Each point starts at random
+// and is iterated long enough to settle; the random extra steps (0..BIF_BURN_JITTER) make every branch of a cycle show up.
+function bifurcationPoints(r0,n,rng){
+  const pts=[];
+  for(let i=0;i<n;i++){
+    const r=r0+(BIF_R_MAX-r0)*i/(n-1); let x=0.2+0.6*rng();
+    for(let k=BIF_BURN_IN+Math.floor(BIF_BURN_JITTER*rng());k>0;k--) x=r*x*(1-x);
+    pts.push({x:r,y:x}); }
+  return pts;
+}
+
+// Poisson-disk ("blue noise") points by dart throwing: a random dart is kept only if no earlier dart lies closer than d.
+// `gap` is d as a share of PD_TIGHTEST(n), the spacing of a perfect triangular lattice of n points in the unit square (the
+// most any arrangement could reach, ignoring the edges); 0 = plain random darts. Darts alone jam at about 0.78, so the dial
+// stops below that. Cells are at least d wide, so only the 3x3 block around a dart needs checking.
+const PD_TIGHTEST=n=>Math.sqrt(2/(Math.sqrt(3)*n));
+function poissonDisk(gap,n,rng){
+  let d=gap*PD_TIGHTEST(n); const G=Math.max(1,Math.min(PD_MAX_CELLS,Math.floor(1/Math.max(d,1e-9)))), cells=new Map(), pts=[];
+  for(let tries=1;pts.length<n;tries++){
+    const x=rng(), y=rng(), cx=Math.floor(x*G), cy=Math.floor(y*G); let ok=true;
+    if(d>0) for(let i=cx-1;i<=cx+1&&ok;i++) for(let j=cy-1;j<=cy+1&&ok;j++)
+      for(const q of cells.get(i*G+j)||[]) if((q.x-x)*(q.x-x)+(q.y-y)*(q.y-y)<d*d){ ok=false; break; }
+    if(ok){ const p={x,y}, key=cx*G+cy; pts.push(p); if(cells.has(key)) cells.get(key).push(p); else cells.set(key,[p]); }
+    if(tries%PD_MAX_TRIES===0) d*=0.97;            // safety net: never hang if the square is too full (not reached on the dial's range)
+  }
+  return pts;
+}
+
+// Mackey–Glass delay equation x'(t) = β x(t-τ) / (1 + x(t-τ)^n) - γ x(t). RK4 with step h = τ/M, so x(t-τ) is always a stored
+// value; the half-step value comes from 4-point (cubic) interpolation. Returns the delay view {x(t), x(t-τ), x(t-2τ)}.
+function mackeyGlass(tau,every,burn,hist,n){
+  const M=Math.max(8,Math.round(tau/MG_DT)), h=tau/M, end=M+burn+n*every, x=new Float64Array(end+2); x.fill(hist,0,M+1);
+  const prod=v=>{ const v2=v*v, v4=v2*v2; return MG_BETA*v/(1+v4*v4*v2); };       // exponent n = 10
+  const pts=[], from=M+Math.max(burn,2*M);
+  for(let j=M;j<=end;j++){
+    if(j>=from&&(j-from)%every===0&&pts.length<n) pts.push({x:x[j],y:x[j-M],z:x[j-2*M]});
+    const i=j-M, mid=i>0?(9*(x[i]+x[i+1])-x[i-1]-x[i+2])/16:(x[i]+x[i+1])/2,
+          p0=prod(x[i]), pm=prod(mid), p1=prod(x[i+1]), v=x[j],
+          k1=p0-MG_GAMMA*v, k2=pm-MG_GAMMA*(v+h/2*k1), k3=pm-MG_GAMMA*(v+h/2*k2), k4=p1-MG_GAMMA*(v+h*k3);
+    x[j+1]=v+h/6*(k1+2*k2+2*k3+k4);
+  }
+  return pts;
+}
+
+// Lévy flight: every step goes in a random direction, with a Pareto length: P(length > L) = L^-α for L >= 1.
+function levyFlight(alpha,n,rng){
+  let x=0,y=0; const pts=[{x,y}];
+  while(pts.length<n){ const l=Math.pow(1-rng(),-1/alpha), t=2*Math.PI*rng(); x+=l*Math.cos(t); y+=l*Math.sin(t); pts.push({x,y}); }
+  return pts;
+}
+
+// Fractional Brownian motion with Hurst exponent H: exact sampling, no approximation. Each increment is drawn from its true
+// conditional distribution given all earlier ones (Durbin–Levinson recursion, often called Hosking's method). O(n²): a few ms.
+function fbmProfile(H,n,rng){
+  const cov=k=>0.5*(Math.pow(k+1,2*H)-2*Math.pow(k,2*H)+Math.pow(Math.abs(k-1),2*H));   // increment autocovariance, variance 1
+  const g=Float64Array.from({length:n},(_,k)=>k?cov(k):1), e=new Float64Array(n); let phi=new Float64Array(n), old=new Float64Array(n), v=1, y=0;
+  const pts=[];
+  for(let i=0;i<n;i++){
+    let mean=0;
+    if(i>0){
+      let a=g[i]; for(let j=1;j<i;j++) a-=old[j]*g[i-j];
+      a/=v; phi[i]=a; for(let j=1;j<i;j++) phi[j]=old[j]-a*old[i-j];
+      v*=1-a*a; for(let j=1;j<=i;j++) mean+=phi[j]*e[i-j];
+      [phi,old]=[old,phi];
+    }
+    e[i]=mean+Math.sqrt(v)*randn_bm(rng); y+=e[i]; pts.push({x:i,y});
+  }
+  return pts;
+}
+
 // Frank's Kendall tau, 1 - 4/theta * (1 - D1(theta)), D1 the Debye function (Simpson, 200 intervals).
 function frankTau(theta){
   const n=200, h=theta/n, f=t=>t<1e-9?1:t/(Math.exp(t)-1); let s=f(0)+f(theta);
@@ -1280,6 +1350,41 @@ const MODELS=[
         if(!isFinite(x)||Math.abs(x)>TINKERBELL_ESCAPE){ x=TINKERBELL_X0; y=TINKERBELL_Y0; }
         if(i>=0) pts.push({x,y}); }
       return pts; }},
+  // Bifurcation diagram: not one orbit but the long-run values of the logistic map for every r at once.
+  {id:"bifur", adv:true, cat:"seq", name:"Logistic Bifurcation Diagram", note:"Every column is the same one-line formula with a slightly bigger growth rate: one steady value splits into 2, then 4, then chaos, with calm windows inside it.", type:"scatter", color:"#19e619",
+   dials:[{id:"r0", label:"Zoom (left edge r)", weak:2.5, strong:3.8, classic:2.8, fmt:r=>"r from "+r.toFixed(2)+" to 4",
+     help:"Moves the left edge toward the chaotic end. One value splits into 2 at r = 3 and into 4 at about 3.449. Around r = 3.83 the chaos suddenly gives way to just 3 values."}],
+   gen:()=>bifurcationPoints(dialParam("bifur","r0"),NUM_POINTS,makeRng(simSeed))},
+  // Poisson-disk sampling: random darts with a minimum gap. Compare with Math.random (no gap) and Halton (a fixed even pattern).
+  {id:"poisson", adv:true, cat:"seq", name:"Poisson-Disk Sampling (blue noise)", note:"Random darts, but none may land too close to another: irregular like chance, yet with no clumps. Compare it with Math.random and Halton.", type:"scatter", color:"#c3dfd9",
+   dials:[{id:"gap", label:"Minimum gap", weak:0, strong:0.72, classic:0.68, fmt:g=>g<0.005?"none: plain random darts":(100*g).toFixed(0)+"% of the tightest possible spacing",
+     help:"How far apart any two dots must be, compared with a perfect honeycomb of 1,500 points. At zero this is ordinary randomness, clumps and all; raise it and the clumps disappear."}],
+   gen:()=>poissonDisk(dialParam("poisson","gap"),NUM_POINTS,makeRng(simSeed))},
+  // Lévy flight. α <= 2: infinite step variance, so a few jumps dominate however long you watch; larger α looks like an ordinary random walk.
+  {id:"levy", adv:true, cat:"seq", name:"Lévy Flight", note:"A random walk whose steps are mostly tiny and occasionally enormous: tight knots of wandering joined by long jumps.", type:"line", color:"#ff00ff",
+   dials:[{id:"alpha", label:"Tail index α", weak:4, strong:1.1, classic:1.5, fmt:a=>"α = "+a.toFixed(2),
+     help:"The chance of a step longer than L falls as L to the power −α. High α: big jumps are rare and it looks like an ordinary random walk. At 2 and below, a handful of huge jumps shapes the whole picture."}],
+   gen:()=>levyFlight(dialParam("levy","alpha"),NUM_POINTS,makeRng(simSeed))},
+  // Fractional Brownian motion as a landscape profile. H = 0.5 is an ordinary random walk; higher is smoother, lower is more jagged.
+  {id:"terrain", adv:true, cat:"seq", name:"Fractal Terrain Profile (fBm)", note:"A made-up ridgeline from fractional Brownian motion. One number sets how rough it is, from rolling hills to jagged rock.", type:"line", color:"#cc7033",
+   dials:[{id:"H", label:"Roughness (Hurst H)", weak:0.95, strong:0.15, classic:0.8, fmt:h=>"H = "+h.toFixed(2),
+     help:"High H: each climb tends to continue, giving long smooth hills. H = 0.5 is an ordinary random walk. Low H: every rise tends to be undone, giving jagged ground. Height is stretched to fill the plot, so compare the shape, not the size."}],
+   gen:()=>fbmProfile(dialParam("terrain","H"),NUM_POINTS,makeRng(simSeed))},
+  // Hopalong (Barry Martin): x' = y - sign(x) sqrt|bx - c|, y' = a - x. Its Jacobian determinant is 1, so it preserves area: no attractor.
+  // b is fixed at 1 because it only rescales the picture: (a, b, c) draws the same figure as (a/b, 1, c/b²).
+  {id:"hopalong", adv:true, cat:"seq", name:"Hopalong (Martin Map)", note:"Each point hops to the next by one small formula, and the hops weave a wallpaper-like pattern of rings and cells.", type:"scatter", color:"#74b481",
+   dials:[{id:"a", label:"Parameter a", weak:0.1, strong:2, classic:0.4, fmt:v=>"a = "+v.toFixed(2),
+     help:"Changes how the rings link up. There is no attractor here, so the picture depends on where the orbit starts: Re-roll moves that start very slightly and can change the pattern a lot."},
+    {id:"c", label:"Parameter c", weak:0, strong:2, classic:0, fmt:v=>"c = "+v.toFixed(2),
+     help:"Above 0 the linked rings break into concentric bands, stars and clusters. Small moves of this dial can give a completely different figure."}],
+   gen:()=>{ const a=dialParam("hopalong","a"), c=dialParam("hopalong","c"); let x=HOP_JITTER*(attractorStart[0]-0.5), y=HOP_JITTER*(attractorStart[1]-0.5); const pts=[];
+      for(let i=0;i<NUM_POINTS;i++){ pts.push({x,y}); const nx=y-Math.sign(x)*Math.sqrt(Math.abs(x-c)); y=a-x; x=nx; }
+      return pts; }},
+  // Mackey–Glass: a delay equation. Its state is a whole stretch of history, so x(t) is drawn against x(t-τ), and against x(t-2τ) in Core 4.
+  {id:"mackey", adv:true, cat:"att", name:"Mackey–Glass (time delay)", note:"A blood-cell model that reacts to its own past. With a short delay it settles into a loop; with a long one the late reaction turns into chaos.", type:"line", color:"#ae8ec2", proj:["x","y"],
+   dials:[{id:"tau", label:"Delay τ", weak:6, strong:30, classic:17, fmt:t=>"τ = "+t.toFixed(1),
+     help:"How late the reaction arrives. Up to about 13 the system settles into one simple loop; near 14 the loop doubles; from about 17 it is chaotic and never repeats."}, SPAN_DIAL],
+   gen3:()=>mackeyGlass(dialParam("mackey","tau"),spanSteps(MG_STEPS_PER_POINT,"mackey"),MG_BURN_IN+Math.floor(MG_BURN_IN*attractorStart[1]),0.5+attractorStart[0],NUM_POINTS)},
 
   // ---- Copulas (uniform margins; "Normal margins" maps them for tail comparison) ----
   // Kendall's tau is the dial for Gumbel and survival Clayton so they compare directly with the Clayton above.
@@ -1578,6 +1683,11 @@ const DUFF_DELTA=0.3, DUFF_W=1.2;       // damping and forcing frequency (γ is 
 const DUFF_STEPS_PER_PERIOD=80, DUFF_BURN_PERIODS=200;   // RK4 steps per forcing period; periods discarded
 const PEND_G=9.81, PEND_DT=0.002, PEND_STEPS_PER_POINT=8;   // RK4 step; 1,500 points span ~24 s. Larger steps lose energy: 0.01 drifts 3e-4, 0.002 only 2e-7 (relative)
 const PEND_JITTER=1e-4;         // radians of random nudge on the first arm (Re-roll); amplified only where the motion is chaotic
+const BIF_R_MAX=4, BIF_BURN_IN=1000, BIF_BURN_JITTER=64;   // right edge of the bifurcation diagram; settling steps, plus up to 64 random extra
+const HOP_JITTER=0.05;                                       // Hopalong starts within 0.025 of the origin; Re-roll moves the start
+const PD_MAX_TRIES=2e6, PD_MAX_CELLS=512;                  // Poisson-disk: darts before the gap is relaxed; grid size cap for tiny gaps
+const MG_BETA=0.2, MG_GAMMA=0.1, MG_DT=0.1;                // Mackey–Glass: production and decay rates (exponent 10 is in the code), RK4 step target
+const MG_STEPS_PER_POINT=6, MG_BURN_IN=30000;              // 1,500 points span ~900 time units; 3,000 time units are discarded first
 const TINKERBELL_C=2, TINKERBELL_D=0.5;                             // classic constants; a and b are dials
 const TINKERBELL_X0=-0.72, TINKERBELL_Y0=-0.64;                      // standard start inside the basin
 const TINKERBELL_BURN_IN=100, TINKERBELL_ESCAPE=1e3;                 // iterations discarded; escape radius that triggers a restart
@@ -1661,6 +1771,8 @@ let viewMode=VIEW_MODES[0].id;         // "grid" (side by side) or "overlay"
 let focusId=null;                      // the model singled out by tapping its legend chip or its mini-plot (null = none)
 let lastTouched=null;                  // the model ticked or tapped most recently: its note is the one shown
 const shapeSlot=new Map();             // model id -> index into MARKERS, kept while the model stays ticked
+const pickedColor=new Map();           // model id -> color the visitor chose with the swatch; it always wins, in every view
+const ownColor=m=>pickedColor.get(m.id)||m.color;
 let stdCells=[];                       // Side-by-side mini-plot rectangles in canvas px, for click hit-testing
 let legendSig="", noteSig="";          // what the legend / note currently show, so they are only rebuilt when that changes
 
@@ -1813,7 +1925,7 @@ function renderStandard(reroll,quiet){
   for(const m of MODELS){
     if(!$("chk-"+m.id).checked) continue;
     if(!stdCache[m.id]) stdCache[m.id]=m.gen();
-    layers.push({m,pts:viewPoints(m,stdCache[m.id]),col:$("col-"+m.id).value});
+    layers.push({m,pts:viewPoints(m,stdCache[m.id]),col:ownColor(m)});
   }
   // With normal margins ON, every active copula layer shares one axis range (their union),
   // so a heavier tail visibly reaches further instead of each layer being stretched to fill the box.
@@ -1830,12 +1942,14 @@ function renderStandard(reroll,quiet){
     const used=new Set(shapeSlot.values()); let i=0; while(used.has(i)) i++;
     shapeSlot.set(L.m.id,i<MARKERS.length?i:shapeSlot.size%MARKERS.length);   // more models than shapes: shapes repeat (and the model keeps its own color)
   }
-  // Overlay with several models: the first six get the checked OVERLAY_COLORS (one per marker shape).
-  // The plot, the legend chips and the single-out dimming all read L.col, so they stay in step.
+  // Overlay with several models: the first six get the checked OVERLAY_COLORS (one per marker shape), except
+  // a model whose color the visitor picked: that pick is kept. The plot, the legend chips, the single-out
+  // dimming and the swatches in the list (syncSwatches) all read L.col, so they stay in step.
   if(viewMode==="overlay"&&layers.length>1){
     const taken=new Set();
-    for(const L of layers){ const k=shapeSlot.get(L.m.id); if(k<OVERLAY_COLORS.length&&!taken.has(k)){ taken.add(k); L.col=OVERLAY_COLORS[k]; } }
+    for(const L of layers){ const k=shapeSlot.get(L.m.id); if(k<OVERLAY_COLORS.length&&!taken.has(k)){ taken.add(k); if(!pickedColor.has(L.m.id)) L.col=OVERLAY_COLORS[k]; } }
   }
+  syncSwatches(layers);
   if(focusId&&!layers.some(L=>L.m.id===focusId)) focusId=null;
   const multi=layers.length>1, grid=viewMode==="grid", cells=grid&&multi&&!focusId;
   const shown=(grid&&focusId)?layers.filter(L=>L.m.id===focusId):layers;
@@ -1879,6 +1993,14 @@ function renderStandard(reroll,quiet){
   if(!quiet)   // dial drags redraw every frame; keep them out of the terminal
     logTerminal((reroll?"CORE 1: RE-ROLLED. ":"CORE 1: REDRAWN. ")+"LAYERS ACTIVE: "+layers.length+(normalMargins()?" [NORMAL MARGINS]":""),
       layers.length>0?"#00ff88":"#ff0000");
+}
+
+// Each swatch in the model list (and its dials) shows the color the plot is using right now: in Overlay that can be
+// an OVERLAY_COLORS entry, otherwise it is the model's own color.
+function syncSwatches(layers){
+  const drawn=new Map(layers.map(L=>[L.m.id,L.col]));
+  for(const m of MODELS){ const el=$("col-"+m.id), c=drawn.get(m.id)||ownColor(m); if(el.value!==c){ el.value=c; el.style.color=c; } }
+  for(const g of document.querySelectorAll("#dial-box .dial")) g.style.color=$("col-"+g.dataset.model).value;
 }
 
 // Legend chips above the plot: mark + name for every plotted model. Rebuilt only when what they show
@@ -2081,7 +2203,7 @@ function regenCore4(){
 }
 
 function render3D(){
-  const cv=cv3d, ctx=ctx3d, W=cv.width, H=cv.height, m=modelById(c4Model), col=$("col-"+m.id).value;
+  const cv=cv3d, ctx=ctx3d, W=cv.width, H=cv.height, m=modelById(c4Model), col=ownColor(m);
   ctx.clearRect(0,0,W,H);
   drawGrid(ctx,cv,"rgba(255,0,255,.05)");
   const az=c4Az*Math.PI/180, el=view3d("el")*Math.PI/180, zoom=view3d("zoom")/100,
@@ -2170,7 +2292,7 @@ function buildCore4Dials(){
   const box=$("c4-dials"), m=modelById(c4Model); box.innerHTML="";
   for(const d of (m.dials||[])){
     if(d.only2d) continue;
-    const g=dialGroup(m,d,"dial4-"); g.style.color=$("col-"+m.id).value; box.appendChild(g);
+    const g=dialGroup(m,d,"dial4-"); g.style.color=ownColor(m); box.appendChild(g);
     $("dial4-"+m.id+"-"+d.id).addEventListener("input",()=>setDialPct(m,d,parseFloat($("dial4-"+m.id+"-"+d.id).value)));
     dialReadout(m,d);
   }
@@ -2570,7 +2692,7 @@ function buildShareURL(core){
   if(viewMode!==VIEW_MODES[0].id) put("v",viewMode);
   if(normalMargins()) put("nm",1);
   if(msMode!==(MS_MODES.find(x=>x.def)||MS_MODES[0]).id) put("ms",msMode);
-  const cols=MODELS.filter(m=>shareable(m)&&hex("col-"+m.id)!==m.color.slice(1).toLowerCase()).map(m=>m.id+"-"+hex("col-"+m.id));
+  const cols=[...pickedColor].filter(([id])=>shareable(modelById(id))).map(([id,c])=>id+"-"+c.slice(1).toLowerCase());
   if(cols.length) put("col",cols.join("."));
   const dials=Object.keys(dialPct).filter(key=>shareable(modelById(key.split(".")[0])))
     .map(key=>key.replace(".","-")+"-"+(Math.round(dialPct[key]*100)/100));
@@ -2606,7 +2728,7 @@ function applyShareState(q){
   for(const id of list("adv")) if(ok(id)&&ok(id).adv) advancedOn.add(id);
   for(const m of MODELS){ if(!shareable(m)) continue;
     $("chk-"+m.id).checked=on.has(m.id); if(on.has(m.id)&&m.adv) advancedOn.add(m.id); }
-  for(const item of list("col")){ const [id,v]=item.split("-"); if(ok(id)) color("col-"+id,v); }
+  for(const item of list("col")){ const [id,v]=item.split("-"); if(ok(id)&&/^[0-9a-f]{6}$/i.test(v||"")) pickedColor.set(id,"#"+v.toLowerCase()); }
   for(const item of list("d","~")){ const [mid,did,pct]=item.split("-"), m=ok(mid), d=m&&(m.dials||[]).find(x=>x.id===did), v=parseFloat(pct);
     if(!d||!isFinite(v)) continue;
     dialPct[mid+"."+did]=Math.min(100,Math.max(0,v));
@@ -2755,7 +2877,7 @@ function init(){
   $("btn-reroll-blend").insertAdjacentHTML("afterbegin",lucide("play"));
   for(const m of MODELS){
     $("chk-"+m.id).addEventListener("change",()=>{ focusId=null; if($("chk-"+m.id).checked) lastTouched=m.id; syncDials(); renderStandard(); });
-    $("col-"+m.id).addEventListener("input",()=>{ syncDials(); renderStandard(); if(m.id===c4Model) queue3D(); });   // "input" so color drags preview live
+    $("col-"+m.id).addEventListener("input",()=>{ pickedColor.set(m.id,$("col-"+m.id).value); syncDials(); renderStandard(); if(m.id===c4Model) queue3D(); });   // "input" so color drags preview live
   }
   for(const slot of ["a","b"]) $("blend-"+slot).addEventListener("change",()=>{ rollBlendSlot(slot); renderBlender(); });
   for(const id of ["blend-pos","blend-smooth"]) $(id).addEventListener("input",()=>{ syncBlendReadouts(); renderBlender(); });

@@ -95,7 +95,8 @@ Single-file tool plus `random/README.md`, the reference for every model (formula
   wording without Jon's go-ahead: it is reviewed by compliance. Keep the outputs described as hypothetical
   and simulated, never as forecasts.
 * **Colors:** each model's own color is an identity hint, not the only cue: every plot has a name label and
-  Overlay adds a marker shape. Overlay's first six layers use the checked `OVERLAY_COLORS`, and Core 5 has its
+  Overlay adds a marker shape. Overlay's first six layers use the checked `OVERLAY_COLORS`
+  (a color the visitor picked, `pickedColor`, always wins; the list swatches must match the plot), and Core 5 has its
   own checked palette; re-run the color check (rules below) if you change either.
 
 ## Icons
