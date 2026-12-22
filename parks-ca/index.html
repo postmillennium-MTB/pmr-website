@@ -1,38 +1,30 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="/favicon.ico">
-  <link rel="icon" type="image/png" href="/favicon-32x32.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <title>Canadian Bike Parks — Post Millennium Renaissance</title>
-  <meta name="description" content="30 lift-served bike parks across Canada, bilingual EN/FR, with a map, stats and a road-trip planner.">
-  <meta property="og:type" content="website">
-  <link rel="canonical" href="https://www.postmillenniumrenaissance.com/parks-ca/">
-  <meta property="og:url" content="https://www.postmillenniumrenaissance.com/parks-ca/">
-  <meta property="og:title" content="Canadian Bike Parks — Post Millennium Renaissance">
-  <meta property="og:description" content="30 lift-served bike parks across Canada, bilingual EN/FR, with a map, stats and a road-trip planner.">
-  <meta property="og:image" content="https://www.postmillenniumrenaissance.com/images/share/parks-ca.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Canadian Bike Parks — Post Millennium Renaissance">
-  <meta name="twitter:description" content="30 lift-served bike parks across Canada, bilingual EN/FR, with a map, stats and a road-trip planner.">
-  <meta name="twitter:image" content="https://www.postmillenniumrenaissance.com/images/share/parks-ca.jpg">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { height: 100%; overflow: hidden; background: #1C1A14; }
-    iframe { display: block; width: 100%; height: 100vh; border: none; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canadian Bike Parks — Post Millennium Renaissance</title>
+<!-- The old address of the Canadian bike parks guide. It moved to /canada/ in December 2026.
+     This page sends visitors on to /canada/, keeping any ?query and #hash.
+     Bookmarks, shared links and Pinkbike articles may use this address, sometimes with a #hash; the hash
+     is carried over, and the redirect also works when this page is opened inside an iframe.
+     Keep this file: removing it would break those links. -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://www.postmillenniumrenaissance.com/canada/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.postmillenniumrenaissance.com/canada/">
+<meta property="og:title" content="Canadian Bike Parks — Post Millennium Renaissance">
+<meta property="og:description" content="30 lift-served bike parks across Canada, bilingual EN/FR, with a map, stats and a road-trip planner.">
+<meta property="og:image" content="https://www.postmillenniumrenaissance.com/images/share/canada.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.postmillenniumrenaissance.com/images/share/canada.jpg">
+<meta http-equiv="refresh" content="0; url=/canada/">
+<script>location.replace('/canada/' + location.search + location.hash);</script>
+<style>body{font:16px system-ui,sans-serif;background:#1C1A14;color:#ECEAE4;display:grid;place-items:center;min-height:100vh;margin:0}a{color:#E0A070}</style>
 </head>
 <body>
-  <iframe src="https://postmillennium-mtb.github.io/Canada-mtb-parks/" title="Canadian Bike Parks" allow="web-share; clipboard-write" allowfullscreen></iframe>
-  <script>
-    document.querySelectorAll('iframe[src*="postmillennium-mtb.github.io"]').forEach(f => {
-      if (window.location.hash) f.src += window.location.hash;
-    });
-  </script>
-<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
+<p>Opening the Canadian bike parks guide&hellip; <a href="/canada/">Tap here if it doesn't open</a>.</p>
 </body>
 </html>

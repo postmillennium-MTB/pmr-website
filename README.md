@@ -20,16 +20,17 @@ confidence-tiered sourcing for anything factual.
 
 - `index.html` — homepage: hero, tool directory, about/advocacy sections.
 - One folder per tool/page (`atlas/`, `wheel-lab/`, `suspension-lab/`,
-  `roi/`, `geometry/`, `tire-sim/`, `parks-us/`, `parks-ca/`,
+  `roi/`, `geometry/`, `tire-sim/`, `usa/`, `canada/`,
   `trail-advocacy-atlas/`, `trail-partnership-atlas/`, `viscosity-ledger/`,
   `headwaters-ledger/`, `weagle/`, `pump-track/`, `metric-clock/`,
   `sports-popularity/`, `singletrack-density/`, `mtb-weight-price/`,
-  `MTB-inflation/`, `wheel-comparison-widget2/`, `maintenance/`, `bmx/`,
+  `MTB-inflation/`, `wheel-compare/`, `maintenance/`, `bmx/`,
   `dst/`, `1977/`, `autonomy-paradox/`, `studies/`, `stickers/`, `privacy/`,
   `JBike6/` (bicycle dynamics workbench), `dirt-bike/` (Red Dirt MX, a game; `dirtbike/` is a short-address redirect to it),
   `quill/` (The Quill and the Compass), `random/` (STOCHASTIC_OS), `changelog/`,
   `euro/`, `kiwi/`, `methodology/`; the root `autonomy-paradox.html` is only a redirect to
-  `autonomy-paradox/`, kept so the old link still opens),
+  `autonomy-paradox/`, kept so the old link still opens, and `parks-us/`, `parks-ca/` and
+  `wheel-comparison-widget2/` are redirects to `usa/`, `canada/` and `wheel-compare/` for the same reason),
   each with its own `index.html`.
 - `images/` — shared site assets, including the carpet texture (below).
 - `textures/` — twenty-eight recolorable background patterns (carpets and a tire tread from
