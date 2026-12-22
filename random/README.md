@@ -26,17 +26,17 @@ A line with no tag has not been checked at all.
 4. [Core 2 — the Formula Blender](#core-2--the-formula-blender)
 5. [Core 3 — the Algorithmic Forge](#core-3--the-algorithmic-forge)
 6. [Core 4 — the 3-D viewer](#core-4--the-3-d-viewer)
-   - [Core 5 — the Convergence Race](#core-5--the-convergence-race)
-   - [Share links](#share-links)
-7. [Copulas](#copulas)
-8. [Financial stochastic processes](#financial-stochastic-processes)
-9. [Related resources](#related-resources)
-10. [Shared numerical methods](#shared-numerical-methods)
-11. [Verification log](#verification-log)
-12. [Not yet included](#not-yet-included)
-13. [Adding a model](#adding-a-model)
-14. [Disclaimer](#disclaimer)
-15. [License](#license)
+7. [Core 5 — the Convergence Race](#core-5--the-convergence-race)
+8. [Share links](#share-links)
+9. [Copulas](#copulas)
+10. [Financial stochastic processes](#financial-stochastic-processes)
+11. [Related resources](#related-resources)
+12. [Shared numerical methods](#shared-numerical-methods)
+13. [Verification log](#verification-log)
+14. [Not yet included](#not-yet-included)
+15. [Adding a model](#adding-a-model)
+16. [Disclaimer](#disclaimer)
+17. [License](#license)
 
 ## Conventions used by the tool
 
@@ -54,7 +54,7 @@ A line with no tag has not been checked at all.
 - **Re-roll** picks a new random start. For the two models whose orbit is deterministic from a fixed start (Halvorsen, Tinkerbell) it instead picks a different stretch of the same orbit, so the picture still changes.
 - **Core 2** (blender), **Core 3** (forge) and **Core 4** (3-D viewer) are described below.
 - **On by default in Core 1:** Math.random and the Halton Sequence (random next to evenly spread). It was five models; a busy first view was hard to read. Core 2 starts with Logistic (A) and Lorenz (B).
-- **Core 1 layouts:** *Side by side* (the default) draws one labelled mini-plot per ticked model, each with its own axis range printed underneath. *Overlay* stacks them in one frame; each scatter model then gets its own dot shape as well as its color (circle, square, triangle, diamond, plus, bar), so layers can be told apart without relying on color. In Overlay every model is stretched to fill the frame, so positions are not on a common scale (the plot says so), except copulas under "Normal margins", which share one range.
+- **Core 1 layouts:** *Side by side* (the default) draws one labelled mini-plot per ticked model, each with its own axis range printed underneath. *Overlay* stacks them in one frame; each scatter model then gets its own dot shape (circle, square, triangle, diamond, plus, bar) and, for the first six layers, its own color from the `OVERLAY_COLORS` list instead of the model's own color. Those six were picked by search and checked against the plot background with all 15 pairs: worst pair ΔE 24.1 for normal vision and 12.6 under simulated color-blindness (limits 15 and 8), all at least 4.6:1 contrast. A seventh and later layer keeps its own color and repeats a shape; the note under the plot then suggests Side by side, where every model has its own labelled plot. The models' own colors (the swatches in the list, used in Side by side, Core 2 and Core 4) are identity hints only: checked pairwise, 24 of the 105 pairs among the 15 Core models fall below the limits, so they are never the only cue. In Overlay every model is stretched to fill the frame, so positions are not on a common scale (the plot says so), except copulas under "Normal margins", which share one range.
 - **Legend and single-out:** a chip per plotted model sits above the plot. Tap a chip (or a mini-plot) to single that model out: alone at full size in Side by side, with the others dimmed in Overlay. Tap again to return.
 - **Plain-English note:** every model has a one-sentence `note` in the `MODELS` registry, shown under the Core 1 plot for the model ticked or tapped last. The notes are summaries of the entries below; this file stays the reference.
 - **Middle-Square switch:** shown only while Middle-Square is ticked in Core 1 or selected in Core 2.
@@ -69,7 +69,7 @@ A line with no tag has not been checked at all.
 ### Core models
 
 #### Math.random (browser PRNG)
-- **What:** the generator built into the browser. In Chrome/V8 it has been xorshift128+ since V8 4.9.41 (Chrome 49); before that it was a weak multiply-with-carry generator. Firefox and Safari use their own generators, so the *exact* stream differs by browser. **[V]** <https://v8.dev/blog/math-random>
+- **What:** the generator built into the browser. In Chrome/V8 it has been xorshift128+ since V8 4.9.41 (Chrome 49); before that it used an older, weaker generator (its exact type was not confirmed here). The V8 blog notes that Firefox and Safari also moved to xorshift128+; seeding and implementation differ, so the *exact* stream still differs by browser. **[V]** <https://v8.dev/blog/math-random>
 - **Origin:** xorshift128+ — S. Vigna, "Further scramblings of Marsaglia's xorshift generators", *J. Comput. Appl. Math.* 315 (2017); arXiv:1404.0390. **[R]**
 - **In the tool:** `Math.random()` for both coordinates. No parameters.
 
@@ -81,13 +81,13 @@ A line with no tag has not been checked at all.
 
 #### Middle-Square (Von Neumann)
 - **Formula:** square a 6-digit state, pad to 12 digits, keep the middle six: `x' = ⌊x²/10³⌋ mod 10⁶`.
-- **Origin:** John von Neumann, c. 1946, described in "Various techniques used in connection with random digits", *Monte Carlo Method*, NBS Applied Mathematics Series 12 (1951). **[R]**
+- **Origin:** John von Neumann, c. 1946, described in "Various techniques used in connection with random digits", *Monte Carlo Method*, NBS Applied Mathematics Series 12 (1951), pp. 36–38. **[V]**
 - **Known flaw, reproduced here:** from the textbook seed 123456 the sequence reaches the fixed point **625000** after 145 steps (625000² = 390625000000, whose middle six digits are 625000) and stays there. **[N]**
 - **Switch:** *Reseed*, *Reseed + report* and *Pure* modes control what the tool does on collapse (see the in-page help).
 
 #### Xorshift Engine
 - **Formula:** xorshift32 — `x ^= x<<13; x ^= x>>>17; x ^= x<<5`.
-- **Origin:** G. Marsaglia, "Xorshift RNGs", *J. Statistical Software* 8(14), 2003. **[R]** The (13, 17, 5) triplet is from memory.
+- **Origin:** G. Marsaglia, "Xorshift RNGs", *J. Statistical Software* 8(14), 2003. **[R]** The (13, 17, 5) triplet matches the reference code shown on Wikipedia. **[V]**
 
 #### Logistic Map (Chaos)
 - **Formula:** `x' = r·x·(1−x)`, `r = 3.99`.
@@ -111,7 +111,7 @@ A line with no tag has not been checked at all.
 - **Formula:** base-2 digital net; point *n* from the Gray code of *n* and direction numbers. Dimension 1 is the van der Corput sequence; dimension 2 uses the primitive polynomial `x+1` with `m₁ = 1`, `m_i = 2m_{i−1} ⊕ m_{i−1}`.
 - **Origin:** I. M. Sobol', *USSR Comput. Math. Math. Phys.* 7(4) (1967) 86–112 **[R]**; direction numbers: S. Joe & F. Y. Kuo, *SIAM J. Sci. Comput.* 30(5) (2008) 2635–2654 **[V]** <https://web.maths.unsw.edu.au/~fkuo/sobol/>
 - **Check:** first points `(0,0) (0.5,0.5) (0.75,0.25) (0.25,0.75) (0.375,0.375)` match the standard sequence. **[N]**
-- **Finance link:** quasi-Monte Carlo in high-dimensional pricing — Paskov & Traub, *J. Portfolio Management* 22(1) (1995), pp. 113 ff. (CMO valuation, dimension up to 360; sources disagree on the last page). **[V]**. The advantage depends on effective dimension; it should not be quoted for a 2-D toy.
+- **Finance link:** quasi-Monte Carlo in high-dimensional pricing — Paskov & Traub, *J. Portfolio Management* 22(1) (1995), pp. 113 ff. (CMO valuation, dimension up to 360), pp. 113–120, DOI 10.3905/jpm.1995.409541. **[V]** <https://www.cs.columbia.edu/~traub/html/body_finderpublications.html>. The advantage depends on effective dimension; it should not be quoted for a 2-D toy.
 
 #### ⚙ R2 Sequence (golden-ratio lattice)
 - **Formula:** `x_n = {s₀ + n/φ₂}`, `y_n = {s₀ + n/φ₂²}`, `φ₂ = 1.32471795724…` (the plastic number, real root of `x³ = x + 1`), so `α₁ = 0.7548776662466927`, `α₂ = 0.5698402909980532`.
@@ -125,13 +125,13 @@ A line with no tag has not been checked at all.
 
 #### ⚙ Wichmann–Hill (3 combined LCGs)
 - **Formula:** `x' = 171x mod 30269`, `y' = 172y mod 30307`, `z' = 170z mod 30323`; output `{x/30269 + y/30307 + z/30323}`.
-- **Origin:** B. A. Wichmann & I. D. Hill, "Algorithm AS 183", *Applied Statistics* 31(2) (1982) 188–190. **[V]** (constants per <https://en.wikipedia.org/wiki/Wichmann%E2%80%93Hill>)
+- **Origin:** B. A. Wichmann & I. D. Hill, "An efficient and portable pseudo-random number generator" (Algorithm AS 183), *Applied Statistics* 31(2) (1982) 188–190. **[V]** (constants per <https://en.wikipedia.org/wiki/Wichmann%E2%80%93Hill>)
 - **Check:** output mean 0.499 over 100,000 draws. **[N]**
 
 #### ⚙ Mersenne Twister (MT19937)
 - **Formula:** 624-word state, recurrence with `m = 397`, matrix constant `0x9908B0DF`, standard tempering; default seed 5489. Period 2¹⁹⁹³⁷ − 1.
 - **Origin:** M. Matsumoto & T. Nishimura, "Mersenne Twister", *ACM TOMACS* 8(1) (1998) 3–30. **[V]** <https://en.wikipedia.org/wiki/Mersenne_Twister>
-- **Check:** first three 32-bit outputs for seed 5489 are `3499211612, 581869302, 3890346734`, matching the reference implementation. **[N]**
+- **Check:** first three 32-bit outputs for seed 5489 are `3499211612, 581869302, 3890346734`, reproduced here by a from-scratch C implementation of the reference algorithm (`mt19937ar` initialisation, twist and tempering) and by NumPy's `RandomState(5489)`. **[N]**
 - **Note:** looks like noise on a scatter plot; the lesson is that "looks random" is not the test. Known to fail some TestU01 linear-complexity tests and to be predictable from 624 outputs. **[V]**
 
 #### ⚙ PCG32 (permuted LCG)
@@ -190,7 +190,7 @@ Systems whose long-run behavior settles onto a bounded set with fractal structur
 
 #### ⚙ Ikeda Map (spiral attractor) — dial: dissipation *u*
 - **Formula:** `x' = 1 + u(x cos t − y sin t)`, `y' = u(x sin t + y cos t)`, `t = 0.4 − 6/(1 + x² + y²)`; `u = 0.9` (dial 0.6–0.99).
-- **Origin:** K. Ikeda, *Opt. Commun.* 30(2) (1979) 257–261; Ikeda, Daido & Akimoto, *Phys. Rev. Lett.* 45 (1980) 709. **[R]** Textbook values of *u* vary between 0.9 and 0.918 — **[R]**, unverified.
+- **Origin:** K. Ikeda, *Opt. Commun.* 30(2) (1979) 257–261 **[V]**; K. Ikeda, H. Daido & O. Akimoto, "Optical turbulence: chaotic behavior of transmitted light from a ring cavity", *Phys. Rev. Lett.* 45 (1980) 709–712 **[R]** (some reference lists give only two authors; check the APS page). Textbook values of *u* vary between 0.9 and 0.918 — **[R]**, unverified.
 
 #### ⚙ Chen Attractor (x–z) — dial: control parameter *c*
 - **Formula:** `x' = a(y − x)`, `y' = (c − a)x − xz + cy`, `z' = xy − bz`; `a = 35`, `b = 3`, `c = 28` (dial 20–28.4). RK4, step 0.002.
@@ -199,7 +199,7 @@ Systems whose long-run behavior settles onto a bounded set with fractal structur
 
 #### ⚙ Aizawa Attractor (x–z) — dial: offset *b*
 - **Formula:** `x' = (z − b)x − dy`, `y' = dx + (z − b)y`, `z' = c + az − z³/3 − (x² + y²)(1 + ez) + fz x³`; `a = 0.95`, `b = 0.7`, `c = 0.6`, `d = 3.5`, `e = 0.25`, `f = 0.1` (dial on *b*, 0.6–0.9). RK4, step 0.01.
-- **Origin:** **unverified.** The system circulates under the names Aizawa and Langford (W. F. Langford studied torus bifurcations in this family, 1984), and this parameter set is widely reproduced on graphics sites (for example Paul Bourke's attractor pages). No primary source was opened. **[R]**
+- **Origin:** the system is W. F. Langford's: MathWorld lists it as the Langford system, citing "Numerical studies of torus bifurcations" in *Numerical Methods for Bifurcation Problems* (Birkhäuser, 1984), pp. 285–295, and notes that the Aizawa attribution is questioned (Fleurantin & Mireles James, 2020). The equations above match MathWorld's form, and `a = 0.95, b = 0.7, c = 0.6, d = 3.5, e = 0.25, f = 0.1` is MathWorld's chaotic example. **[V]** <https://mathworld.wolfram.com/LangfordSystem.html> The tool keeps the name "Aizawa" because that is how the system is usually labelled on graphics sites.
 - **Check:** below `b ≈ 0.58` the orbit collapses to a fixed point (z range of zero); near 0.7 the Lyapunov estimate was small and positive (≈ 0.10); at 0.8 and above it was ≈ 0 (regular motion). **[N]** So "chaotic" here means weakly chaotic; the picture is mainly a sphere with a tube through it.
 
 #### ⚙ Chua Double Scroll (x–z) — dials: gain α, coupling β, orbit length
@@ -210,7 +210,7 @@ Systems whose long-run behavior settles onto a bounded set with fractal structur
 
 #### ⚙ Halvorsen Attractor (x–y) — dials: damping *a*, orbit length
 - **Formula:** `x' = −ax − 4y − 4z − y²`, `y' = −ay − 4z − 4x − z²`, `z' = −az − 4x − 4y − x²`; `a = 1.4` (dial 1.3–2.6). RK4, step 0.005. Fixed start `(−1.48, −1.51, 2.04)`; Re-roll discards a random number of extra steps (up to 20 time units) so each re-roll shows a different stretch of the same orbit.
-- **Origin:** presented in J. C. Sprott, *Elegant Chaos* (World Scientific, 2010), where it is named after Arne Dehli Halvorsen. **[R]**
+- **Origin:** presented in J. C. Sprott, *Elegant Chaos* (World Scientific, 2010), where it is named after Arne Dehli Halvorsen; equations and `a = 1.4` match MathWorld and a parameter catalogue. **[V]** <https://mathworld.wolfram.com/HalvorsenSystem.html>
 - **Parameter conflict, resolved numerically:** sources quote `a = 1.4` and `a = 1.89`. At `a = 1.4` the Lyapunov estimate was clearly positive (0.49 after a long transient); at `a = 1.89` it was ≈ 0, so the orbit is regular. The tool uses 1.4. **[N]** Below about `a = 1.2` the orbit ran away to infinity in a test; the tool restarts a runaway orbit instead of plotting it.
 
 #### ⚙ Lü Attractor (x–z) — dials: control parameter *c*, orbit length
@@ -220,7 +220,7 @@ Systems whose long-run behavior settles onto a bounded set with fractal structur
 
 #### ⚙ Burke–Shaw Attractor (x–z) — dials: drive *V*, orbit length
 - **Formula:** `x' = −s(x + y)`, `y' = −y − s·x·z`, `z' = s·x·y + V`; `s = 10`, `V = 4.272` (dial 3–8). RK4, step 0.002.
-- **Origin:** **unverified.** The system is attributed to R. Shaw, "Strange attractors, chaotic behavior, and information flow", *Z. Naturforsch.* 36a (1981) 80–112 **[R]**; the "Burke" in the name was not traced. The parameter set is as commonly quoted, recalled.
+- **Origin:** Paul Bourke's page credits the system to Bill Burke and Robert Shaw, gives `s = 10`, `V = 4.272`, and cites R. Shaw, "Strange attractors, chaotic behavior, and information flow", *Z. Naturforsch.* 36a (1981) 80–112. **[V]** <https://paulbourke.net/fractals/burkeshaw/> The paper itself was not opened, the equations on Bourke's page are an image, and other sites use different values of `V` (10 and 13), so the parameter set rests on that one page. **[R]**
 - **Check:** Lyapunov estimate ≈ 0 (regular) for `V = 2–3`, positive from `V = 4` (0.48) and at the classic 4.272 (0.71); weaker between 5 and 6 (0.09) and 0.64 at 8. The orbit stayed bounded (|coordinates| < 6) across the dial for 40 random starts. **[N]**
 
 #### ⚙ Rabinovich–Fabrikant (x–y) — dials: gain *γ*, orbit length
@@ -229,34 +229,34 @@ Systems whose long-run behavior settles onto a bounded set with fractal structur
 - **Fragile by nature:** at `α = 1.1` the Lyapunov estimate was 0.22 at `γ = 0.87`, 0.15 at 0.85 and 0.8, and ≈ 0 (regular) at 0.75 and below. With the fixed start the orbit ran away to infinity for `γ ≥ 0.9` and for `α ≤ 1.0`, and from two of the three other starting points tried, even at the classic values. The dial therefore stops at 0.87, and a runaway restarts from the fixed start. Halving the step to 0.0005 gave identical extents, so 0.002 is adequate. A second quoted set, `α = 0.14, γ = 0.10`, was only marginally chaotic in the test (0.014) and is not used. **[N]**
 
 #### ⚙ Dadras Attractor (x–y) — dials: parameter *c*, parameter *e*, orbit length
-- **Formula:** `x' = y − ax + byz`, `y' = cy − xz + z`, `z' = dxy − ez`; `a = 3`, `b = 2.7`, `c = 1.7`, `d = 2`, `e = 9` (dials: *c* 1.5–2.1; *e* 6–11.5). RK4, step 0.005.
+- **Formula:** `x' = y − ax + byz`, `y' = cy − xz + z`, `z' = dxy − ez`; `a = 3`, `b = 2.7`, `c = 1.7`, `d = 2`, `e = 9` (dials: *c* 1.5–2.1; *e* 6–11.5). RK4, step 0.005. The equations match MathWorld's Dadras system. **[V]** <https://mathworld.wolfram.com/DadrasSystem.html> MathWorld's example uses `c = 4.7` (its last parameter is named *h*); several other sources use `c = 1.7`. Which of the two the 2009 paper prints was not checked, so this set is not called "the published set"; it is chaotic in the test below.
 - **Origin:** S. Dadras & H. R. Momeni, "A novel three-dimensional autonomous chaotic system generating two, three and four-scroll attractors", *Phys. Lett. A* 373(40) (2009) 3637–3642. **[R]** Equation form and parameter set recalled.
-- **Check:** at the published set the Lyapunov estimate was positive: 0.48 at step 0.01 and 0.41 at 0.005 (the estimate depends on the step, so treat it as "clearly chaotic", not as a precise value). Varying one parameter at a time by ±15–30 % stayed chaotic for *a*, *b* and *d*; *c* was ≈ 0 at 1.2–1.45, 0.41 at 1.7, 0.63 at 1.96 and regular (−0.84) at 2.2; *e* was 0.50 at 6.3, 0.60 at 7.7, 0.41 at 9, 0.08 at 10.4 and ≈ 0 at 11.7. **[N]**
-- **A different parameter set:** the third-party viewer listed under Related resources shows the Dadras attractor with `a = 2.6, b = 2.7, c = 2.8, d = 3.0, e = 7.4`. In the equation form above that set was *not* chaotic in a test (Lyapunov estimate −2.0 at step 0.01 and −0.69 at 0.005). The site's equation form may differ from this one, so this says nothing about the site; it is the reason this tool uses the published set above. **[N]**
+- **Check:** at this set the Lyapunov estimate was positive: 0.48 at step 0.01 and 0.41 at 0.005 (the estimate depends on the step, so treat it as "clearly chaotic", not as a precise value). Varying one parameter at a time by ±15–30 % stayed chaotic for *a*, *b* and *d*; *c* was ≈ 0 at 1.2–1.45, 0.41 at 1.7, 0.63 at 1.96 and regular (−0.84) at 2.2; *e* was 0.50 at 6.3, 0.60 at 7.7, 0.41 at 9, 0.08 at 10.4 and ≈ 0 at 11.7. **[N]**
+- **A different parameter set:** the third-party viewer listed under Related resources shows the Dadras attractor with `a = 2.6, b = 2.7, c = 2.8, d = 3.0, e = 7.4`. In the equation form above that set was *not* chaotic in a test (Lyapunov estimate −2.0 at step 0.01 and −0.69 at 0.005). The site's equation form may differ from this one, so this says nothing about the site; it is the reason this tool uses the set above. **[N]**
 
 #### ⚙ Rikitake Dynamo (x–z) — dials: damping *μ*, asymmetry *a*, orbit length
 - **Formula:** `x' = −μx + yz`, `y' = −μy + (z − a)x`, `z' = 1 − xy`; `μ = 1`, `a = 5` (dials: *μ* 0.6–2.8; *a* 2–8). RK4, step 0.01.
-- **Origin:** T. Rikitake, "Oscillations of a system of disk dynamos", *Math. Proc. Cambridge Philos. Soc.* 54(1) (1958) 89–105, a toy model of the reversals of the Earth's magnetic field; its chaotic behavior was recognized later (A. E. Cook & P. H. Roberts, 1970). **[R]** Several parameter sets are quoted (for example `μ = 1, a = 5` and `μ = 2, a = 5`); both were chaotic in the test, and `μ = 1, a = 5` was used. The geomagnetic reading is an analogy, not a claim that this model describes the Earth.
+- **Origin:** T. Rikitake, "Oscillations of a system of disk dynamos", *Math. Proc. Cambridge Philos. Soc.* 54(1) (1958) 89–105, a toy model of the reversals of the Earth's magnetic field; its chaotic behavior was recognized later (A. E. Cook & P. H. Roberts, "The Rikitake two-disc dynamo system", *Proc. Camb. Philos. Soc.* 68 (1970) 547–569). **[V]** Rikitake's own paper: **[V]** via a later reference list. Several parameter sets are quoted (for example `μ = 1, a = 5` and `μ = 2, a = 5`); both were chaotic in the test, and `μ = 1, a = 5` was used. The geomagnetic reading is an analogy, not a claim that this model describes the Earth.
 - **Check:** Lyapunov estimate 0.20 at `μ = 1`, 0.14 at 1.5, 0.12 at 2, ≈ 0 (regular) at 0.5 and at 3; across `a = 2–8` (at μ = 1–2) it was 0.07–0.19. The sign of *x* flipped 21 times over the 1,500 default points. **[N]**
 
 #### ⚙ Sprott Jerk Flow, quadratic (x–y) — dials: damping *A*, orbit length
 - **Formula:** `x''' = −A·x'' + (x')² − x`, written as `x' = y`, `y' = z`, `z' = −Az + y² − x`; `A = 2.017` (dial 2.017–2.07). RK4, step 0.01. Fixed start `(−1, 0, 0)`; Re-roll discards a random number of extra steps.
-- **Origin:** J. C. Sprott, "Some simple chaotic flows", *Phys. Rev. E* 50(2) (1994) R647–R650 **[R]**; the equation and `A = 2.017` as listed on Sprott's page <https://sprott.physics.wisc.edu/chaos/comchaos.htm> **[V]**. Also in J. C. Sprott, *Elegant Chaos* (World Scientific, 2010). **[R]**
+- **Origin:** J. C. Sprott, "Simplest dissipative chaotic flow", *Phys. Lett. A* 228 (1997) 271–274: the equation `x‴ + A·x″ − (x′)² + x = 0` (the same system as above) with period-doubling chaos for 2.017 < A < 2.082, as listed on Sprott's pages. **[V]** <https://sprott.physics.wisc.edu/pubs/paper227.htm> <https://sprott.physics.wisc.edu/chaos/comchaos.htm> His earlier survey of 19 quadratic flows is J. C. Sprott, "Some simple chaotic flows", *Phys. Rev. E* 50(2) (1994) R647–R650 **[V]** (not checked whether this system is among them); see also *Elegant Chaos* (World Scientific, 2010). **[R]** An earlier version of this file cited the 1994 paper for this equation.
 - **Check, and a warning:** the basin is tiny. From 14 other starting points (including small offsets from the origin) the orbit ran away to infinity; from `(−1, 0, 0)` it stayed bounded only for `A ≥ 2.017` (it ran away at 2.01 and below). The Lyapunov estimate was 0.054 at 2.017, 0.043 at 2.02, 0.049 at 2.03, 0.022 at 2.05 and ≈ 0 from 2.08. **[N]** The chaos is weak, and the plotted attractor is a set of nested loops; this is a famous system more than a spectacular picture.
 
 #### ⚙ Sprott Jerk Flow, piecewise-linear (x–y) — dials: damping *A*, orbit length
 - **Formula:** `x''' + A·x'' + x' − |x| + 1 = 0`, i.e. `x' = y`, `y' = z`, `z' = −Az − y + |x| − 1`; `A = 0.6` (dial 0.56–0.66). RK4, step 0.01. Only a single absolute value, no products.
-- **Origin:** J. C. Sprott, "Simplest dissipative chaotic flow", *Phys. Lett. A* 228 (1997) 271–274. **[R]** The research pass quoted this system with the opposite sign on the `|x|` and constant terms; that form is the same system reflected through the origin (`x, y, z → −x, −y, −z`), which a test confirmed gives identical dynamics with mirrored coordinates. **[N]**
+- **Origin:** **not traced to a paper.** The 1997 *Phys. Lett. A* paper cited earlier is the quadratic flow above, not this one. Sprott's pages list a related single-absolute-value jerk flow, `x‴ = A·x″ − x′ + |x| − 1` (opposite sign on the *A* term), at <https://sprott.physics.wisc.edu/chaos/abschaos.htm>; candidate sources are J. C. Sprott, "Some simple chaotic jerk functions", *Am. J. Phys.* 65 (1997) 537, and Linz & Sprott, *Phys. Lett. A* 259 (1999), neither confirmed to contain this exact form. The form here was reflected through the origin (`x, y, z → −x, −y, −z`), which a test confirmed gives identical dynamics with mirrored coordinates. **[N]** The parameter window below was found numerically here; nothing was compared with a published value. **[R]**
 - **Check:** Lyapunov estimate 0.064 at `A = 0.58`, 0.036 at 0.60, 0.059 at 0.62, and ≈ 0 at 0.55, 0.65 and 0.68. The orbit stayed bounded from all four starts tried for `A = 0.55–0.68` and ran away at 0.4–0.5 from some. **[N]** Weak chaos in a narrow window.
 
 #### ⚙ Clifford Attractor — dials: *a*, *b*, *c*, *d*
 - **Formula:** `x' = sin(a·y) + c·cos(a·x)`, `y' = sin(b·x) + d·cos(b·y)`; `(a, b, c, d) = (−1.4, 1.6, 1.0, 0.7)`. Dials: *a* −1.85 to −1.3, *b* 1.55–2.1, *c* 0.6–1.4, *d* 0.3–1.1.
-- **Origin:** named for Clifford A. Pickover, *Chaos in Wonderland* (St. Martin's Press, 1994); the parameter set is the one widely reproduced from Paul Bourke's attractor pages. **[R]**
+- **Origin:** Paul Bourke's page gives the equations and `(−1.4, 1.6, 1.0, 0.7)` and says only "attributed to Cliff Pickover"; the source book was not identified. **[V]** <https://paulbourke.net/fractals/clifford/>
 - **Check:** Lyapunov estimate 0.29 at the classic values; positive across the dial ranges (for example 0.39 at *a* = −1.8, 0.31 at *b* = 1.8, 0.43 at *c* = 1.3, 0.25–0.36 across *d*), ≈ 0 at *a* = −1.2, and negative at *b* = 1.2–1.4 and *c* = 0.4 (just outside the ranges). **[N]** With only 1,500 points the filigree is sparse; renderers that accumulate millions of points show far more detail.
 
 #### ⚙ de Jong Attractor — dials: *a*, *b*, *c*, *d*
 - **Formula:** `x' = sin(a·y) − cos(b·x)`, `y' = sin(c·x) − cos(d·y)`; `(a, b, c, d) = (1.641, 1.902, 0.316, 1.525)`. Dials: *a* 1.2–2.0, *b* 1.5–2.3, *c* 0.1–1.2, *d* 1.5–1.9.
-- **Origin:** attributed to Peter de Jong and popularized in Pickover's *Chaos in Wonderland* (1994). **[R]** Parameter set recalled.
+- **Origin:** Paul Bourke's page gives the equations and `(1.641, 1.902, 0.316, 1.525)`; it says the attractor first appeared in A. K. Dewdney's *Scientific American* "Computer Recreations" column (July 1987) and is named for Peter de Jong. **[V]** <https://paulbourke.net/fractals/peterdejong/> An earlier version of this file tied it to Pickover's *Chaos in Wonderland*; no source for that was found.
 - **Check:** Lyapunov estimate 0.28 at the classic values; 0.16–0.28 across *a*, 0.22–0.28 across *b*, 0.17–0.33 across *c*, and 0.28–0.32 across *d* from 1.525 to 1.9 (it was −0.06 at *d* = 1.4 and 0.13 at 1.2, outside the range). **[N]**
 
 #### ⚙ Lozi Map (piecewise-linear Hénon) — dials: *a*, *b*
@@ -271,7 +271,7 @@ Systems whose long-run behavior settles onto a bounded set with fractal structur
 
 #### ⚙ Tinkerbell Map — dials: parameter *a*, parameter *b*
 - **Formula:** `x' = x² − y² + ax + by`, `y' = 2xy + cx + dy`; `a = 0.9`, `b = −0.6013`, `c = 2`, `d = 0.5`; start `(−0.72, −0.64)`; dials on *a* (0.75–0.9) and *b* (−0.45 to −0.6013). Re-roll discards a random number of extra iterations (up to 3,000), a different stretch of the same deterministic orbit.
-- **Origin:** the name comes from K. T. Alligood, T. D. Sauer & J. A. Yorke, *Chaos: An Introduction to Dynamical Systems* (Springer, 1997). **[R]** Parameters as commonly quoted, recalled.
+- **Origin:** the name appears in K. T. Alligood, T. D. Sauer & J. A. Yorke, *Chaos: An Introduction to Dynamical Systems* (Springer, 1996; some sources say 1997). **[R]** The parameter set is credited by secondary sources to H. E. Nusse & J. A. Yorke, *Dynamics: Numerical Explorations* (1994). **[R]**
 - **Check:** the attractor has a very small basin: from the standard start the orbit stayed bounded for `a ≤ 0.9` and escaped for `a ≥ 0.91`, and for `b ≤ −0.61`. The Lyapunov estimate was positive across `a = 0.75–0.9` (0.14–0.21). **[N]** The dials therefore stop at *a* = 0.9 and *b* = −0.6013. All four corners of the (*a*, *b*) dial rectangle stayed bounded in a test. **[N]**
 
 ---
@@ -348,13 +348,13 @@ Every plot has a share button (Lucide `origami`). It copies a link that reopens 
 
 ## Copulas
 
-Copula models are plotted on uniform margins, except the Gaussian (standard-normal margins) and Student-t (t₄ margins) copulas. Sklar's theorem (A. Sklar, 1959) **[R]** is the reason a joint distribution can be split into margins plus a copula.
+Copula models are plotted on uniform margins, except the Gaussian (standard-normal margins) and Student-t (t₄ margins) copulas. Sklar's theorem (A. Sklar, "Fonctions de répartition à *n* dimensions et leurs marges", *Publ. Inst. Statist. Univ. Paris* 8 (1959) 229–231) **[V]** is the reason a joint distribution can be split into margins plus a copula.
 
 ### Core models
 
 #### Gaussian Copula (ρ = 0.8)
 - **Formula:** `(z₁, ρ·z₁ + √(1−ρ²)·z₂)` from two standard normals; no tail dependence for |ρ| < 1.
-- **Origin / finance link:** D. X. Li, "On default correlation: a copula function approach", *J. Fixed Income* 9(4) (2000) 43–54 **[R]**; critique: F. Salmon, "Recipe for disaster: the formula that killed Wall Street", *Wired* (2009) **[R]** (not opened).
+- **Origin / finance link:** D. X. Li, "On default correlation: a copula function approach", *J. Fixed Income* 9(4) (2000) 43–54 **[R]**; critique: F. Salmon, "Recipe for disaster: the formula that killed Wall Street", *Wired* (February 2009) **[V]** (article not opened; title and date confirmed).
 
 #### Student-t Copula (ν = 4)
 - **Formula:** correlated normals divided by `√(χ²_ν/ν)`. Lower/upper tail dependence `λ = 2·t_{ν+1}(−√((ν+1)(1−ρ)/(1+ρ)))`.
@@ -387,14 +387,14 @@ Sampling for the Archimedean families uses one template (Marshall & Olkin 1988 *
 - **Formula:** `C(u,v) = 1 − [(1−u)^θ + (1−v)^θ − (1−u)^θ(1−v)^θ]^{1/θ}`, `θ ≥ 1`; upper-tail dependence `2 − 2^{1/θ}`; `τ = 1 − 4·Σ_{k≥1} 1/(k(θk+2)(θ(k−1)+2))`.
 - **Origin:** H. Joe, *J. Multivariate Analysis* 46(2) (1993) 262–282. **[R]** Sibuya distribution: M. Sibuya, *Ann. Inst. Statist. Math.* 31 (1979) 373–390. **[R]**
 - **Sampling:** `V ~ Sibuya(1/θ)`, `ψ(t) = 1 − (1 − e^{−t})^{1/θ}`. The Sibuya tail is heavy; the code searches exactly to 200 and uses the power-law tail beyond (a small approximation in the far tail).
-- **Check:** simulated τ = 0.519 vs 0.518 from the series at θ = 3. **[N]**
+- **Check:** simulated τ = 0.519 vs 0.518 from the series at θ = 3. **[N]** The series was also compared with the closed form `τ = 1 + 2/(2−θ)·[ψ(2) − ψ(2/θ+1)]` (ψ the digamma function, attributed to Joe 2014): 0.517963 vs 0.517963 at θ = 3, agreeing to 2×10⁻⁷. **[N]**
 
 #### ⚙ Survival Clayton (upper tail) — dial: Kendall's τ
 - **Formula:** Clayton rotated 180°: `(1−U, 1−V)`, `θ = 2τ/(1−τ)`. Upper-tail dependence `2^{−1/θ}`.
 - **Origin:** standard rotation; see R. B. Nelsen, *An Introduction to Copulas*, 2nd ed. (Springer, 2006). **[R]**
 
 #### ⚙ Marshall–Olkin (common-shock ridge) — dial: common-shock share α
-- **Formula:** independent shocks `Z₁, Z₂ ~ Exp(1−α)` and a common shock `Z₁₂ ~ Exp(α)`; `X = min(Z₁, Z₁₂)`, `Y = min(Z₂, Z₁₂)`; plot `(e^{−X}, e^{−Y})`. Margins are uniform. Singular component on the diagonal with mass `α/(2−α)`; upper-tail dependence `α`.
+- **Formula:** independent shocks `Z₁, Z₂ ~ Exp(1−α)` and a common shock `Z₁₂ ~ Exp(α)`; `X = min(Z₁, Z₁₂)`, `Y = min(Z₂, Z₁₂)`; plot `(e^{−X}, e^{−Y})`. Margins are uniform. Singular component on the diagonal with mass `α/(2−α)`; upper-tail dependence `α`. Both follow from the construction (`P(Z₁₂ < min(Z₁, Z₂)) = α/(α + 2(1−α))`); no source stating them for this parametrisation was found. **[R]**
 - **Origin:** A. W. Marshall & I. Olkin, "A multivariate exponential distribution", *JASA* 62(317) (1967) 30–44. **[R]**
 - **Check:** diagonal mass 0.424 vs 0.429 at α = 0.6, and 0.3335 vs 0.3333 at α = 0.5. **[N]**
 
@@ -408,13 +408,13 @@ Sampling for the Archimedean families uses one template (Marshall & Olkin 1988 *
 
 Time-step models use 252 steps per year unless noted. Simulated paths illustrate model behavior; they are not forecasts.
 
-**Hidden by default.** The whole financial group (its Core 1 rows, its Advanced-menu switches and its Core 2 choices) is hidden until you press *Add financial stochastic models…* at the bottom of the page (above the legal disclaimer) and accept a six-point disclaimer: education only; no advice; no firm affiliation; hypothetical, simulated results; no reliance for trading, allocation or private-debt analysis; "as is". The OK button stays disabled until the *I agree* box is ticked. Acceptance lasts for the browser tab's session (`sessionStorage`, key `pmrFinanceAccepted`); *Hide financial stochastic models* removes the models again and a new accept is required. Core 2 defaults to Logistic (A) and Lorenz (B) so it works while the group is hidden. The six points live in `FIN_TERMS` in `index.html`. Two sentences go beyond the original wording (no advisory or fiduciary relationship; no representation that any investor would achieve similar results) and can be removed. A one-line notice (*Educational simulation only: hypothetical results, not investment advice*) sits between Core 1 and Core 2 and links to the full disclaimer in the footer.
+**Hidden by default.** The whole financial group (its Core 1 rows, its Advanced-menu switches and its Core 2 choices) is hidden until you press *Add financial stochastic models…* at the bottom of the page (above the legal disclaimer) and accept a six-point disclaimer: education only; no advice; no firm affiliation; hypothetical, simulated results; no reliance for trading, allocation or private-debt analysis; "as is". The OK button stays disabled until the *I agree* box is ticked. Acceptance lasts for the browser tab's session (`sessionStorage`, key `pmrFinanceAccepted`); *Hide financial stochastic models* removes the models again and a new accept is required. Core 2 defaults to Logistic (A) and Lorenz (B) so it works while the group is hidden. The six points live in `FIN_TERMS` in `index.html`. A one-line notice (*Educational simulation only: hypothetical results, not investment advice*) sits between Core 1 and Core 2 and links to the full disclaimer in the footer.
 
 ### Core models
 
 #### Geometric Brownian (GBM)
 - **Formula:** `dS = μS dt + σS dW`; here `μ = 5 %`, `σ = 20 %`, exact log-step.
-- **Origin:** P. A. Samuelson, *Industrial Management Review* 6(2) (1965) 41–49; F. Black & M. Scholes, *J. Political Economy* 81(3) (1973) 637–654. **[R]**
+- **Origin:** P. A. Samuelson, "Rational theory of warrant pricing", *Industrial Management Review* 6(2) (1965) 13–39 (geometric Brownian motion for prices; the same issue holds his "Proof that properly anticipated prices fluctuate randomly", pp. 41–49); F. Black & M. Scholes, *J. Political Economy* 81(3) (1973) 637–654. **[R]**
 
 #### Vasicek (Mean Reverting)
 - **Formula:** `dr = κ(θ − r)dt + σ dW`; `κ = 0.1`, `θ = 5 %`, `σ = 2 %`.
@@ -438,7 +438,7 @@ Time-step models use 252 steps per year unless noted. Simulated paths illustrate
 
 #### ⚙ Hawkes Process (self-exciting intensity) — dial: branching ratio *n*
 - **Formula:** `λ(t) = μ + Σ α·e^{−β(t−tᵢ)}`; `μ = 1`, `β = 1`, `α = n·β`; the plotted line is `λ(t)`. Mean rate `μ/(1−n)`. Simulated by Ogata thinning.
-- **Origin:** A. G. Hawkes, *Biometrika* 58(1) (1971) 83–90; Y. Ogata, *IEEE Trans. Information Theory* 27(1) (1981) 23–31 (thinning). **[R]** Finance survey: E. Bacry, I. Mastromatteo & J.-F. Muzy, "Hawkes processes in finance", *Market Microstructure and Liquidity* 1(1) (2015); arXiv:1502.04592. **[V]**
+- **Origin:** A. G. Hawkes, *Biometrika* 58(1) (1971) 83–90; Y. Ogata, *IEEE Trans. Information Theory* 27(1) (1981) 23–31 (thinning). **[R]** Finance survey: E. Bacry, I. Mastromatteo & J.-F. Muzy, "Hawkes processes in finance", *Market Microstructure and Liquidity* 1(1) (2015) (journal details not confirmed); arXiv:1502.04592. **[V]**
 - **Check:** mean intensity 3.31 vs 3.33 theoretical at *n* = 0.7 over 40 paths. **[N]**
 
 #### ⚙ Regime Switching (calm / stress) — dial: stress persistence
@@ -454,12 +454,12 @@ Time-step models use 252 steps per year unless noted. Simulated paths illustrate
 
 #### ⚙ Variance Gamma (pure-jump Lévy) — dial: time-change variance ν
 - **Formula:** log-price `X_t = θ·G_t + σ·W(G_t)` with gamma time change `G` (mean 1, variance ν per unit time); `θ = −0.1`, `σ = 0.2`, `r = 5 %`; martingale correction `ω = ln(1 − θν − σ²ν/2)/ν`.
-- **Origin:** D. B. Madan & E. Seneta, *J. Business* 63(4) (1990) 511–524; D. B. Madan, P. P. Carr & E. C. Chang, *European Finance Review* 2(1) (1998) 79–105. **[R]**
+- **Origin:** D. B. Madan & E. Seneta, *J. Business* 63(4) (1990) 511–524; D. B. Madan, P. P. Carr & E. C. Chang, *European Finance Review* 2(1) (1998) 79–105 (the journal was later renamed *Review of Finance*). **[V]**
 - **Check:** variance of log increments 1.635e-4 vs 1.667e-4 expected `(σ² + θ²ν)·dt`. **[N]**
 
 #### ⚙ Kou Jump-Diffusion (asymmetric jumps) — dial: jump intensity λ
 - **Formula:** GBM plus Poisson jumps with double-exponential size: up with probability `p = 0.4`, mean `1/η₁ = 10 %`; down with probability `0.6`, mean `1/η₂ = 20 %`; `σ = 16 %`, `μ = 10 %`. Compensator `κ = p·η₁/(η₁−1) + (1−p)·η₂/(η₂+1) − 1`.
-- **Origin:** S. G. Kou, "A jump-diffusion model for option pricing", *Management Science* 48(8) (2002) 1086–1101. **[R]** The parameter set is recalled from the paper's example and should be verified.
+- **Origin:** S. G. Kou, "A jump-diffusion model for option pricing", *Management Science* 48(8) (2002) 1086–1101. **[R]** A secondary source (arXiv:1610.03086, §5.4) attributes `σ = 0.16`, `p = 0.4`, `η₁ = 10`, `η₂ = 5` to Kou's own example **[V]**; `μ = 10 %` and the rest were not confirmed. **[R]**
 - **Check:** the compensator by simulation, −0.0554, vs −0.0556 from the formula. **[N]**
 
 #### ⚙ CIR Short Rate (stays positive) — dial: volatility σ
@@ -495,11 +495,13 @@ Run during the build that added the Advanced models (headless browser plus a sep
 - Copula samplers reproduce their theoretical Kendall's τ (Gumbel, Clayton, Frank, Joe) and the Marshall–Olkin diagonal mass.
 - The stochastic financial models reproduce their theoretical moments (Hawkes mean rate, GJR volatility, variance-gamma increment variance, Student-t volatility, Kou compensator, regime variance).
 - Every dial's default position reproduces its stated classic value.
-- All advanced models (42 at the last count) returned 1,500 finite points when they were added (29 at the time of this check); the five attractors added later (Chen, Aizawa, Chua, Halvorsen, Tinkerbell) were also checked across every dial position.
+- All 42 Advanced models return 1,500 finite points (checked in batches as they were added, and every dial position for the later attractors).
 - Sprott (two flows), Clifford, de Jong, Lozi, Gingerbreadman, Duffing and the double pendulum: every dial at 0 / 50 / 100 % over 25 random re-roll seeds was finite and bounded, and every default reproduced its classic value. The Lozi corners were tested separately.
 - Dadras and Rikitake: all dial positions (0 / 50 / 100 %) over 40 random re-roll seeds were finite and bounded (largest coordinate seen 31.9 and 11.5), and every default reproduced its classic value.
 - Lü, Burke–Shaw and Rabinovich–Fabrikant were run at every dial position (0 / 50 / 100 %) for 40 random re-roll seeds each: all finite, none ran away (largest coordinate seen 70.6 for Lü, 5.5 for Burke–Shaw, 2.4 for Rabinovich–Fabrikant), and every default reproduced its classic value.
 - When the extra attractor dials and Core 4 were added, every dial of every model was run at 0 %, 50 % and 100 % in both its 2-D and 3-D form (all finite, 1,500 points), and every dial's default reproduced its classic value.
+
+- **Citation check, 22 December 2026:** every journal citation, equation form and parameter set in this file was searched online against publisher pages, Crossref, RePEc, MathWorld, Wikipedia and the authors' pages. About 100 items were confirmed and re-tagged **[V]**. Corrections made: the Sprott quadratic flow is from his 1997 paper, not the 1994 one; the Sprott piecewise-linear flow's source was not found and the wrong citation was removed; Aizawa is Langford's system; the Clifford and de Jong book attributions were dropped; Dadras `c = 1.7` is no longer called "the published set"; Paskov & Traub pages, the Wichmann–Hill title, the Ikeda reference, Salmon, Sklar and the Samuelson GBM paper were completed. Still unchecked: most **[R]** attributions to papers that could not be opened (for example Chen's `c ∈ [20, 28.4]` range, Rikitake's own paper, Marshall–Olkin diagonal mass), and no [N] numeric result was re-run, except the Mersenne Twister outputs (reproduced from scratch).
 
 **What this does *not* show:** that any citation is correct, that a published parameter set was recalled correctly, or that the models are suitable for any real-world purpose.
 
@@ -509,14 +511,17 @@ Candidates from the research pass that are **not** implemented (3-D views for th
 
 ## Adding a model
 
-1. Write a generator returning 1,500 `{x, y}` points (use `makeRng(simSeed)` for anything random).
-2. Add one entry to `MODELS` in `index.html`. Set `adv: true` to put it in the Advanced menu. Add `dials` for a parameter slider, and a one-sentence plain-English `note` (shown under the Core 1 plot).
-3. Add its published constants (with a comment pointing here) to the tuning-constants block.
-4. Add an entry to this file with the formula, origin, and a confidence tag. Run a numeric check before tagging anything **[N]**.
+1. **Generator.** Write a function returning 1,500 `{x, y}` points. Anything random uses `makeRng(simSeed)`, never `Math.random`, so dial drags morph the picture and share links reproduce it (copy the pattern of a nearby model). Continuous flows use `integrateFlow` (RK4 with the runaway restart).
+2. **Registry entry.** Add one entry to `MODELS` in `index.html`: `id`, `cat` (`seq`, `att`, `cop` or `fin`), `name`, a one-sentence plain-English `note`, `type` (scatter or line), `color`, `gen`. Add `adv: true` to put it in the Advanced menu. Optional: `dials` (each with `weak`, `strong`, `classic`, `fmt`, and `log` or `only2d` where needed, so the slider starts at the classic value); `gen3` plus `proj` to give it a 3-D form in Core 4; `defA` / `defB` to make it a Core 2 default.
+3. **Constants.** Add the published constants to the tuning-constants block, with a comment pointing to this file. Use literals inside `MODELS` for dial values (the registry is evaluated before the constants).
+4. **Color.** Pick a color with at least 3:1 contrast against the plot background that is not close to an existing one. Overlay uses its own checked palette (`OVERLAY_COLORS`) for the first six layers, so a new model's color does not affect it. Every plot also carries a name label, and Overlay adds a marker shape, so color is never the only cue.
+5. **Financial models.** A model with `cat: "fin"` is hidden behind the disclaimer gate automatically. After adding one, check that it stays out of Core 1, the Advanced menu, Core 2, Surprise me and share links until the disclaimer is accepted.
+6. **Tests.** Check that the model returns 1,500 finite points at every dial position (0 / 50 / 100 %) over many re-roll seeds, that the default reproduces the classic value, that it does not run away, and that a share link round-trips. Run a numeric check against a published value or a theoretical identity before tagging anything **[N]**.
+7. **This file.** Add an entry with the formula, parameters, origin and a confidence tag, and update the counts in the Verification log.
 
 ## Disclaimer
 
-**LEGAL & EDUCATIONAL DISCLAIMER:** Stochastic OS and all mathematical models, generators, and visualizers hosted on Post Millennium Renaissance are provided strictly for educational, experimental, and academic purposes. The outputs of these stochastic processes, copulas, and Monte Carlo simulations do not constitute financial, investment, legal, or tax advice. Furthermore, these tools are independent, personal software projects. They do not represent the views, strategies, risk management frameworks, or fiduciary recommendations of any registered investment advisor, alternative investment sponsor, or financial institution.
+**LEGAL & EDUCATIONAL DISCLAIMER:** STOCHASTIC_OS V7 and all mathematical models, generators, and visualizers hosted on Post Millennium Renaissance are provided strictly for educational, experimental, and academic purposes. The outputs of these stochastic processes, copulas, and Monte Carlo simulations do not constitute financial, investment, legal, or tax advice. Furthermore, these tools are independent, personal software projects. They do not represent the views, strategies, risk management frameworks, or fiduciary recommendations of any registered investment adviser, alternative investment sponsor, or financial institution.
 
 All financial and asset-pricing models are purely theoretical simulations relying on pseudorandom number generation. They are inherently incapable of predicting actual market performance, pricing, or real-world default correlations. Users must not base any personal or professional trading, capital allocation, or private debt analysis on the outputs of this software. This tool is provided "as is" without warranty of any kind regarding its computational accuracy or statistical validity.
 

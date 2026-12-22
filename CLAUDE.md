@@ -18,7 +18,9 @@ accessible navigation. The root `README.md` describes the site; this file says h
   and the audit.
 * A new public tool also needs a card on the homepage (`index.html`) and an entry in
   `sitemap.xml`. An unlisted page (for example `dirt-bike/`, `JBike6/`) gets neither, and neither does an old-address
-  redirect (the root `autonomy-paradox.html` forwards to `autonomy-paradox/`): keep it so the old link opens.
+  redirect (the root `autonomy-paradox.html` forwards to `autonomy-paradox/`): keep it so the old link opens. One
+  deliberate exception to the card rule: `random/` (STOCHASTIC_OS V7) has no card; it is reached by the small dice
+  icon link in the homepage header (`.random-link`) and is listed in `sitemap.xml`.
 * Shared assets live in `images/`. Prefer WebP for new photos and artwork.
 * Match the style of the file you are editing. Folder and file names are `kebab-case` for new work
   (older ones such as `MTB-inflation/` and `JBike6/` keep their names, since the URLs are public).
@@ -46,6 +48,10 @@ home-screen web app, so a few rules keep players' saves and updates working:
 * There is no test suite. Check a change in a browser at phone width (about 390 px) and at desktop
   width: no sideways scroll, no console errors, controls reachable by keyboard. Say what you could
   not test (Safari and iPhone are the usual gap) instead of implying it was checked.
+* In a cloud session, headless Chromium with Playwright is installed (set
+  `executablePath: '/opt/pw-browsers/chromium'`; do not run `playwright install`). Opening a page
+  from `file://` logs harmless "Failed to load resource" errors for root-relative assets (`/images/...`);
+  count only page errors, or serve the folder as above.
 
 ## Textures (`textures/`)
 Read `textures/README.md` first; `textures/ADD-A-PATTERN.md` is the step-by-step for a new pattern.
@@ -71,6 +77,26 @@ Read `textures/README.md` first; `textures/ADD-A-PATTERN.md` is the step-by-step
   as `g-<generator>-<seed>-<shape>` and redrawn from it (`GENERATORS` / `GEN_DRAW` in the template), so
   never change what an existing generator draws for a given seed and shape: add a new generator instead.
 
+
+## STOCHASTIC_OS V7 (`random/`)
+Single-file tool plus `random/README.md`, the reference for every model (formula, origin, confidence tag).
+* **The name is fixed: "STOCHASTIC_OS V7"**, through every later revision. Never bump the number. Use
+  it in the page title, `og:title`, headings, README and disclaimer text.
+* **The README moves with the code.** Adding or changing a model, dial, core or control means updating
+  `random/README.md` in the same change, with a confidence tag: **[N]** only after a numeric check was
+  actually run, **[V]** only when a source was opened, otherwise **[R]**. Never invent or "improve" a
+  citation from memory; if it is unverified, say so. The README's "Adding a model" lists the steps.
+* **The financial models stay behind the disclaimer gate.** The `fin` group is hidden until the visitor
+  accepts the six points (`FIN_TERMS`). While hidden it must stay out of Core 1, the Advanced menu, Core 2,
+  Surprise me, Core 4 and share links, and a share link must never unlock it. Any new financial model
+  inherits this; re-test the gate after touching the model registry or share-link code.
+* **Disclaimer text lives in three places that must match:** the page footer, `FIN_TERMS` in
+  `random/index.html`, and the Disclaimer section of the README. Spell it "adviser". Do not change the
+  wording without Jon's go-ahead: it is reviewed by compliance. Keep the outputs described as hypothetical
+  and simulated, never as forecasts.
+* **Colors:** each model's own color is an identity hint, not the only cue: every plot has a name label and
+  Overlay adds a marker shape. Overlay's first six layers use the checked `OVERLAY_COLORS`, and Core 5 has its
+  own checked palette; re-run the color check (rules below) if you change either.
 
 ## Icons
 
@@ -160,4 +186,4 @@ the default one.
 
 ## License and notice (do not remove)
 
-The repo root is licensed under PolyForm Noncommercial 1.0.0 (`LICENSE`). Keep: the `Required Notice:` line at the top of `LICENSE`; the (c) / SPDX comment after the doctype of `index.html` and `wheel-lab/index.html`; the license line in the homepage footer (`.footer-license`) and the `.pmr-license` footer in `wheel-lab/index.html`. The tool wrapper pages are thin iframes and carry no footer: the tool inside shows its own notice. `random/` keeps its own copy of the PolyForm `LICENSE` (it was MIT/CC BY 4.0 before; keep its license line in the page footer and README in step); images, artwork and stickers are not licensed by this repo's `LICENSE`. Third-party material keeps its own license: never relicense it. Jon holds the copyright and decides any license change.
+The repo root is licensed under PolyForm Noncommercial 1.0.0 (`LICENSE`). Keep: the `Required Notice:` line at the top of `LICENSE`; the (c) / SPDX comment after the doctype of `index.html`, `wheel-lab/index.html` and `random/index.html`; the license line in the homepage footer (`.footer-license`) and the `.pmr-license` footer in `wheel-lab/index.html`. The tool wrapper pages are thin iframes and carry no footer: the tool inside shows its own notice. `random/` keeps its own copy of the PolyForm `LICENSE` (it was MIT/CC BY 4.0 before; keep its license line in the page footer and README in step); images, artwork and stickers are not licensed by this repo's `LICENSE`. Third-party material keeps its own license: never relicense it. Jon holds the copyright and decides any license change.
