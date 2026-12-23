@@ -42,6 +42,9 @@
     --accent:      #7A3828;
     --blue:        #3A5C6E;
     --gold:        #786030;
+    --stat-ink:    var(--gold); /* gold when it is TEXT (.stat-value). A theme whose gold is
+                                   too pale to read as text sets its own; --gold itself stays
+                                   as is because the hidden Plate II draws a line with it. */
     --nav-bg:      rgba(236,234,228,0.93);
     --castle-fill: #2E2416;
     --carpet-ink:  0.055;
@@ -62,8 +65,9 @@
     --text:        #181E18;
     --text-muted:  #506050;
     --accent:      #3A6830;
-    --blue:        #467A68;
+    --blue:        #3F7160;
     --gold:        #7A9830;
+    --stat-ink:    #577200;
     --nav-bg:      rgba(230,235,228,0.93);
     --castle-fill: #2A3A28;
     --carpet-ink:  0.055;
@@ -82,6 +86,7 @@
     --accent:      #904820;
     --blue:        #5A6840;
     --gold:        #C08818;
+    --stat-ink:    #8A5F00;
     --nav-bg:      rgba(237,230,218,0.93);
     --castle-fill: #3A2810;
     --carpet-ink:  0.055;
@@ -96,13 +101,14 @@
     --bg-card:     #1E2430;
     --bg-rule:     #2A3040;
     --text:        #C4CCD4;
-    --text-muted:  #606870;
-    --accent:      #5A7A8E;
-    --blue:        #4A7898;
+    --text-muted:  #89929A;
+    --accent:      #7091A5;
+    --blue:        #6291B2;
     --gold:        #6880A0;
+    --stat-ink:    #758EAE;
     --nav-bg:      rgba(24,28,34,0.93);
     --castle-fill: #7A8898;
-    --carpet-ink:  0.07;
+    --carpet-ink:  0.056; /* the accent is lighter than most; this keeps the pattern as faint as the text needs */
     --paint-filter: brightness(0.42) saturate(0.22) hue-rotate(198deg);
   }
 
@@ -120,7 +126,7 @@
     --text:        #E8E2D4;
     --text-muted:  #8A8272;
     --accent:      #C9A227;
-    --blue:        #8C3A1E;
+    --blue:        #C66844;
     --gold:        #B8901E;
     --nav-bg:      rgba(11,10,8,0.93);
     --castle-fill: #C9A227;
@@ -301,42 +307,6 @@
     .nav-links a:hover::before { animation: none; }
   }
 
-  /* ── Stickers: visible but switched off ("Coming soon") ─────────
-     A focusable aria-disabled button, not a dead link, so keyboard and
-     screen-reader users get the message too. Same type and color as the
-     other nav links; the dashed underline is the non-color cue. Tooltip
-     colors are the theme's own text/bg swapped (10.5:1 to 15.3:1). Shows
-     on hover, on keyboard focus, and for 2.2 s after a click or tap
-     (touch has no hover). To switch the shop back on, replace this
-     <button> with <a href="/stickers/">Stickers</a> and delete this block. */
-  .nav-links li { position: relative; }
-  .nav-links .nav-soon {
-    font: inherit; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em;
-    text-transform: uppercase; color: var(--text-muted);
-    background: none; border: 0; cursor: not-allowed;
-    padding: 0.35rem 0.7rem; margin: -0.35rem -0.2rem;
-    text-decoration: underline dashed; text-underline-offset: 0.35em;
-  }
-  .soon-tip {
-    position: absolute; top: calc(100% + 0.55rem); left: 50%;
-    transform: translateX(-50%);
-    padding: 0.3rem 0.65rem; white-space: nowrap; pointer-events: none;
-    font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase;
-    background: var(--text); color: var(--bg);
-    opacity: 0; visibility: hidden;
-    transition: opacity 0.15s ease, visibility 0.15s;
-  }
-  .nav-soon:focus-visible + .soon-tip,
-  .soon-tip.show { opacity: 1; visibility: visible; }
-  /* Hover only where a real pointer exists; touch screens keep :hover
-     "stuck" after a tap, which would stop the tooltip auto-hiding. */
-  @media (hover: hover) {
-    .nav-links li:hover .soon-tip { opacity: 1; visibility: visible; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .soon-tip { transition: none; }
-  }
-
   .theme-btn {
     display: flex; align-items: center; gap: 0.4rem;
     background: none; border: 1px solid var(--bg-rule);
@@ -382,16 +352,14 @@
     box-shadow: 0 8px 40px rgba(0,0,0,0.22);
     animation: paintFadeIn 1.2s ease forwards;
     transition: box-shadow 0.5s ease;
-    /* Right-edge fade so the painting doesn't hard-clip against the
-       copy. This used to be a separate ".hero-edge" div layered on top
-       of just the <img> — but the box-shadow above lives on THIS
-       element and blooms past that overlay's fade zone untouched,
-       leaving a visible ghost of the shadow's rectangle floating past
-       where the picture itself had already faded away. Masking the
-       whole element (image + shadow together) fades both in lockstep,
-       so there's nothing left to go out of alignment. */
-    -webkit-mask-image: linear-gradient(to left, transparent 0, #000 140px);
-    mask-image: linear-gradient(to left, transparent 0, #000 140px);
+    /* Fade both side edges. The LEFT fade (0 to 42%) is the one that
+       matters: the title runs over that part of the picture, and a hard
+       edge there cut through the letters. The right fade softens the
+       outer edge. Masking the whole element (image + shadow together)
+       fades both in lockstep, so no ghost of the shadow's rectangle is
+       left floating past the picture. */
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 42%, #000 calc(100% - 140px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 42%, #000 calc(100% - 140px), transparent 100%);
   }
   [data-theme="winter"] .painting-outer {
     box-shadow: 0 8px 50px rgba(0,0,0,0.55);
@@ -400,6 +368,11 @@
     from { opacity: 0; transform: translateY(-50%) translateX(12px); }
     to   { opacity: 1; transform: translateY(-50%) translateX(0); }
   }
+
+  /* Phones: fade only. paintFadeIn ends on translateY(-50%), which is
+     right for the centred desktop picture but pushed the phone one up by
+     half its height and left a hole above the title. */
+  @keyframes paintFadeOnly { from { opacity: 0; } to { opacity: 1; } }
 
   /* <picture> is inline by default, which would leave a baseline gap
      under the image inside the shadowed frame. */
@@ -412,6 +385,10 @@
   }
 
   /* ── Hero copy ───────────────────────────────────────────────── */
+  /* Always above the painting. Without this the title only sat on top
+     because its entrance animation happened to lift it, so visitors with
+     reduced motion saw the picture cover the end of the name. */
+  .hero-copy { position: relative; z-index: 2; }
   .eyebrow {
     font-family: var(--ff-mono);
     font-size: 0.7rem; letter-spacing: 0.22em;
@@ -469,7 +446,8 @@
 
   .hero-cta {
     display: inline-flex; align-items: center; gap: 0.6rem;
-    background: var(--accent); color: #fff;
+    /* Text is the page color, not white: white fails on 2049's gold. */
+    background: var(--accent); color: var(--bg);
     font-family: var(--ff-mono); font-size: 0.72rem; letter-spacing: 0.16em;
     text-transform: uppercase; padding: 0.875rem 1.75rem; text-decoration: none;
     transition: background 0.2s, transform 0.15s;
@@ -686,21 +664,21 @@
     margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .sheet-a {
-    font-family: var(--ff-mono); font-size: 0.47rem; letter-spacing: 0.06em; color: #7E7561; margin-top: 5px;
+    font-family: var(--ff-mono); font-size: 0.47rem; letter-spacing: 0.06em; color: var(--pl-dim); margin-top: 5px;
     display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .sheet-y { position: absolute; left: 11px; bottom: 9px; font-family: var(--ff-mono); font-size: 0.5rem; color: #6E6653; }
+  .sheet-y { position: absolute; left: 11px; bottom: 9px; font-family: var(--ff-mono); font-size: 0.5rem; color: var(--pl-dim); }
   .sheet-fig { position: absolute; right: 10px; bottom: 8px; opacity: 0.5; }
 
   .stack-ctl { display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center; margin-top: 1.2rem; }
   .stack-ctl input[type="range"] { flex: 1 1 100%; accent-color: var(--pl-amber); }
   .stack-meta {
     font-family: var(--ff-mono); font-size: 0.58rem; letter-spacing: 0.1em;
-    color: #7E7561; margin-top: 0.9rem;
+    color: var(--pl-dim); margin-top: 0.9rem;
   }
   .stack-meta b { color: var(--pl-amber); font-weight: 700; }
   .stack-detail {
-    font-family: var(--ff-mono); font-size: 0.6rem; line-height: 1.75; color: #9A9078;
+    font-family: var(--ff-mono); font-size: 0.6rem; line-height: 1.75; color: var(--pl-dim);
     margin-top: 0.8rem; min-height: 3.4rem; border-top: 1px solid var(--pl-rule); padding-top: 0.8rem;
   }
   .stack-detail b { color: var(--pl-ink); }
@@ -710,7 +688,8 @@
      One instrument measuring progressively larger things as the page
      descends — 9 mm of hub spacing at the top, ~2M annual visitors at
      the bottom. The jaws open as the subject grows. Hidden below
-     1100px, where there is no margin to spare. */
+     1300px: the page is 1200px wide, so on anything narrower the ruler
+     (74px) would sit on top of the text. */
   .spine {
     position: fixed; left: 0; top: 0; bottom: 0; width: 74px; z-index: 40;
     pointer-events: none; display: none;
@@ -730,7 +709,7 @@
     letter-spacing: 0.34em; text-transform: uppercase; color: var(--text-muted);
     transition: color 0.5s ease;
   }
-  @media (min-width: 1100px) { .spine { display: block; } }
+  @media (min-width: 1300px) { .spine { display: block; } }
 
   @media (max-width: 900px) {
     .plate-wheel .plate-grid { grid-template-columns: 1fr; gap: 2rem; }
@@ -834,16 +813,6 @@
     z-index: 5;
   }
 
-  /* Touch drag: card is repositioned via JS transform to follow the finger,
-     so this class layers the "picked up" look on top of that transform */
-  .tool-card.touch-dragging {
-    cursor: grabbing;
-    box-shadow: 0 18px 34px rgba(0,0,0,0.32), 0 6px 14px rgba(0,0,0,0.2);
-    z-index: 10;
-    position: relative;
-    pointer-events: none; /* let elementFromPoint see cards underneath */
-  }
-
   .tool-card.drag-over {
     background: var(--bg-rule);
     box-shadow: inset 0 0 0 2px var(--accent);
@@ -942,7 +911,7 @@
   }
   .stat-value {
     display: block; font-family: var(--ff-mono); font-size: 1.4rem;
-    color: var(--gold); line-height: 1; margin-bottom: 0.35rem; transition: color 0.5s ease;
+    color: var(--stat-ink); line-height: 1; margin-bottom: 0.35rem; transition: color 0.5s ease;
   }
   .stat-label {
     font-family: var(--ff-mono); font-size: 0.6rem; color: var(--text-muted);
@@ -955,7 +924,10 @@
   .footer-rule { border-top: 1px solid var(--bg-rule); transition: border-color 0.5s ease; }
   footer {
     max-width: 1200px; margin: 0 auto; padding: 2rem 2.5rem;
-    display: flex; justify-content: space-between; align-items: center;
+    /* Brand on the left, the three small-print lines stacked on the right.
+       As one row of four they ran into each other. */
+    display: grid; grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 4rem; row-gap: 0.6rem; align-items: baseline;
     position: relative;
   }
   /* The footer used to carry its own carpet instance at a tighter 300px
@@ -963,7 +935,8 @@
      too, and two copies of the same weave at different scales moire
      against each other -- so the footer-local one was removed rather
      than kept and fought with. */
-  footer > * { position: relative; }
+  footer > * { position: relative; grid-column: 2; }
+  footer > .footer-brand { grid-column: 1; }
   /* Same Helvetica Neue / hollow-outline treatment as the hero title
      and section titles, sized down further still — smallest instance
      of the mark on the page. */
@@ -980,7 +953,7 @@
     font-family: var(--ff-mono); font-size: 0.66rem; color: var(--text-muted);
     letter-spacing: 0.1em; transition: color 0.5s ease;
   }
-  .footer-credit { font-family: var(--ff-mono); font-size: 0.58rem; color: var(--text-muted); letter-spacing: 0.06em; margin-top: 0.5rem; transition: color 0.5s ease; }
+  .footer-credit { font-family: var(--ff-mono); font-size: 0.58rem; color: var(--text-muted); letter-spacing: 0.06em; transition: color 0.5s ease; }
   .footer-meta a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--bg-rule); }
   .footer-meta a:hover { color: var(--accent); border-color: var(--accent); }
   /* license line: link tap area expanded to 40px without changing the line height */
@@ -1016,7 +989,7 @@
   .copied-label {
     position: absolute; top: 50%; right: calc(100% + 8px);
     transform: translateY(-50%);
-    background: var(--accent); color: #fff;
+    background: var(--accent); color: var(--bg);
     font-family: var(--ff-mono); font-size: 0.58rem; letter-spacing: 0.1em;
     text-transform: uppercase; padding: 4px 8px; border-radius: 2px;
     white-space: nowrap; opacity: 0; pointer-events: none;
@@ -1098,7 +1071,9 @@
   @media (max-width: 960px) {
     .about-grid    { grid-template-columns: 1fr; gap: 2.5rem; }
     .advocacy-grid { grid-template-columns: 1fr; }
-    .painting-outer { width: 62%; }
+    /* Tablets: the picture starts where the hero text ends (40px margin +
+       330px of text), so the description never runs over it. */
+    .painting-outer { width: calc(100% - 370px); }
   }
 
   @media (max-width: 640px) {
@@ -1107,24 +1082,23 @@
     .nav-links { gap: 1rem; }
     .nav-links li:nth-child(n+3) { display: none; }
     .nav-wordmark { display: none; }
-    .hero { padding: 7.5rem 1.25rem 3rem; min-height: auto; }
-    .hero-copy { position: relative; z-index: 2; }
+    /* top padding = the fixed nav's height, so the picture starts under it */
+    .hero { padding: 3.6rem 1.25rem 3rem; min-height: auto; }
     .painting-outer {
       position: relative; right: auto; top: auto; transform: none;
-      width: calc(100% + 2.5rem); margin: 2.5rem -1.25rem 0;
+      width: calc(100% + 2.5rem); margin: 0 -1.25rem 1.75rem;
       max-width: none;
-      /* The right-edge mask only makes sense while the painting overlaps
+      animation-name: paintFadeOnly;
+      /* The side fades only make sense while the painting overlaps
          the copy on wider layouts. Below this breakpoint the painting is
-         a full-bleed block of its own, so clear it — the fixed 140px
-         fade zone would otherwise land mid-image instead of at a real
-         edge. */
+         a full-bleed block of its own, so clear them. */
       -webkit-mask-image: none;
       mask-image: none;
     }
     section { padding: 3.5rem 1.25rem; }
     #preview { padding-top: 1.5rem; }
     .section-header { flex-direction: column; gap: 0.4rem; }
-    footer { flex-direction: column; gap: 0.625rem; text-align: center; }
+    footer { display: flex; flex-direction: column; align-items: center; gap: 0.625rem; text-align: center; }
 
     /* Square, 2-up tool tiles on mobile (tag + name only — description
        is dropped here since a real square has no room for it once names
@@ -1305,10 +1279,7 @@
   <div class="nav-right">
     <ul class="nav-links">
       <li><a href="#tools">Tools</a></li>
-      <li>
-        <button type="button" class="nav-soon" id="stickers-soon-btn" aria-disabled="true" aria-describedby="stickers-soon">Stickers</button>
-        <span class="soon-tip" id="stickers-soon" role="tooltip">Coming soon</span>
-      </li>
+      <li><a href="/stickers/">Stickers</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="https://www.pinkbike.com/u/redfoxrun/blog/" target="_blank" rel="noopener">Pinkbike ↗</a></li>
     </ul>
@@ -2037,7 +2008,7 @@
   <div class="footer-brand">Post Millennium Renaissance</div>
   <div class="footer-meta">postmillenniumrenaissance.com &nbsp;·&nbsp; Castle Rock, CO &nbsp;·&nbsp; © 2026 &nbsp;·&nbsp; <a href="/methodology/">Methodology</a> &nbsp;·&nbsp; <a href="/changelog/">Changelog</a> &nbsp;·&nbsp; <a href="/privacy/">Privacy</a></div>
   <div class="footer-meta footer-license">Site code and original text are free for noncommercial use under <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a>. Source studies remain the property of their authors.</div>
-  <div class="footer-credit">Background pattern adapted from US Design Patent No. 13,106 (Eugene A. Crowe, 1882); the patent has long expired.</div>
+  <div class="footer-credit">Background patterns based on US Design Patents No. 28,278 (1898) and No. 13,106 (1882), both by Eugene A. Crowe and long expired.</div>
 </footer>
 
 <!-- ═══════════════════════════════════════════════════════════════
@@ -2069,21 +2040,6 @@
 <!-- ═══════════════════════════════════════════════════════════════
      SHARE BUTTON  —  native share sheet, copy-link fallback
 ═══════════════════════════════════════════════════════════════ -->
-<script>
-/* Stickers "Coming soon": a tap or click shows the tooltip for 2.2 s. */
-(function () {
-  var btn = document.getElementById('stickers-soon-btn');
-  var tip = document.getElementById('stickers-soon');
-  if (!btn || !tip) return;
-  var timer;
-  btn.addEventListener('click', function () {
-    tip.classList.add('show');
-    clearTimeout(timer);
-    timer = setTimeout(function () { tip.classList.remove('show'); }, 2200);
-  });
-}());
-</script>
-
 <script>
 (function () {
   var DOMAIN ='https://www.postmillenniumrenaissance.com';
@@ -2800,7 +2756,8 @@
 
 <!-- ═══════════════════════════════════════════════════════════════
      DRAG-TO-REORDER TOOL GRID
-     Desktop: native HTML5 drag/drop.  Touch: pointer-based drag.
+     Native HTML5 drag/drop, for a mouse. There is no touch dragging
+     (see the note at the end of the script).
      A card dropped onto another SWAPS positions with it.
      Order is saved per-browser in localStorage — this only changes
      what THIS visitor sees; it doesn't change the order for anyone else.
@@ -2964,77 +2921,10 @@
     });
   }
 
-  // ---------- Touch: pointer-based drag (mobile/tablet) ----------
-  // Native HTML5 drag-and-drop isn't supported on touchscreens, so we
-  // implement a touch-drag that visually follows the finger (translate +
-  // scale + shadow), with a movement threshold so normal taps still open
-  // the tool and the page can still scroll until a drag is confirmed.
-  var touchState = null; // { card, startX, startY, dragging }
-  var THRESHOLD = 10; // px of movement before a touch counts as a drag
-
-  getCards().forEach(function (card) {
-    card.addEventListener('touchstart', function (e) {
-      if (e.touches.length !== 1) return;
-      var t = e.touches[0];
-      touchState = { card: card, startX: t.clientX, startY: t.clientY, dragging: false };
-    }, { passive: true });
-
-    card.addEventListener('touchmove', function (e) {
-      if (!touchState || touchState.card !== card) return;
-      var t = e.touches[0];
-      var dx = t.clientX - touchState.startX;
-      var dy = t.clientY - touchState.startY;
-
-      if (!touchState.dragging) {
-        if (Math.abs(dx) < THRESHOLD && Math.abs(dy) < THRESHOLD) return;
-        // Movement exceeded threshold: begin drag, prevent page scroll from here on
-        touchState.dragging = true;
-        card.classList.add('touch-dragging');
-      }
-
-      e.preventDefault(); // stop scrolling while actively dragging a card
-
-      // Make the card visually follow the finger: lift + scale + track offset
-      card.style.transform = 'translate(' + dx + 'px, ' + dy + 'px) scale(1.06)';
-
-      // Temporarily hide the dragged card from hit-testing so elementFromPoint
-      // can see the card underneath the finger
-      var target = document.elementFromPoint(t.clientX, t.clientY);
-      var targetCard = target && target.closest ? target.closest(CARD_SEL) : null;
-      if (targetCard && !sameGroup(card, targetCard)) targetCard = null;
-
-      getCards().forEach(function (c) { if (c !== card) c.classList.remove('drag-over'); });
-      if (targetCard && targetCard !== card) targetCard.classList.add('drag-over');
-    }, { passive: false });
-
-    card.addEventListener('touchend', function (e) {
-      if (!touchState || touchState.card !== card) { touchState = null; return; }
-
-      if (touchState.dragging) {
-        var t = e.changedTouches[0];
-        card.style.transform = '';
-        card.classList.remove('touch-dragging');
-        var target = document.elementFromPoint(t.clientX, t.clientY);
-        var targetCard = target && target.closest ? target.closest(CARD_SEL) : null;
-      if (targetCard && !sameGroup(card, targetCard)) targetCard = null;
-        getCards().forEach(function (c) { c.classList.remove('drag-over'); });
-        if (targetCard && targetCard !== card) {
-          swapCards(card, targetCard);
-          saveOrder();
-        }
-      }
-      touchState = null;
-    });
-
-    card.addEventListener('touchcancel', function () {
-      if (touchState && touchState.card === card) {
-        card.style.transform = '';
-        card.classList.remove('touch-dragging');
-        getCards().forEach(function (c) { c.classList.remove('drag-over'); });
-      }
-      touchState = null;
-    });
-  });
+  // No touch version, on purpose. One used to live here: it claimed any
+  // 10px finger movement on a card as a drag and blocked the page from
+  // scrolling, and on a phone the cards fill most of the screen. If touch
+  // reordering ever returns, start it from a press-and-hold.
 }());
 </script>
 
