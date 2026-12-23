@@ -530,7 +530,7 @@
     display: block; width: 100%; height: auto; aspect-ratio: 4 / 3;
     cursor: ew-resize; touch-action: pan-y;
   }
-  .wheel-readouts { display: flex; gap: 2.2rem; flex-wrap: wrap; margin: 1.6rem 0 1.1rem; }
+  .wheel-readouts { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 1.4rem 2.2rem; margin: 1.6rem 0 1.4rem; }
   .wheel-detents { display: flex; gap: 0.5rem; flex-wrap: wrap; }
   .detent {
     font-family: var(--ff-mono); font-size: 0.62rem; letter-spacing: 0.08em;
@@ -1402,11 +1402,15 @@
       <div class="wheel-readouts">
         <div>
           <span class="ro-k">Drive-side bracing</span>
-          <span class="ro-v accent" id="w-theta">4.04<span class="u">deg</span></span>
+          <span class="ro-v accent" id="w-theta">4.63<span class="u">deg</span></span>
+        </div>
+        <div>
+          <span class="ro-k">Left/right balance</span>
+          <span class="ro-v" id="w-bal">66<span class="u">%</span></span>
         </div>
         <div>
           <span class="ro-k">Lateral strength</span>
-          <span class="ro-v" id="w-stiff">100</span>
+          <span class="ro-v" id="w-strength">100 <span class="u">(148 = 100)</span></span>
         </div>
         <div>
           <span class="ro-k">Spacing</span>
@@ -1415,12 +1419,13 @@
       </div>
 
       <div class="wheel-detents" id="w-detents">
-        <button type="button" class="detent" data-v="142" aria-pressed="false">142 QR</button>
+        <button type="button" class="detent" data-v="142" aria-pressed="false">142&times;12</button>
         <button type="button" class="detent" data-v="148" aria-pressed="true">148 Boost</button>
         <button type="button" class="detent" data-v="157" aria-pressed="false">157 Super</button>
       </div>
 
       <p class="wheel-hint">Drag the wheel sideways to spread the hub &middot; scroll to orbit it</p>
+      <p class="wheel-cta-note">Modeled on Chris King hubs in a 29&Prime; wheel with 32 spokes at 120&nbsp;kgf, using the comparison tool's math. Widths in between are interpolated.</p>
 
       <a class="plate-cta" id="w-cta" href="/wheel-compare/#sm=148">
         Interactive MTB wheel strength comparison <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
@@ -1429,7 +1434,7 @@
     </div>
 
     <div class="wheel-stage">
-      <canvas id="w-canvas" aria-label="Wireframe mountain bike wheel. Dragging sideways spreads the hub flanges apart, which changes the spoke bracing angle."></canvas>
+      <canvas id="w-canvas" aria-label="Wireframe mountain bike wheel. Dragging sideways spreads the hub flanges apart, which changes the spoke bracing angle, the left to right tension balance and the lateral strength."></canvas>
       <noscript>
         <img src="/images/preview-wheel-lab.png" alt="Wheel Strength Lab comparing a 148mm Boost and 157mm Super Boost wheel build" width="1000" height="788">
       </noscript>
@@ -2116,10 +2121,11 @@
      and those two axes never touch each other — the visitor is never
      fighting the page for control of the same value.
 
-     Model (matches /wheel-lab/'s simplified radial case):
-       rim radius 298 (ERD 596), flange radius 29 (PCD 58)
-       in-plane run = 298 - 29 = 269
-       bracing angle t = atan(flange offset / run)
+     Model (matches /wheel-compare/ at its default settings):
+       29" rim (ERD 605), 57.4 mm flanges, 32 spokes laced 3-cross,
+       2.0 mm spokes, 120 kgf on the drive side.
+       Each side has its own real offset, so the balance between the
+       two sides changes with the hub, as it does on a real wheel.
 ═══════════════════════════════════════════════════════════════ -->
 <script>
 (function () {
@@ -2127,27 +2133,53 @@
   if (!cv || !cv.getContext) return;
   var ctx = cv.getContext('2d');
 
-  var R = 298, FR = 29, RUN = R - FR;
-  var OFF148 = 19, NDS_RATIO = 1.63, NSPOKE = 32, LACE = 0.85;
+  var R = 302.5, FR = 28.7, NSPOKE = 32, LACE = 0.85;   // drawing only
+
+  // Center-to-flange distances in mm: [axle spacing, drive side, non-drive
+  // side]. All Chris King, all 57.4 mm flanges. 148 and 157 are hubs h6 and
+  // h7 in the comparison tool, its default pair. 142 is the ISO 142x12 (the
+  // ISO 135 QR has the same flanges): velodrop.com's Chris King chart.
+  var HUBS = [[142, 20.1, 33.9], [148, 24, 36.3], [157, 28.8, 40.3]];
+  var MIN = 142, MAX = 157;
+
+  // Sideways load in kgf before the first spoke goes slack, for each mm from
+  // 142 to 157: F_lat from the comparison tool's own calc(). If its default
+  // hubs or its engine change, take these 16 numbers again.
+  var LOAD = [36.3, 37.6, 38.9, 40.1, 41.4, 42.7, 43.9, 44.9,
+              45.9, 46.8, 47.8, 48.7, 49.7, 50.6, 51.6, 52.5];
   var mm = 148, yaw = 0.12, W = 0, H = 0;
   // Purely a drawing exaggeration: the drag still maps 1:1 to real mm
-  // (theta()/sync() below use the unscaled offset, so the angle, %
-  // stiffness and mm readouts stay physically accurate) but the
+  // (theta()/sync() below use the unscaled offsets, so the readouts
+  // stay physically accurate) but the
   // flanges themselves are pushed further apart on screen than the
   // true-to-scale geometry would put them, so "spread the hub" reads
   // as a visibly bigger gesture.
   var VIS_SPREAD = 1.8;
 
   var elT = document.getElementById('w-theta'),
-      elS = document.getElementById('w-stiff'),
+      elB = document.getElementById('w-bal'),
+      elS = document.getElementById('w-strength'),
       elM = document.getElementById('w-mm'),
       elC = document.getElementById('w-cta'),
       elN = document.getElementById('w-cta-note'),
       dets = document.getElementById('w-detents');
 
-  function offsetFor(v) { return OFF148 + (v - 148) * 0.5; }
-  function theta(v) { return Math.atan(offsetFor(v) / RUN) * 180 / Math.PI; }
-  var BASE_SIN = Math.sin(theta(148) * Math.PI / 180);
+  // side 1 = drive, 2 = non-drive; straight-line between the real hubs
+  function offsetFor(v, side) {
+    var a = HUBS[v < 148 ? 0 : 1], b = HUBS[v < 148 ? 1 : 2];
+    return a[side] + (v - a[0]) / (b[0] - a[0]) * (b[side] - a[side]);
+  }
+  // Bracing angle of a 3-cross spoke: the comparison tool's bracingAngle().
+  function theta(v, side) {
+    var rim = 605 / 2 + 3.5, fl = 57.4 / 2, a = 2 * Math.PI / (NSPOKE / 2) * 3;
+    var run = Math.hypot(rim - fl * Math.cos(a), fl * Math.sin(a));
+    return Math.atan(offsetFor(v, side) / run) * 180 / Math.PI;
+  }
+  // Non-drive tension as a share of drive-side tension. The sideways pulls
+  // must cancel, so it is the ratio of the two angles' sines.
+  function balance(v) {
+    return Math.sin(theta(v, 1) * Math.PI / 180) / Math.sin(theta(v, 2) * Math.PI / 180);
+  }
 
   // Read the live theme colours each frame so the wheel re-paints
   // correctly through a theme change and through the palette drift.
@@ -2201,7 +2233,7 @@
 
     var ink = tok('--text') || '#1A1814';
     var accent = tok('--accent') || '#7A3828';
-    var off = offsetFor(mm) * VIS_SPREAD, ds = off, nds = off * NDS_RATIO;
+    var ds = offsetFor(mm, 1) * VIS_SPREAD, nds = offsetFor(mm, 2) * VIS_SPREAD;
 
     // spokes first, so the rim and flanges sit on top of them
     for (var i = 0; i < NSPOKE; i++) {
@@ -2234,21 +2266,21 @@
       ctx.fillStyle = accent;
       ctx.font = '700 13px ui-monospace, Menlo, monospace';
       ctx.globalAlpha = reveal;
-      ctx.fillText(theta(mm).toFixed(2) + '°', f0[0] + 10, f0[1] - 8);
+      ctx.fillText(theta(mm, 1).toFixed(2) + '°', f0[0] + 10, f0[1] - 8);
       ctx.globalAlpha = 1;
     }
   }
 
   function sync() {
-    var th = theta(mm);
-    elT.innerHTML = th.toFixed(2) + '<span class="u">deg</span>';
-    elS.textContent = Math.round(Math.sin(th * Math.PI / 180) / BASE_SIN * 100);
+    elT.innerHTML = theta(mm, 1).toFixed(2) + '<span class="u">deg</span>';
+    elB.innerHTML = Math.round(balance(mm) * 100) + '<span class="u">%</span>';
+    elS.innerHTML = Math.round(LOAD[mm - MIN] / LOAD[148 - MIN] * 100) + ' <span class="u">(148 = 100)</span>';
     elM.innerHTML = mm + '<span class="u">mm</span>';
     // The call to action carries the visitor's choice into the quick
     // comparison (the verdict), opened in its one-wheel view on the
     // nearer of the two standards it covers: #sm=148 or #sm=157 is the
     // widget's own hash format, which its page forwards into the tool.
-    // Below 145 mm (142 QR and narrower) there is no matching hub, so a
+    // Below 145 mm (nearer 142) there is no matching hub, so a
     // one-line note says the link opens on 148x12.
     var std = mm >= 152.5 ? 157 : 148;
     elC.setAttribute('href', '/wheel-compare/#sm=' + std);
@@ -2269,7 +2301,7 @@
   function down(x) { dragging = true; lastX = x; }
   function move(x) {
     if (!dragging) return;
-    mmF = Math.max(135, Math.min(160, mmF + (x - lastX) * 0.14));
+    mmF = Math.max(MIN, Math.min(MAX, mmF + (x - lastX) * 0.14));
     lastX = x;
     var r = Math.round(mmF);
     if (r !== mm) { mm = r; sync(); }
