@@ -698,7 +698,9 @@
   .spine-jaw { position: absolute; left: 46px; width: 18px; height: 1px; background: var(--accent); transition: top 0.35s cubic-bezier(0.22,0.61,0.36,1), background-color 0.5s ease; }
   .spine-jaw.b { transition-delay: 0.04s; }
   .spine-read {
-    position: absolute; left: 0; width: 74px; text-align: center;
+    /* Ends left of the vertical unit label, which is centred on the rail at
+       46px. Centred over it, the label hid the last character ("1M+" read "1M"). */
+    position: absolute; left: 0; width: 38px; text-align: right; white-space: nowrap;
     font-family: var(--ff-mono); font-size: 0.58rem; letter-spacing: 0.1em;
     color: var(--accent); font-variant-numeric: tabular-nums;
     transition: top 0.35s cubic-bezier(0.22,0.61,0.36,1), color 0.5s ease;
