@@ -686,7 +686,7 @@
 
   /* ── The spine: a caliper pinned to the left margin ──────────────
      One instrument measuring progressively larger things as the page
-     descends — 9 mm of hub spacing at the top, ~2M annual visitors at
+     descends — 9 mm of hub spacing at the top, 1M+ annual visitors at
      the bottom. The jaws open as the subject grows. Hidden below
      1300px: the page is 1200px wide, so on anything narrower the ruler
      (74px) would sit on top of the text. */
@@ -698,7 +698,9 @@
   .spine-jaw { position: absolute; left: 46px; width: 18px; height: 1px; background: var(--accent); transition: top 0.35s cubic-bezier(0.22,0.61,0.36,1), background-color 0.5s ease; }
   .spine-jaw.b { transition-delay: 0.04s; }
   .spine-read {
-    position: absolute; left: 0; width: 74px; text-align: center;
+    /* Ends left of the vertical unit label, which is centred on the rail at
+       46px. Centred over it, the label hid the last character ("1M+" read "1M"). */
+    position: absolute; left: 0; width: 38px; text-align: right; white-space: nowrap;
     font-family: var(--ff-mono); font-size: 0.58rem; letter-spacing: 0.1em;
     color: var(--accent); font-variant-numeric: tabular-nums;
     transition: top 0.35s cubic-bezier(0.22,0.61,0.36,1), color 0.5s ease;
@@ -917,6 +919,12 @@
     font-family: var(--ff-mono); font-size: 0.6rem; color: var(--text-muted);
     text-transform: uppercase; letter-spacing: 0.12em; transition: color 0.5s ease;
   }
+  .stat-source {
+    display: block; width: fit-content; padding: 0.45rem 0;
+    font-size: 0.75rem; color: var(--text-muted);
+    text-decoration: underline; text-underline-offset: 3px; transition: color 0.5s ease;
+  }
+  .stat-source:hover { color: var(--accent); }
 
   /* ═══════════════════════════════════════════════════════════════
      FOOTER
@@ -1987,7 +1995,13 @@
       <h3>Philip S. Miller Park</h3>
       <p>Economic impact research and civic presentation materials supporting trail expansion at Castle Rock's flagship mountain bike destination — delivered to Town Council with defensible ROI framing.</p>
       <div class="stat-row">
-        <div><span class="stat-value">~2M</span><span class="stat-label">Annual visitors</span></div>
+        <div>
+          <span class="stat-value">1M+</span><span class="stat-label">Annual visitors</span>
+          <!-- Keep the figure and its source together: change one, check the other.
+               The page gives no year for its count. The town's parks department
+               reported nearly 436,000 for 2024 (Castle Pines Connection, July 2025). -->
+          <a class="stat-source" href="https://visitcastlerock.org/about-castle-rock/resources/" target="_blank" rel="noopener">Source: Visit Castle Rock ↗</a>
+        </div>
       </div>
     </div>
     <div class="advocacy-card">
@@ -2553,7 +2567,7 @@
 
      1. THE CALIPER. A hairline rail pinned to the left margin, whose
         jaws open as the subject grows and whose readout re-labels per
-        section: 9 mm of hub spacing at the top, ~2M annual visitors
+        section: 9 mm of hub spacing at the top, 1M+ annual visitors
         at the bottom. One instrument measuring progressively larger
         things — the "machine beneath them, land beneath the machine"
         line from the hero, made literal.
@@ -2695,7 +2709,7 @@
     ['.hero', 'rider', 'the machine'],
     ['#tools', '19', 'instruments'],
     ['#about', '80109', 'castle rock'],
-    ['#advocacy', '~2M', 'annual visitors']
+    ['#advocacy', '1M+', 'annual visitors']
   ];
   EXTRA.forEach(function (e) {
     var el = document.querySelector(e[0]);
