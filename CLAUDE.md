@@ -39,6 +39,9 @@ home-screen web app, so a few rules keep players' saves and updates working:
   the reader must tolerate missing trailing fields so older codes still load. Check a code from the
   previous build still loads. Stars are saved by slot: append a new track or world level's id to
   `STAR_IDS` (never insert), and leave `XU_N` at 9.
+* **Par:** a new hand-built or world level gets its own `par:`, a clean scripted ride on a stock bike with no
+  turbo plus 5%. Difficulty par is `finish / PAR_SPEED`. Earned stars are stored with the best time, so
+  changing a par takes none away.
 * **Never rename a track or level id** (`d<n>v3` etc.): best times and stars are keyed by it.
 * **Test with the game's own step.** Scripted rides must call `update(STEP)` (STEP = 1/120 s), and call
   `render()` if the camera matters. A bot ride says nothing about how hard a level feels to a person.
