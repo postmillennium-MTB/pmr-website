@@ -162,13 +162,13 @@ p{line-height:1.5;color:var(--ink-dim)}
 .skill{display:inline-flex;gap:2px;align-items:flex-end;height:14px} .skill i{display:block;width:4px;background:var(--line);border-radius:1px}
 .skill i:nth-child(1){height:5px} .skill i:nth-child(2){height:8px} .skill i:nth-child(3){height:11px} .skill i:nth-child(4){height:14px}
 .skill.s1 i:nth-child(-n+1),.skill.s2 i:nth-child(-n+2),.skill.s3 i:nth-child(-n+3),.skill.s4 i{background:var(--accent)}
-.nextup{display:flex;align-items:center;gap:14px;width:100%%;text-align:left;margin-bottom:12px;padding:12px 16px;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);min-height:64px}
+.nextup{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-bottom:12px;padding:12px 16px;border-radius:14px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);min-height:64px}
 .nextup>svg{width:30px;height:30px;flex:0 0 auto;fill:currentColor} .nextup span{min-width:0}
 .nextup small{display:block;font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
 .nextup b{display:block;font-size:1.15rem} .nextup em{display:block;font-style:normal;font-size:.8rem;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nextup:hover,.nextup:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .tabnote{font-size:.85rem;margin:-2px 0 10px}
-.diffbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:.9rem} .diffbar i{flex:1;height:8px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden} .diffbar i b{display:block;height:100%%;background:var(--accent)}
+.diffbar{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:.9rem} .diffbar i{flex:1;height:8px;border-radius:9px;background:var(--panel-2);border:1px solid var(--line);overflow:hidden} .diffbar i b{display:block;height:100%;background:var(--accent)}
 .levels.dgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 .tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
 .tab{flex:1 1 0;min-width:0;white-space:nowrap;border:2px solid var(--line);background:var(--panel-2);border-radius:12px;padding:8px 12px;font-weight:800;min-height:44px}
@@ -186,6 +186,7 @@ p{line-height:1.5;color:var(--ink-dim)}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn .lucide{width:20px;height:20px}
+.btn[hidden]{display:none}
 .stack{display:flex;flex-direction:column;gap:10px}
 .stack .btn{justify-content:center}
 .stats{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-variant-numeric:tabular-nums;margin:10px 0}
@@ -382,21 +383,21 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Touch screen</h3>
     <p>Left thumb: the two round arrows lean the bike back and forward; hold WHEELIE (next to 360) to pull a wheelie. Right thumb: GAS and BRAKE, with the nine trick buttons just above. You can slide your thumb from GAS up to a trick and back without lifting it.</p>
     <h3>Wheelies and stoppies</h3>
-    <p>Hold the <b>wheelie</b> button (<kbd>Q</kbd>, Left Shift, clicking the left stick, or pulling the left stick back) and the bike lifts the front wheel and holds it there. It can't flip over backwards, and it adds gas for you. Lean back or forward to hold it a little higher or lower. Brake when you're going slowly and the bike does a <b>stoppie</b> by itself, back wheel up, and it can never go over the bars. Both score points.</p>
+    <p>Hold the <b>wheelie</b> button (<kbd>Q</kbd>, Left Shift, clicking the left stick, or pulling the left stick back) and the bike lifts the front wheel and holds it there. It can't flip over backwards, and it adds gas for you. Lean back or forward to hold it a little higher or lower. Brake below about 30 mph and the bike does a <b>stoppie</b> by itself, back wheel up, and it can never go over the bars. Both score points.</p>
     <h3>Turbo</h3>
     <p>Tap <b>TURBO</b> (<kbd>E</kbd>, or up on the D-pad) to light it up: full gas, about 10 mph more top speed and a harder launch until the blue tank runs dry. Tap it again or brake to switch it off; the tank refills while it's off. Turbo is handy for the big canyon jumps, but you can clear every one without it.</p>
     <h3>Coins, the Store and the Mod Bench</h3>
-    <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade the engine, exhaust, tyres, suspension and turbo tank, up to level 5 each, or buy new paint. Your coins and mods are saved on this device.</p>
+    <p>Landing tricks earns coins (a clean backflip is about 29; combos pay more), plus a bonus for finishing a track and another for beating par. Spend them in the <b>Store</b> (on the main menu and after every ride): upgrade 18 parts, from the engine and tires to the turbo tank, up to level 30 each, or buy new paint. Your coins and mods are saved on this device.</p>
     <p>The <b>Pause</b> button now has a <b>Store</b> option too, so you can upgrade mid-ride; changes apply as soon as you resume. The Store also sells number plates, seat covers, fork colors, dust-trail colors, engine sounds and extra lives (1-UPs), and it plays its own chill music while you shop.</p>
     <h3>Finish bonuses</h3>
     <p>Roll across the finish line in a <b>wheelie</b> for <b>+50 coins</b>, or in a <b>stoppie</b> for <b>+100 coins</b>. Finish the same track three times in a row and you get <b>Hard work</b>, +150 coins. Finish it three times in a row without a single crash and you also get <b>Smooth Operator</b>, +300 coins. (Both start counting again after you collect them. Practice runs and Endless don't count.)</p>
     <p>When you cross a finish line the camera slowly zooms in on your helmet and the rider gives you a thumbs-up and a one-liner. Tap or press any key to skip it.</p>
     <h3>More Endless modes</h3>
-    <p>Under <b>Free ride</b> there are now six Endless modes: Freeride, Canyons, Rhythm, Climb, Big Air and Rock Garden. Each has three lives and gets harder the farther you go. The Crash helmet upgrade adds extra lives.</p>
+    <p>On the <b>Practice</b> tab there are seven Endless modes: Freeride, Canyons, Rhythm, 36th Chamber, Big Air, Rock Garden and Hill Climb. Each has three lives and gets harder the farther you go. The Crash helmet upgrade adds extra lives.</p>
     <h3>Brick Town and Brick Road</h3>
     <p><b>Brick Town</b> is a toy-brick world with a studded baseplate. <b>Brick Road (First Person)</b> puts you behind the handlebars: the view tips when you lean or pop a wheelie, and leans into every berm. It plays like any other track, with the same controls.</p>
     <h3>Practice</h3>
-    <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Climb Practice</b>, <b>Canyon Practice</b> and <b>Rhythm Section</b>. They all go on forever: pause and quit when you are done. They are also on the <b>Practice</b> tab of the main menu, with Endless Freeride.</p>
+    <p>After any race, the results screen has <b>Try Straight Run</b> (dead flat, for wheelies, stoppies and turbo), <b>Jump Practice</b> (only clean jumps, no bumps), <b>Drop Run</b> (drops and gap step-ups), <b>Climb Practice</b>, <b>Canyon Practice</b>, <b>Rhythm Section</b>, <b>Wood Park</b>, <b>Flow Trail</b>, <b>Mega Air</b>, <b>Rock Garden</b> and <b>Everything Mix</b>. They all go on forever: pause and quit when you are done. They are also on the <b>Practice</b> tab of the main menu, with the Endless modes.</p>
     <h3>Stars</h3>
     <p>Every track, Difficulty level and Plumber's Paradise level has <b>3 stars</b>: one for finishing it, one for beating par, and one for a ride with no crashes. They don't have to come in the same ride, and once you have a star you keep it. Your stars show on each level's card.</p>
     <h3>Difficulty levels</h3>
@@ -416,7 +417,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <h3>Bunny hop</h3>
     <p>Tap <b>HOP</b> (<kbd>X</kbd>) on the ground for a little hop: pop over a rock, a whoop or onto a ledge.</p>
     <h3>Level 2,000</h3>
-    <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: an extra life saved for your next Difficulty or Endless run (6 lives instead of 5, or 4 instead of 3). The trick: press <b>TURBO</b> at the bottom of the ramp before the flagpole. That launches you to the very top, on any bike. Then you slide down with the flag and the victory tune plays.</p>
+    <p>The last Difficulty level ends at a giant flagpole. Hit the launch ramp and jump into the pole: the higher you grab it, the bigger the bonus, up to 5,000 points at the very top. Grab the very top and you also win a <b>1-UP</b>: a saved extra life. It is used only when you run out of lives on a Difficulty or Endless run, one per run. The trick: press <b>TURBO</b> at the bottom of the ramp before the flagpole. That launches you to the very top, on any bike. Then you slide down with the flag and the victory tune plays.</p>
     <h3>More tricks</h3>
     <p>There are nine air tricks: Superman, Can-Can, Heel Clicker, No-Hander, Nac-Nac, Cliffhanger, <b>Lazy Boy</b> (lie back with your feet on the bars), <b>Kiss of Death</b> (a handstand on the bars, worth the most) and <b>Saran Wrap</b> (a leg swung round the front). On a keyboard they're <kbd>1</kbd> to <kbd>9</kbd>.</p>
     <h3>Steep climbs</h3>
@@ -548,7 +549,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
     <div class="set" id="rowAutoFull"><label for="sAutoFull">Full screen while riding<small>Phones and tablets that allow it (not iPhone)</small></label><input type="checkbox" id="sAutoFull"></div>
     <div class="set"><label for="sFps">Show frame rate</label><input type="checkbox" id="sFps"></div>
     <h3>Save code</h3>
-    <p class="hint">Moving to a new phone, or adding the game to your home screen again? Copy your save code first, then paste it into the new copy of the game and tap Load. It carries your coins, upgrades, paint and gear, unlocked levels and 1-UPs (best times stay behind). It is short enough to write down.</p>
+    <p class="hint">Moving to a new phone, or adding the game to your home screen again? Copy your save code first, then paste it into the new copy of the game and tap Load. It carries your coins, upgrades, paint and gear, unlocked levels, stars and 1-UPs (best times and Endless distances stay behind). It gets longer as you earn stars, so copying is easier than writing it down.</p>
     <textarea id="saveCode" rows="3" spellcheck="false" autocomplete="off" aria-label="Save code" placeholder="Paste a save code here"></textarea>
     <div class="row">
       <button class="btn" id="btnCopySave">Copy my save code</button>
@@ -965,12 +966,12 @@ function flameCols() { const f = SHOP[2].items[S.flame]; const c = f ? f[0] : SH
 const TURBO = { boost: 201, drive: 1.4, tank: 3, refill: 0.22 };
 /* Mod bench. Each upgrade has 5 levels; cost[i] buys level i+1. fx(lv) returns what it changes. */
 const UPGRADES = [
-  { id:'engine', name:'Engine',       what:'Top speed',    each:'+2 mph top speed per level',               cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000, 16100, 18520, 21300, 24490, 28160, 32380, 37240, 42830, 49250, 56640] },
+  { id:'engine', name:'Engine',       what:'Top speed',    each:'+2 mph top speed per level. At the speed limit it adds acceleration instead',               cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000, 16100, 18520, 21300, 24490, 28160, 32380, 37240, 42830, 49250, 56640] },
   { id:'pipe',   name:'Exhaust pipe', what:'Acceleration', each:'+8% acceleration per level',               cost:[140, 250, 400, 600, 860, 1150, 1490, 1900, 2420, 3100, 3560, 4090, 4700, 5400, 6210, 7140, 8210, 9440, 10860, 12490, 14360, 16510, 18990, 21840, 25120, 28890, 33220, 38200, 43930, 50520] },
   { id:'tires',  name:'Knobby tires', what:'Grip',         each:'+6% grip on climbs and jump faces',         cost:[110, 210, 340, 520, 750, 1040, 1320, 1670, 2130, 2760, 3170, 3650, 4200, 4830, 5550, 6380, 7340, 8440, 9710, 11170, 12850, 14780, 17000, 19550, 22480, 25850, 29730, 34190, 39320, 45220] },
   { id:'shocks', name:'Suspension',   what:'Air control',  each:'+4.5% faster flips and spins per level',      cost:[150, 280, 440, 640, 920, 1210, 1550, 1950, 2470, 3220, 3700, 4260, 4900, 5640, 6490, 7460, 8580, 9870, 11350, 13050, 15010, 17260, 19850, 22830, 26250, 30190, 34720, 39930, 45920, 52810] },
   { id:'bore',   name:'Big bore kit', what:'Engine size', each:'+25cc per level: +4% pulling power on climbs and take-offs', cost:[200, 360, 550, 830, 1180, 1510, 1930, 2480, 3170, 4140, 4760, 5480, 6310, 7260, 8350, 9600, 11040, 12700, 14600, 16800, 19320, 22220, 25550, 29380, 33790, 38860, 44690, 51390, 59100, 67960] },
-  { id:'gears',  name:'Gearing',      what:'Speed',        each:'+1 mph top speed per level',                 cost:[150, 270, 410, 620, 880, 1130, 1450, 1860, 2380, 3100, 3570, 4110, 4730, 5440, 6260, 7200, 8280, 9520, 10950, 12600, 14490, 16660, 19160, 22030, 25330, 29130, 33500, 38520, 44300, 50940] },
+  { id:'gears',  name:'Gearing',      what:'Speed',        each:'+1 mph top speed per level. At the speed limit it adds acceleration instead',                 cost:[150, 270, 410, 620, 880, 1130, 1450, 1860, 2380, 3100, 3570, 4110, 4730, 5440, 6260, 7200, 8280, 9520, 10950, 12600, 14490, 16660, 19160, 22030, 25330, 29130, 33500, 38520, 44300, 50940] },
   { id:'forks',  name:'Fork & shock valving', what:'Landings', each:'+5% softer landings (less bounce) per level', cost:[140, 260, 390, 590, 830, 1070, 1370, 1760, 2240, 2930, 3370, 3880, 4470, 5140, 5920, 6800, 7820, 8990, 10340, 11900, 13680, 15730, 18090, 20800, 23920, 27510, 31640, 36390, 41850, 48130] },
   { id:'brakes', name:'Brakes',       what:'Stopping',     each:'+8% stopping power per level',              cost:[100, 180, 280, 410, 590, 760, 970, 1240, 1580, 2070, 2380, 2740, 3160, 3630, 4180, 4800, 5520, 6350, 7300, 8400, 9660, 11110, 12780, 14700, 16900, 19440, 22360, 25710, 29570, 34010] },
   { id:'turbo',  name:'Turbo tank',   what:'Turbo',        each:'+0.8 s of turbo and faster refill per level', cost:[170, 300, 460, 690, 980, 1260, 1610, 2070, 2640, 3450, 3970, 4570, 5260, 6050, 6960, 8000, 9200, 10580, 12170, 14000, 16100, 18520, 21300, 24490, 28160, 32380, 37240, 42830, 49250, 56640] },
@@ -981,17 +982,19 @@ UPGRADES.push(
   { id:'prize',  name:'Prize money',  what:'Coins',        each:'+5% coins from everything you earn per level', cost:curve(200, 1.22) },
   { id:'helmet', name:'Crash helmet', what:'Lives',        each:'+1 life in Difficulty and Endless at levels 10, 20 and 30', cost:curve(400, 1.21) },
   { id:'fins',   name:'Cooling fins', what:'Turbo refill', each:'+0.05 faster turbo refill per level', cost:curve(140, 1.21) },
-  { id:'valves', name:'Engine valves', what:'Top end',     each:'+10 mph-ish pull at the top end and a little more power per level', cost:curve(190, 1.22) },
+  { id:'valves', name:'Engine valves', what:'Top end',     each:'+0.7 mph top speed and +2% power per level', cost:curve(190, 1.22) },
   { id:'cam',    name:'Camshaft',     what:'Power',        each:'+4% acceleration per level', cost:curve(170, 1.22) },
   { id:'intake', name:'Air intake',   what:'Breathing',    each:'+2% power and faster turbo refill per level', cost:curve(130, 1.21) },
   { id:'clutch', name:'Clutch plates', what:'Launch',      each:'+3% grip and +2% power per level', cost:curve(150, 1.21) },
-  { id:'chain',  name:'Chain & sprockets', what:'Speed',   each:'+0.7 mph top speed per level', cost:curve(160, 1.22) },
+  { id:'chain',  name:'Chain & sprockets', what:'Speed',   each:'+0.7 mph top speed per level. At the speed limit it adds acceleration instead', cost:curve(160, 1.22) },
   { id:'linkage', name:'Shock linkage', what:'Handling',    each:'+3% softer landings and +2% air control per level', cost:curve(150, 1.21) });
 const PRO_LV = 5, ELITE_LV = 10, LEGEND_LV = 20;   // 6-10 Pro levels add half as much, 11-20 Elite a quarter, 21-30 Legend a tenth (keeps a maxed bike rideable)
 const lvEff = n => Math.min(n, PRO_LV) + 0.5 * Math.max(0, Math.min(n, ELITE_LV) - PRO_LV) + 0.25 * Math.max(0, Math.min(n, LEGEND_LV) - ELITE_LV) + 0.1 * Math.max(0, n - LEGEND_LV);
+const VMAX_CAP = 1780, SPILL = 0.03 / 45;   // top speed stops here; speed bought past it becomes acceleration instead (+3% per 45 px/s)
 function bikeStats() {
   const L = {}; for (const k in G.lv) L[k] = lvEff(G.lv[k]);
-  return { vmax: Math.min(1780, PHYS.vmax + 45 * L.engine + 22 * L.gears + 14 * L.valves + 16 * L.chain), drive: PHYS.drive * (1 + 0.08 * L.pipe) * (1 + 0.04 * L.bore) * (1 + 0.02 * L.valves + 0.04 * L.cam + 0.02 * L.intake + 0.02 * L.clutch), mu: PHYS.mu * (1 + 0.06 * L.tires + 0.03 * L.clutch),
+  const want = PHYS.vmax + 45 * L.engine + 22 * L.gears + 14 * L.valves + 16 * L.chain, spill = Math.max(0, want - VMAX_CAP);
+  return { vmax: Math.min(VMAX_CAP, want), drive: PHYS.drive * (1 + SPILL * spill) * (1 + 0.08 * L.pipe) * (1 + 0.04 * L.bore) * (1 + 0.02 * L.valves + 0.04 * L.cam + 0.02 * L.intake + 0.02 * L.clutch), mu: PHYS.mu * (1 + 0.06 * L.tires + 0.03 * L.clutch),
     damp: PHYS.c * (1 + 0.05 * L.forks + 0.03 * L.linkage), brake: PHYS.brake * (1 + 0.08 * L.brakes),
     air: 1 + 0.045 * L.shocks + 0.02 * L.linkage, tank: TURBO.tank + 0.8 * L.turbo, refill: TURBO.refill + 0.06 * L.turbo + 0.05 * L.fins + 0.03 * L.intake };
 }
@@ -1720,14 +1723,22 @@ const helmetLives = () => Math.floor((G.lv.helmet || 0) / 10);
 /* Highlight reel: while a run is played, a light snapshot of the bike and camera is kept 30 times a second, and every scored landing is noted.
    After a finish, the two best (different) moves are replayed as a 6-second montage by feeding those snapshots back through the normal renderer. */
 let REC = { on: false, step: 0, f: [], seg: 0 }, RP = null;
+/* An Endless run is over (out of lives, or left or restarted from the pause menu): pay the distance coins and keep a new best, once. */
+function bankEndless() {
+  if (!run || !trackDef || !trackDef.endless || run.banked || !run.started) return false;
+  run.banked = true;
+  earn(run.best / PX_PER_M / COINS.endlessPerM);
+  const dist = Math.round(run.best / PX_PER_M), prev = BEST[trackDef.id], isBest = !prev || dist > prev.dist;
+  if (isBest) BEST[trackDef.id] = { dist, score: run.score };
+  save(); return isBest;
+}
 function startTrack(def) {
-  hideCheer(); hideReplayUI();
+  bankEndless(); hideCheer(); hideReplayUI();
   if (S.autoFull && matchMedia('(pointer: coarse)').matches) goFullLandscape();
   if (G.last !== def.id) { G.last = def.id; save(); }
   BK = bikeStats(); trackDef = def; track = new Track(def); setTheme(def); bike = newBike(120); rider = null; parts = []; floats = [];
   run = { time: 0, started: false, score: 0, crashes: 0, cp: 120, lives: def.endless ? 3 + helmetLives() : def.diff ? (def.lives || 5) + helmetLives() : Infinity, best: 0, coins: 0, hl: [] };
   REC = { on: !(def.endless || def.gen || def.fp), step: 0, f: [], seg: 0 };
-  if ((def.endless || def.diff) && G.oneUps > 0) { G.oneUps--; run.lives++; save(); setTimeout(() => pop('1-UP!', 'Extra life used: ' + run.lives + ' lives'), 400); }
   run.crumbleX = def.crumble ? bike.x - 700 : null; run.lavaY = null;
   cam.x = bike.x + 200; cam.y = bike.y + 60;
   document.getElementById('hudTrack').textContent = def.name;
@@ -1744,6 +1755,7 @@ function pauseGame() { if (state !== 'play' && state !== 'crash') return; run.pa
 function resumeGame() { if (state !== 'paused') return; showScreen(null); BK = bikeStats(); setState(run.pausedFrom || 'play'); lastT = performance.now(); keysDown.clear(); }
 function toCheckpoint() {
   if (!track || state === 'done') return;
+  if (bike.crashed && run.lives <= 0) { if (state === 'paused') resumeGame(); return; }   // that was the last life: let the run end
   if (state === 'paused') { showScreen(null); setState('play'); }
   if (!bike.crashed && trackDef.endless) { /* manual reset in endless costs nothing extra but drops pending combo */ }
   respawn();
@@ -2127,12 +2139,14 @@ function crash(msg, kind) {
   SND.crash(); rumble(1, 1, 400); shake = 10; landDust(b, 1);
   for (let i = 0; i < 18; i++) parts.push({ x: hip[0], y: hip[1], vx: (Math.random() - 0.5) * 400, vy: Math.random() * 300, r: 3 + Math.random() * 5, t: 0, life: 1, col: 'dust' });
   setState('crash');
-  if (trackDef.endless || trackDef.diff) run.lives--;
-  pop(msg, trackDef.endless || trackDef.diff ? (run.lives > 0 ? run.lives + (run.lives === 1 ? ' life left' : ' lives left') : 'Out of lives') : 'Back to the checkpoint');
+  const limited = trackDef.endless || trackDef.diff; let saved = false;
+  if (limited) run.lives--;
+  if (limited && run.lives <= 0 && G.oneUps > 0 && !run.oneUpUsed) { G.oneUps--; run.lives++; run.oneUpUsed = saved = true; save(); SND.oneUp(); }   // a saved 1-UP steps in only now, once per run
+  pop(msg, !limited ? 'Back to the checkpoint' : saved ? '1-UP used: 1 life left' : run.lives > 0 ? run.lives + (run.lives === 1 ? ' life left' : ' lives left') : 'Out of lives');
   updateCombo();
 }
 function afterCrash() {
-  if (trackDef.endless && run.lives <= 0) { earn(run.best / PX_PER_M / COINS.endlessPerM); setState('done'); showResults(); }
+  if (trackDef.endless && run.lives <= 0) { setState('done'); showResults(); }
   else if (trackDef.diff && run.lives <= 0) { run.failed = true; setState('done'); showResults(); }   // Difficulty: 5 lives, then start the level over
   else respawn(); }
 function stepRider(dt) {
@@ -3156,7 +3170,8 @@ const DIFF_TIER = n => n <= 20 ? 'Levels 1 to 20 go from easy to hard.' : n <= 1
 const allDefs = () => [...TRACKS, ...DIFF, ...WORLD, ...PRACTICE, ENDLESS, ...ENDLESS_MODES];
 /* Stars: up to 3 per level, kept for good. 1 = finish it, 2 = beat par, 4 = finish with no crashes (all in one ride or over several). */
 const STARS = [[1, 'Finish it'], [2, 'Beat par'], [4, 'No crashes']];
-function starsOf(d) { const b = BEST[d.id]; if (!b || d.practice || d.endless || b.time == null) return 0; return (b.st | 0) | 1 | (b.time <= d.par ? 2 : 0); }
+function starsOf(d) { const b = BEST[d.id]; if (!b || d.practice || d.endless) return 0; if (b.time == null) return b.st | 0;   // no time: stars brought over by a save code
+  const st = b.st | 0; return st | 1 | (st & 2 || b.time <= d.par ? 2 : 0); }   // par is only worked out if that star isn't banked yet
 const starCount = st => (st & 1) + (st >> 1 & 1) + (st >> 2 & 1);
 const sumStars = list => list.reduce((n, d) => n + starCount(starsOf(d)), 0);
 function starRow(d) { const st = starsOf(d), n = starCount(st);
@@ -3166,7 +3181,7 @@ function bestLine(d, done) {   // the status line under a card: stars, best time
   if (d.practice) return 'Practice · never ends';
   if (d.endless) return best ? 'Best: ' + best.dist + ' m · ' + best.score.toLocaleString() + ' pts' : 'Three lives · no run yet';
   if (!best) return (done ? ICON.check + 'Done · par ' : 'Par ') + fmtTime(d.par);
-  return starRow(d) + 'Best ' + fmtTime(best.time) + ' · par ' + fmtTime(d.par);
+  return starRow(d) + (best.time == null ? 'Par ' : 'Best ' + fmtTime(best.time) + ' · par ') + fmtTime(d.par);
 }
 /* What the big button at the top starts: carry on where you left off. */
 function nextUp() {
@@ -3284,7 +3299,7 @@ $('btnNext').addEventListener('click', () => {
   if (trackDef.world) { const nx = WORLD[trackDef.wl + 1]; if (nx) startTrack(nx); else { menuTab = 'world'; toMenu(); } return; }
   const i = TRACKS_BY_SKILL.indexOf(trackDef); startTrack(trackDef.endless ? trackDef : i >= 0 && i < TRACKS.length - 1 ? TRACKS_BY_SKILL[i + 1] : ENDLESS); });
 ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { if (state === 'done' && bike && bike.done && bike.crashT > 1.2 && bike.crashT < 3.9 && !run.shown) bike.crashT = 99; }, true));   // tap to skip the close-up
-function toMenu() { hideCheer(); theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
+function toMenu() { bankEndless(); hideCheer(); theme = THEMES.redrock; skyGrad = null; save(); state = 'menu'; keepAwake(false); $('rotHint').classList.remove('on'); bike = null; track = null; rider = null; parts = []; SND.engine(0, 0, false);
   ['hud', 'progress'].forEach(i => $(i).classList.remove('on')); hidePop(); $('combo').textContent = ''; showScreen('scrMenu'); }
 
 function showResults() {
@@ -3292,7 +3307,7 @@ function showResults() {
   const d = trackDef, t = run.time, dist = Math.round(run.best / PX_PER_M);
   if (run.failed) {   // out of lives on a Difficulty level
     $('resTitle').textContent = 'Out of lives';
-    $('resMedal').innerHTML = 'You crashed ' + (d.lives + helmetLives()) + ' times on ' + d.name + '. Start it again with ' + (d.lives + helmetLives()) + ' fresh lives.'; $('resStars').innerHTML = '';
+    $('resMedal').innerHTML = 'You crashed ' + run.crashes + ' times on ' + d.name + '. Start it again with ' + (d.lives + helmetLives()) + ' fresh lives.'; $('resStars').innerHTML = '';
     $('resStats').innerHTML = [['Time', fmtTime(t)], ['Trick score', run.score.toLocaleString()], ['Crashes', run.crashes], ['Coins', '+' + run.coins.toLocaleString()]]
       .map(([a, v]) => `<span>${a}</span><span>${v}</span>`).join('');
     $('btnNext').textContent = 'Try ' + d.name + ' again';
@@ -3300,8 +3315,8 @@ function showResults() {
   }
   const rated = !d.endless && !d.practice, oldSt = rated ? starsOf(d) : 0, runSt = rated ? 1 | (t <= d.par ? 2 : 0) | (run.crashes === 0 ? 4 : 0) : 0;
   const prev = BEST[d.id]; let isBest = false;
-  if (d.endless) { if (!prev || dist > prev.dist) { BEST[d.id] = { dist, score: run.score }; isBest = true; } }
-  else if (!prev || t < prev.time) { BEST[d.id] = { time: t, score: Math.max(run.score, prev ? prev.score : 0) }; isBest = true; }
+  if (d.endless) isBest = bankEndless();
+  else if (!prev || prev.time == null || t < prev.time) { BEST[d.id] = { time: t, score: Math.max(run.score, prev ? prev.score || 0 : 0) }; isBest = true; }
   else if (run.score > prev.score) { prev.score = run.score; }
   if (rated) BEST[d.id].st = oldSt | runSt;
   save();
@@ -3360,8 +3375,9 @@ function updateHud() {
   setText('hudUnit', S.units === 'mph' ? 'mph' : 'km/h');
   const tb = bike.turbo; turboBtn.classList.toggle('on', tb.on); $('turboBar').style.width = Math.round(tb.fuel / BK.tank * 100) + '%'; $('hudTurbo').classList.toggle('on', tb.on);
   setText('hudCoins', G.coins.toLocaleString());
-  setText('hudExtra', trackDef.endless ? Math.round(Math.max(run.best, bike.x) / PX_PER_M) + ' m · lives ' + Math.max(0, run.lives)
-    : trackDef.gen ? Math.round(Math.max(run.best, bike.x) / PX_PER_M) + ' m' : trackDef.diff ? 'lives ' + Math.max(0, run.lives) : '');
+  const spare = (trackDef.endless || trackDef.diff) && G.oneUps > 0 && !run.oneUpUsed;
+  setText('hudExtra', (trackDef.endless ? Math.round(Math.max(run.best, bike.x) / PX_PER_M) + ' m · lives ' + Math.max(0, run.lives)
+    : trackDef.gen ? Math.round(Math.max(run.best, bike.x) / PX_PER_M) + ' m' : trackDef.diff ? 'lives ' + Math.max(0, run.lives) : '') + (spare ? ' + 1-UP' : ''));
   if (track.finish) $('progress').firstChild.style.width = Math.min(100, bike.x / track.finish * 100) + '%';
 }
 /* Trick grid placement: portrait = its own full-width row; landscape = the side chosen in Settings,
@@ -3417,7 +3433,7 @@ function renderStore() {
   });
   const pw = $('powerList'); pw.innerHTML = '';
   { const price = ONEUP_COST, have = G.oneUps | 0, d = document.createElement('div'); d.className = 'mod';
-    d.innerHTML = `<b>Extra life (1-UP)</b><small>An extra life for your next Difficulty or Endless run. Saved until you use it. You have ${have}.</small>`;
+    d.innerHTML = `<b>Extra life (1-UP)</b><small>Used only when you run out of lives in Difficulty or Endless, one per run. You have ${have}.</small>`;
     const btn = document.createElement('button'); btn.className = 'btn' + (G.coins >= price && have < 9 ? ' primary' : '');
     if (have >= 9) { btn.innerHTML = ICON.check + ' You have 9 (the most you can save)'; btn.disabled = true; }
     else if (G.coins < price) { btn.innerHTML = ICON.lock + ` ${price} coins (need ${price - G.coins} more)`; btn.disabled = true; }
@@ -3547,12 +3563,30 @@ $('btnResetBinds').addEventListener('click', () => { S.keys = clone(DEFAULT_KEYS
 $('btnResetAll').addEventListener('click', () => { S = clone(DEFAULTS); save(); renderSettings(); SND.setVol(S.volume); updateTouchVisibility(); $('fps').style.display = 'none'; toast('Settings reset'); });
 /* Save code: your progress as one short line (coins, upgrades, paint and gear, unlocked levels, 1-UPs), to carry it to a new home-screen app or another phone.
    RD2- then base-36 numbers joined by dots, a check letter last. Fields only ever get added at the end. Best times and settings stay behind. Old RDMX1 codes still load. */
+/* Stars travel by slot, so this list is append-only: a new track or world level goes at the end, never in the middle. */
+const STAR_IDS = ['back40', 'redrock', 'mesa', 'canyon', 'cottonwood', 'sunriver', 'thunder', 'park', 'chasm', 'stairs', 'grand', 'dunerun', 'aspen', 'coast', 'powder', 'badlands', 'lava', 'moon', 'jungle',
+  'saltflats', 'quarry', 'cherry', 'city', 'bayou', 'safari', 'icefall', 'ghosttown', 'island', 'redplanet', 'neon', 'pumpkin', 'timber', 'frontrange', 'blockrun', 'deepdig', 'saintnick', 'bricktown', 'brickpov',
+  'plumber', 'cloudhop', 'underbricks', 'sandysteps', 'frosty', 'reef', 'polar', 'blossom', 'jungletemple', 'rooftops', 'lavacastle'];
+const XU_N = 9;   // upgrades saved ahead of the two star fields; any added later are saved after them
+/* A level's stars are one of five states (none, or "finished" plus the other two in any mix), so two levels fit in one base-36 character. */
+const STAR_STATES = [0, 1, 3, 5, 7];
+function packStars(defs) {
+  const v = defs.map(d => d ? STAR_STATES.indexOf(starsOf(d)) : 0);
+  let out = ''; for (let i = 0; i < v.length; i += 2) out += (v[i] + 5 * (v[i + 1] || 0)).toString(36);
+  return out.replace(/0+$/, '') || '0';
+}
+function unpackStars(str, ids, best) {
+  [...str].forEach((ch, i) => { const v = parseInt(ch, 36); [v % 5, Math.floor(v / 5)].forEach((st, j) => {
+    const id = ids[2 * i + j], bits = STAR_STATES[st]; if (id && bits) { const b = best[id] || (best[id] = {}); b.st = (b.st | 0) | bits; } }); });
+}
 const SAVE_TAG = 'RDMX1:', b36 = n => Math.max(0, Math.round(n || 0)).toString(36), mask = (keys, has) => keys.reduce((m, k, i) => has(k) ? m + 2 ** i : m, 0);
 function saveCode() {
   const pk = Object.keys(PAINT_COST), f = [G.coins, ...UPGRADES.slice(0, UPGRADE_BASE).map(u => G.lv[u.id]), G.diffDone, G.worldDone, G.oneUps, mask(pk, k => G.paints.includes(k)),
     ...SHOP.slice(0, SHOP_BASE).map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), Object.keys(BIKE_COLORS).indexOf(S.bikeColor),
     ...SHOP.slice(0, SHOP_BASE).map(sec => Object.keys(sec.items).indexOf(S[sec.set])),
-    ...SHOP.slice(SHOP_BASE).map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), ...SHOP.slice(SHOP_BASE).map(sec => Object.keys(sec.items).indexOf(S[sec.set])), ...UPGRADES.slice(UPGRADE_BASE).map(u => G.lv[u.id])].map(b36);
+    ...SHOP.slice(SHOP_BASE).map(sec => mask(Object.keys(sec.items), k => (G.owned[sec.id] || []).includes(k))), ...SHOP.slice(SHOP_BASE).map(sec => Object.keys(sec.items).indexOf(S[sec.set])), ...UPGRADES.slice(UPGRADE_BASE, UPGRADE_BASE + XU_N).map(u => G.lv[u.id])].map(b36);
+  const rated = [...TRACKS, ...WORLD];
+  f.push(packStars(STAR_IDS.map(id => rated.find(d => d.id === id))), packStars(DIFF.slice(0, G.diffDone || 0)), ...UPGRADES.slice(UPGRADE_BASE + XU_N).map(u => b36(G.lv[u.id])));
   const body = f.join('.'); return 'RD2-' + body + '.' + b36([...body].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7));
 }
 function readSaveCode(code) {
@@ -3561,7 +3595,7 @@ function readSaveCode(code) {
     if (chk !== b36([...body].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1296, 7))) throw new Error('typo');
     const n = parts.map(p => parseInt(p, 36)); if (n.some(isNaN) || n.length < 13 + 2 * SHOP_BASE) throw new Error('short');
     let k = 0; const take = () => n[k++], unmask = (keys, m) => keys.filter((_, i) => Math.floor(m / 2 ** i) % 2);
-    const garage = { coins: take(), lv: {}, paints: [], owned: {} }; UPGRADES.slice(0, UPGRADE_BASE).forEach(u => garage.lv[u.id] = Math.min(u.cost.length, take()));
+    const best = clone(BEST), garage = { coins: take(), lv: {}, paints: [], owned: {} }; UPGRADES.slice(0, UPGRADE_BASE).forEach(u => garage.lv[u.id] = Math.min(u.cost.length, take()));
     garage.diffDone = Math.min(NDIFF, take()); garage.worldDone = Math.min(WORLD.length, take()); garage.oneUps = take(); garage.paints = unmask(Object.keys(PAINT_COST), take());
     SHOP.slice(0, SHOP_BASE).forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
     const settings = clone(S), bc = Object.keys(BIKE_COLORS)[take()]; if (bc) settings.bikeColor = bc;
@@ -3569,8 +3603,12 @@ function readSaveCode(code) {
     const more = SHOP.slice(SHOP_BASE);   // newer sections: an older code simply stops before them
     if (n.length >= 13 + 2 * SHOP_BASE + 2 * more.length) { more.forEach(sec => garage.owned[sec.id] = unmask(Object.keys(sec.items), take()));
       more.forEach(sec => { const it = Object.keys(sec.items)[take()]; if (it) settings[sec.set] = it; });
-      const xu = UPGRADES.slice(UPGRADE_BASE); xu.forEach(u => { if (k < n.length) garage.lv[u.id] = Math.min(u.cost.length, take()); }); }
-    return { settings, best: BEST, garage }; }
+      const readUp = u => { if (k < n.length) garage.lv[u.id] = Math.min(u.cost.length, take()); };
+      UPGRADES.slice(UPGRADE_BASE, UPGRADE_BASE + XU_N).forEach(readUp);
+      if (k + 1 < n.length) {   // stars: hand-built and world levels, then Difficulty levels
+        unpackStars(parts[k++], STAR_IDS, best); unpackStars(parts[k++], DIFF.map(d => d.id), best);
+        UPGRADES.slice(UPGRADE_BASE + XU_N).forEach(readUp); } }
+    return { settings, best, garage }; }
   if (!code.startsWith(SAVE_TAG)) throw new Error('not a save code');
   const json = new TextDecoder().decode(Uint8Array.from(atob(code.slice(SAVE_TAG.length)), c => c.charCodeAt(0))), d = JSON.parse(json);
   if (!d || typeof d !== 'object' || !d.garage || typeof d.garage.coins !== 'number') throw new Error('incomplete save'); return d;
@@ -3628,7 +3666,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-18b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-23';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
