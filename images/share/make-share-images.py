@@ -107,7 +107,7 @@ def make(slug, tag, title, desc, path=None):
 TOOLS = [
     # slug (= page folder), tag, title, short description
     ('roi', 'TRAIL ECONOMICS', 'Trail Investment ROI Calculator', 'Economic impact modeling for trail projects, built on 50+ published trail economic studies.'),
-    ('studies', 'TRAIL ECONOMICS', 'Trail Visitor Spending Ledger', 'What local and visiting mountain bikers spend: 21 figures from 17 published studies, each with a confidence tier.'),
+    ('studies', 'TRAIL ECONOMICS', 'Trail Visitor Spending Ledger', 'What local and visiting mountain bikers spend: 20 figures from 17 published studies, each with a confidence tier.'),
     ('pump-track', 'TRAIL ECONOMICS', 'Skatepark and Pump Track ROI Calculator', 'The yearly economic value of a public skatepark or pump track, with every assumption shown and editable.'),
     ('singletrack-density', 'TRAIL ACCESS', 'Singletrack Density', 'Trail miles per resident across 40+ destinations, from Moab to Squamish.'),
     ('trail-partnership-atlas', 'TRAIL ADVOCACY', 'Trail Partnership Atlas', 'Front Range Colorado towns compared on their partnerships with nonprofit trail groups.'),
