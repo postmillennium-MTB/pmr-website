@@ -302,7 +302,7 @@ const PRESETS = [
   {group:"PMR site", name:"Day",    paper:"#ECEAE4", ink:"#7A3828", opacity:5.5},
   {group:"PMR site", name:"Spring", paper:"#E6EBE4", ink:"#3A6830", opacity:5.5},
   {group:"PMR site", name:"Autumn", paper:"#EDE6DA", ink:"#904820", opacity:5.5},
-  {group:"PMR site", name:"Winter", paper:"#181C22", ink:"#5A7A8E", opacity:7},
+  {group:"PMR site", name:"Winter", paper:"#181C22", ink:"#7091A5", opacity:5.6},
   {group:"PMR site", name:"2049",   paper:"#0B0A08", ink:"#C9A227", opacity:6.5},
   {group:"Patent Atlas", name:"WMBC",  paper:"#EEF3EC", ink:"#2D6A4F", opacity:6},
   {group:"Patent Atlas", name:"COMBA", paper:"#EFE7D6", ink:"#6E5C49", opacity:6},
@@ -1136,7 +1136,9 @@ function readout(){
 const presetByName = n => PRESETS.find(p=>p.group==="PMR site"&&p.name===n);
 /* The strengths as set belong to the working colors. If those are a preset, its boost is taken out first, so picking the
    Winter preset and then looking at Winter here does not boost it twice. */
-const themeBase = () => { const p=PRESETS.find(x=>x.paper===state.paper&&x.ink===state.ink); return p ? p.opacity/PRESET_BASE : 1; };
+/* Preset values that have since changed (Winter, December 2026). Links saved with them must still be recognized. */
+const RETIRED_PRESETS = [{paper:"#181C22", ink:"#5A7A8E", opacity:7}];
+const themeBase = () => { const p=[...PRESETS,...RETIRED_PRESETS].find(x=>x.paper===state.paper&&x.ink===state.ink); return p ? p.opacity/PRESET_BASE : 1; };
 function siteThemes(){
   const R=renderLayers(), f0=themeBase();
   return SITE_THEMES.map(t=>{
