@@ -1150,19 +1150,7 @@
   }
   </style>
   <!-- ═══════════════════════════════════════════════════════════════
-       THEME BOOTSTRAP  —  must stay in <head>, above   <!-- Structured data for search engines (not shown on the page) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "Post Millennium Renaissance",
-    "url": "https://www.postmillenniumrenaissance.com/",
-    "description": "Interactive mountain bike tools built on real physics, and trail advocacy grounded in economic data. Castle Rock, CO.",
-    "inLanguage": "en",
-    "author": { "@type": "Person", "name": "Jon Lontai" }
-  }
-  </script>
-</head>
+       THEME BOOTSTRAP  —  must stay in <head>, above </head>
 
        Why here and not at the bottom with the other scripts: whatever
        sets data-theme has to run BEFORE the browser paints. When this
@@ -1270,6 +1258,18 @@
 
     return { THEMES: THEMES, LABELS: LABELS, apply: apply, cycle: cycle, current: current };
   }());
+  </script>
+  <!-- Structured data for search engines (not shown on the page) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Post Millennium Renaissance",
+    "url": "https://www.postmillenniumrenaissance.com/",
+    "description": "Interactive mountain bike tools built on real physics, and trail advocacy grounded in economic data. Castle Rock, CO.",
+    "inLanguage": "en",
+    "author": { "@type": "Person", "name": "Jon Lontai" }
+  }
   </script>
 </head>
 <body>
