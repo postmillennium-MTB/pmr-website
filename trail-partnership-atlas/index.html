@@ -23,11 +23,49 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; overflow: hidden; background: #1C1A14; }
-    iframe { display: block; width: 100%; height: 100vh; border: none; }
+    body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+    iframe { display: block; width: 100%; flex: 1 1 auto; min-height: 0; border: none; }
+    /* "About this tool": collapsed by default; opens as a panel above the bar so the tool is never resized. */
+    .about { position: relative; flex: 0 0 auto; background: #1C1A14; border-top: 1px solid #3a3528; font: 14px/1.5 system-ui, sans-serif; color: #e8e0cc; }
+    .about summary { cursor: pointer; padding: 8px 14px; min-height: 36px; list-style: none; color: #c9bfa5; }
+    .about summary::-webkit-details-marker { display: none; }
+    .about summary:focus-visible, .about a:focus-visible { outline: 2px solid #f0c040; outline-offset: -2px; }
+    .about-body { position: absolute; left: 0; right: 0; bottom: 100%; max-height: 50vh; overflow-y: auto; padding: 12px 14px; background: #1C1A14; border-top: 1px solid #3a3528; }
+    .about a { color: #f0c040; }
   </style>
+  <!-- Structured data for search engines (not shown on the page) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Trail Partnership Atlas",
+  "description": "Compares Front Range Colorado towns on nonprofit trail-advocacy partnerships — COMBA, Medicine Wheel, Boulder MBA, and others — making the case that partnership is the regional norm, not the exception.",
+  "url": "https://www.postmillenniumrenaissance.com/trail-partnership-atlas/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any (web browser)",
+  "browserRequirements": "Requires JavaScript",
+  "isAccessibleForFree": true,
+  "author": {
+    "@type": "Person",
+    "name": "Jon Lontai"
+  },
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Post Millennium Renaissance",
+    "url": "https://www.postmillenniumrenaissance.com/"
+  }
+}
+  </script>
 </head>
 <body>
   <iframe src="https://postmillennium-mtb.github.io/trail-partnership-atlas/" title="Trail Partnership Atlas" allowfullscreen></iframe>
+  <details class="about">
+    <summary>About this tool</summary>
+    <div class="about-body">
+      <p><strong>Trail Partnership Atlas.</strong> Compares Front Range Colorado towns on nonprofit trail-advocacy partnerships — COMBA, Medicine Wheel, Boulder MBA, and others — making the case that partnership is the regional norm, not the exception.</p>
+      <p><a href="/">More tools at Post Millennium Renaissance</a></p>
+    </div>
+  </details>
   <script>
     document.querySelectorAll('iframe[src*="postmillennium-mtb.github.io"]').forEach(f => {
       if (window.location.hash) f.src += window.location.hash;
