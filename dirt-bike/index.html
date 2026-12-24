@@ -643,31 +643,36 @@ const STOPPIE = { brake: 0.3, angle: -0.42, max: -0.52, K: 260, vMin: 40, vMax: 
    table h face top land | double h face gap landH land | gap h face gap depth landH land
    stepup h face | stepdown lipH drop land | cp | finish
    climb h L (steep uphill, grade peaks at h*1.57/L) | rocks L amp (rock garden) | canyon | stairs   */
+/* Par, in seconds. Hand-built and world levels carry their own `par`: a scripted rider's clean time on a stock bike with no turbo, plus 5%.
+   Difficulty levels (and any level without one) work it out from their length: finish / PAR_SPEED.
+   OLD_PAR and OLD_PAR_SPEED are the looser pars from before December 2026, only used so nobody loses a star (see below TRACKS). */
+const PAR_SPEED = 720, OLD_PAR_SPEED = 620;
+const OLD_PAR = { back40: 22, redrock: 26, mesa: 29, canyon: 31, cottonwood: 34, sunriver: 27, thunder: 17, park: 22, chasm: 19, stairs: 24, grand: 30, dunerun: 22, aspen: 22, coast: 22, powder: 22, badlands: 22, lava: 22, moon: 17, jungle: 25, saltflats: 19, quarry: 23, cherry: 20, city: 33, frontrange: 36, bricktown: 34, brickpov: 32 };
 const TRACKS = [
   { id:'back40', theme:'farm', name:'Back Forty', blurb:'Rollers and tabletops. Learn to fly.', par:22, seed:3, f:[
     ['flat',500],['rollers',3,24,240],['flat',300],['table',50,170,150,240],['flat',320],
     ['table',70,200,190,260],['cp'],['hill',80,700],['flat',220],['rollers',4,30,220],['flat',400],
     ['double',55,180,150,56,260],['cp'],['table',90,230,240,300],['flat',260],['whoops',6,12,100],['flat',400],
     ['table',100,240,240,320],['flat',300],['stepup',55,230],['flat',380],['flat',450],['gapup',55,216,110,40],['flat',450],['stepdown',40,120,420],['flat',300],['finish'] ]},
-  { id:'redrock', theme:'redrock', name:'Red Rock MX', blurb:'Build-up: starts small and spaced out, then the jumps grow and come faster, ending on the biggest double.', par:26, seed:7, f:[
+  { id:'redrock', theme:'redrock', name:'Red Rock MX', blurb:'Build-up: starts small and spaced out, then the jumps grow and come faster, ending on the biggest double.', par:24.5, seed:7, f:[
     ['flat',500],['rollers',3,24,240],['flat',400],['table',55,170,150,240],['flat',600],['whoops',6,12,96],['flat',500],['double',65,195,170,64,270],
     ['cp'],['table',75,210,200,280],['flat',360],['double',75,210,170,72,300],['flat',300],['stepup',60,220],['flat',250],['whoops',10,12,96],['flat',300],['double',80,220,210,80,300],
     ['cp'],['slope',300,-60],['flat',200],['double',90,240,230,86,320],['flat',200],['table',90,230,230,300],['flat',200],['slope',300,-60],['flat',150],['double',100,260,250,96,340],['flat',400],['finish']]},
-  { id:'mesa', theme:'sunset', name:'Mesa Top', blurb:'Climbing the mesa: step-ups that start far apart and keep getting bigger and closer, then a cliff drop.', par:29, seed:12, f:[
+  { id:'mesa', theme:'sunset', name:'Mesa Top', blurb:'Climbing the mesa: step-ups that start far apart and keep getting bigger and closer, then a cliff drop.', par:26, seed:12, f:[
     ['flat',500],['stepup',60,240],['flat',700],['stepdown',40,120,420],['flat',700],['stepup',70,260],['flat',500],['hill',120,800],
     ['cp'],['flat',300],['double',80,220,210,80,300],['flat',400],['stepup',80,280],['flat',300],['stepdown',50,200,520],['flat',250],['whoops',8,13,96],['flat',250],
     ['cp'],['stepup',90,300],['flat',150],['stepup',90,300],['flat',150],['double',90,240,200,86,320],['flat',150],['stepdown',60,260,600],['flat',400],['finish']]},
-  { id:'canyon', theme:'canyon', name:'Canyon Send', blurb:'Huge gap jumps over deep pits and a monster canyon. Full throttle, big air.', par:31, seed:21, f:[
+  { id:'canyon', theme:'canyon', name:'Canyon Send', blurb:'Huge gap jumps over deep pits and a monster canyon. Full throttle, big air.', par:26, seed:21, f:[
     ['flat',650],['table',90,230,260,300],['flat',460],['gap',100,260,200,120,92,340],['flat',460],
     ['double',110,280,260,104,360],['cp'],['slope',500,-120],['flat',250],['gap',120,300,280,150,110,380],['flat',300],['whoops',8,13,96],['flat',500],
     ['stepup',80,280],['flat',800],['gap',125,300,260,160,115,390],['cp'],['slope',600,-160],['flat',300],
     ['double',125,300,290,116,390],['flat',600],['gap',130,310,300,170,120,400],['flat',400],
     ['cp'],['slope',1100,-440],['flat',250],['canyon',125,310,740,760,60,640],['flat',500],['finish'] ]},
-  { id:'cottonwood', theme:'creek', name:'Cottonwood Wash', blurb:'Rhythm lane: doubles and rollers back to back down a dry creek bed, almost no flat ground between them.', par:34, seed:31, f:[
+  { id:'cottonwood', theme:'creek', name:'Cottonwood Wash', blurb:'Rhythm lane: doubles and rollers back to back down a dry creek bed, almost no flat ground between them.', par:31.5, seed:31, f:[
     ['flat',500],['rollers',4,28,230],['flat',120],['double',60,190,170,60,260],['flat',80],['double',65,200,180,64,270],['flat',80],['double',70,210,190,70,280],['flat',300],['whoops',10,12,96],
     ['cp'],['rollers',6,32,220],['flat',300],['double',70,210,190,70,280],['flat',80],['double',70,210,190,70,280],['flat',80],['double',75,215,190,72,285],['flat',80],['table',80,220,220,280],
     ['cp'],['whoops',12,12,96],['flat',300],['double',80,225,190,78,290],['flat',80],['double',85,230,190,82,300],['flat',80],['rollers',3,30,260],['flat',300],['finish']]},
-  { id:'sunriver', theme:'oregon', name:'Sun River', blurb:'Oregon pine forest, rolling singletrack and a jump over the river.', par:27, seed:97, f:[
+  { id:'sunriver', theme:'oregon', name:'Sun River', blurb:'Oregon pine forest, rolling singletrack and a jump over the river.', par:26.5, seed:97, f:[
     ['flat',500],['rollers',4,26,230],['flat',300],['table',60,190,180,250],['flat',320],['stepup',55,230],['flat',520],
     ['double',65,200,150,64,270],['cp'],['whoops',8,12,96],['flat',360],['hill',110,800],['flat',260],['table',80,220,220,280],['flat',300],
     ['cp'],['slope',700,-160],['flat',250],['canyon',90,260,300,260,50,520],['flat',380],['rollers',3,30,250],['flat',300],
@@ -675,11 +680,11 @@ const TRACKS = [
   { id:'thunder', theme:'storm', name:'Thunder Ridge', blurb:'One long push: climbs and step-ups back to back, only one checkpoint, and the finish is on the summit.', par:17, seed:44, f:[
     ['flat',500],['slope',500,80],['flat',150],['stepup',70,260],['flat',150],['hill',140,900],['flat',100],['climb',220,420],['flat',150],['stepup',80,280],['flat',150],['hill',160,1000],['flat',150],['double',80,220,210,80,300],
     ['cp'],['slope',600,-200],['flat',300],['table',100,240,240,320],['flat',350],['climb',260,420],['flat',150],['stepup',90,300],['flat',150],['climb',300,480],['flat',200],['finish']]},
-  { id:'park', theme:'night', name:'Trick Park', blurb:'Huge tabletops and drops. Long hang time for flips and 720s.', par:22, seed:57, f:[
+  { id:'park', theme:'night', name:'Trick Park', blurb:'Huge tabletops and drops. Long hang time for flips and 720s.', par:19, seed:57, f:[
     ['flat',600],['stepup',80,280],['flat',320],['table',110,250,260,330],['flat',420],['table',130,270,300,360],['cp'],['flat',300],['stepdown',70,280,640],['flat',400],
     ['table',140,280,320,380],['flat',400],['cp'],['stepup',100,300],['flat',300],['stepdown',80,320,700],['flat',400],
     ['table',150,290,340,400],['flat',400],['finish'] ]},
-  { id:'chasm', theme:'gorge', name:'Chasm Run', blurb:'Three canyon jumps, each one bigger. Don\'t look down.', par:19, seed:79, f:[
+  { id:'chasm', theme:'gorge', name:'Chasm Run', blurb:'Three canyon jumps, each one bigger. Don\'t look down.', par:17, seed:79, f:[
     ['flat',600],['slope',800,-200],['flat',250],['canyon',110,280,380,600,60,560],['flat',400],
     ['cp'],['stepup',70,260],['flat',300],['slope',900,-300],['flat',250],['canyon',120,300,540,650,60,600],['flat',400],
     ['cp'],['stairs',2,60,240,260],['slope',1000,-400],['flat',250],['canyon',120,300,700,750,60,640],['flat',500],['finish'] ]},
@@ -692,11 +697,11 @@ const TRACKS = [
     ['cp'],['gap',120,290,240,150,110,370],['flat',350],['stepup',100,300],['flat',500],['stepdown',60,240,560],['flat',300],['whoops',12,14,92],['flat',500],
     ['cp'],['flat',450],['gap',130,300,260,160,120,390],['flat',600],['double',120,290,260,112,370],['flat',300],
     ['cp'],['slope',1000,-400],['flat',250],['canyon',120,300,740,760,60,640],['flat',500],['finish'] ]},
-  { id:'dunerun', theme:'dunes', name:'Dune Run', blurb:'Swells: dune after dune with no flat ground in between. Float over the crests.', par:22, seed:133, f:[
+  { id:'dunerun', theme:'dunes', name:'Dune Run', blurb:'Swells: dune after dune with no flat ground in between. Float over the crests.', par:21.5, seed:133, f:[
     ['flat',500],['hill',120,700],['hill',160,900],['hill',200,1000],['flat',300],['rollers',3,50,320],['flat',300],
     ['cp'],['climb',240,480],['slope',700,-240],['hill',140,800],['hill',180,900],['flat',300],['double',80,220,200,78,300],['flat',300],
     ['cp'],['hill',200,1000],['hill',220,1100],['hill',160,900],['flat',400],['finish']]},
-  { id:'aspen', theme:'autumn', name:'Aspen Gold', blurb:'Bursts: three features in a row, then a long cruise through the aspens to catch your breath. Repeat.', par:22, seed:144, f:[
+  { id:'aspen', theme:'autumn', name:'Aspen Gold', blurb:'Bursts: three features in a row, then a long cruise through the aspens to catch your breath. Repeat.', par:21.5, seed:144, f:[
     ['flat',500],['rollers',4,26,220],['flat',80],['rocks',500,12],['flat',80],['climb',220,420],['flat',900],
     ['double',70,210,180,68,290],['flat',100],['table',70,210,200,270],['flat',100],['stairs',2,55,230,260],['flat',900],
     ['cp'],['slope',600,-220],['flat',80],['rocks',400,14],['flat',80],['climb',300,480],['flat',900],
@@ -710,31 +715,31 @@ const TRACKS = [
     ['cp'],['table',70,210,200,270],['flat',300],['double',75,220,190,72,300],['flat',300],['double',90,240,210,86,320],['flat',300],
     ['cp'],['slope',700,-200],['flat',200],['rocks',400,10],['flat',200],['stepdown',50,180,480],['flat',300],
     ['cp'],['climb',260,440],['flat',300],['table',90,230,240,300],['flat',300],['slope',600,-200],['flat',300],['finish']]},
-  { id:'badlands', theme:'badlands', name:'Badlands', blurb:'Striped clay ridges: step-ups, drops and a stair climb.', par:22, seed:177, f:[
+  { id:'badlands', theme:'badlands', name:'Badlands', blurb:'Striped clay ridges: step-ups, drops and a stair climb.', par:20, seed:177, f:[
     ['flat',500],['stepup',60,240],['flat',300],['stepdown',40,160,460],['flat',300],['climb',260,440],['flat',200],['slope',600,-260],['flat',300],
     ['cp'],['rocks',500,12],['flat',300],['double',80,220,200,78,300],['flat',300],['stairs',3,50,230,240],['stepdown',50,260,600],['flat',300],
     ['cp'],['hill',150,900],['flat',300],['table',100,240,240,320],['flat',400],['finish'] ]},
-  { id:'lava', theme:'lava', name:'Lava Fields', blurb:'Gaps and a canyon over glowing lava. Don\'t fall in.', par:22, seed:166, f:[
+  { id:'lava', theme:'lava', name:'Lava Fields', blurb:'Gaps and a canyon over glowing lava. Don\'t fall in.', par:18, seed:166, f:[
     ['flat',650],['table',80,220,220,280],['flat',650],['gap',90,240,170,100,84,330],['flat',400],['rocks',400,14],['flat',300],
     ['cp'],['climb',260,460],['flat',300],['slope',900,-360],['flat',250],['canyon',110,280,420,500,60,580],['flat',400],
     ['cp'],['double',100,260,230,96,340],['flat',300],['stepup',80,280],['flat',600],['gap',110,280,200,130,100,360],['flat',400],['finish'] ]},
   { id:'moon', theme:'moon', name:'Moon Base', blurb:'Wide open: long empty runs across the craters, then one huge tabletop or crater gap at a time.', par:17, seed:211, f:[
     ['flat',900],['table',90,230,240,300],['flat',1100],['gap',100,260,190,110,92,345],['flat',1000],['table',120,260,290,345],
     ['cp'],['flat',600],['gap',115,285,210,140,104,365],['flat',1000],['table',135,275,310,370],['flat',900],['stepdown',60,300,620],['flat',400],['finish']]},
-  { id:'jungle', theme:'jungle', name:'Jungle Run', blurb:'A slow, technical grind: muddy rock gardens, climbs and whoops one after another, and a jump over the river.', par:25, seed:222, f:[
+  { id:'jungle', theme:'jungle', name:'Jungle Run', blurb:'A slow, technical grind: muddy rock gardens, climbs and whoops one after another, and a jump over the river.', par:24.5, seed:222, f:[
     ['flat',500],['rocks',400,12],['flat',100],['climb',240,440],['flat',100],['rocks',300,14],['flat',100],['slope',600,-240],['flat',150],['whoops',8,12,96],['flat',300],
     ['cp'],['rollers',4,28,220],['flat',100],['rocks',400,14],['flat',300],['double',75,220,190,72,300],['flat',300],
     ['cp'],['slope',700,-160],['flat',250],['canyon',90,260,300,260,50,520],['flat',150],['rocks',400,14],['flat',100],['climb',200,400],['flat',150],['table',90,230,240,300],['flat',300],
     ['cp'],['whoops',10,12,96],['flat',100],['rocks',350,16],['flat',400],['finish']]},
-  { id:'saltflats', theme:'saltflats', name:'Salt Flats', blurb:'The fastest track: long straights into huge doubles. Use your turbo.', par:19, seed:233, f:[
+  { id:'saltflats', theme:'saltflats', name:'Salt Flats', blurb:'The fastest track: long straights into huge doubles. Use your turbo.', par:16, seed:233, f:[
     ['flat',900],['double',90,240,230,86,320],['flat',900],['table',100,240,260,320],['flat',900],
     ['cp'],['flat',400],['double',110,270,280,104,360],['flat',1000],['gap',110,280,240,120,100,360],['flat',900],
     ['cp'],['flat',400],['double',120,290,300,112,380],['flat',800],['finish'] ]},
-  { id:'quarry', theme:'quarry', name:'Rock Quarry', blurb:'Stone benches, step-ups, drops and steep climbs out of the pit.', par:23, seed:244, f:[
+  { id:'quarry', theme:'quarry', name:'Rock Quarry', blurb:'Stone benches, step-ups, drops and steep climbs out of the pit.', par:19.5, seed:244, f:[
     ['flat',500],['stairs',2,55,230,260],['flat',300],['stepdown',50,220,540],['flat',300],['climb',300,480],['flat',200],['slope',700,-300],['flat',300],
     ['cp'],['flat',300],['stepup',80,280],['flat',650],['double',85,230,200,82,300],['flat',300],['rocks',500,16],['flat',300],
     ['cp'],['flat',400],['climb',360,520],['flat',200],['stepdown',60,320,640],['flat',400],['finish'] ]},
-  { id:'cherry', theme:'cherry', name:'Cherry Blossom', blurb:'An easy, flowy spring ride under pink trees. Great for tricks.', par:20, seed:255, f:[
+  { id:'cherry', theme:'cherry', name:'Cherry Blossom', blurb:'An easy, flowy spring ride under pink trees. Great for tricks.', par:19, seed:255, f:[
     ['flat',500],['rollers',4,26,240],['flat',300],['table',55,180,170,240],['flat',350],['hill',100,700],['flat',300],
     ['cp'],['rollers',5,24,230],['flat',300],['double',60,190,160,58,260],['flat',350],['table',70,200,200,270],['flat',300],
     ['cp'],['whoops',6,10,100],['flat',450],['table',80,220,220,280],['flat',400],['flat',450],['gapup',60,222,120,45],['flat',450],['stepdown',40,140,440],['flat',300],['finish'] ]},
@@ -743,64 +748,64 @@ const TRACKS = [
     ['cp'],['stepup',70,260],['flat',150],['table',100,240,260,320],['flat',100],['whoops',12,13,92],['flat',300],
     ['cp'],['rollers',4,26,220],['flat',300],['double',80,230,200,77,310],['flat',80],['double',90,240,220,86,320],['flat',300],
     ['cp'],['stepdown',60,200,520],['flat',100],['table',110,250,280,330],['flat',150],['whoops',14,12,92],['flat',300],['finish']]},
-  { id:'bayou', theme:'swamp', name:'Bayou Boardwalk', blurb:'Wooden drops and step-ups on the boardwalks through the swamp.', seed:301, f:[
+  { id:'bayou', theme:'swamp', name:'Bayou Boardwalk', blurb:'Wooden drops and step-ups on the boardwalks through the swamp.', par:20.5, seed:301, f:[
     ['flat',500],['stepup',60,240],['flat',400],['stepdown',45,160,480],['flat',350],['rollers',3,26,240],['flat',300],
     ['cp'],['flat',300],['gapup',70,234,140,50],['flat',450],['stepdown',50,200,520],['flat',350],['table',80,220,220,280],['flat',400],
     ['cp'],['flat',300],['stairs',2,55,230,260],['flat',400],['stepdown',55,260,600],['flat',450],['double',75,220,190,72,300],['flat',400],['finish'] ]},
-  { id:'safari', theme:'savanna', name:'Savanna Sprint', blurb:'Fast open plains: long berms, rollers and big tabletops.', seed:312, f:[
+  { id:'safari', theme:'savanna', name:'Savanna Sprint', blurb:'Fast open plains: long berms, rollers and big tabletops.', par:21.5, seed:312, f:[
     ['flat',700],['rollers',4,28,240],['flat',700],['table',90,240,240,300],['flat',650],['double',80,230,200,77,310],['flat',400],
     ['cp'],['flat',700],['whoops',8,12,100],['flat',650],['table',110,250,280,330],['flat',700],['hill',110,800],['flat',400],
     ['cp'],['flat',700],['double',95,250,230,91,330],['flat',650],['rollers',4,30,240],['flat',700],['finish'] ]},
-  { id:'icefall', theme:'glacier', name:'Glacier Gap', blurb:'Icy step-ups and drops, then a jump over a glacier river.', seed:323, f:[
+  { id:'icefall', theme:'glacier', name:'Glacier Gap', blurb:'Icy step-ups and drops, then a jump over a glacier river.', par:17, seed:323, f:[
     ['flat',500],['table',70,210,200,270],['flat',400],['stepup',70,260],['flat',400],['stepdown',50,200,520],['flat',350],
     ['cp'],['flat',400],['slope',760,-205],['flat',250],['canyon',95,267,380,350,52,542],['flat',400],['slope',1000,250],['flat',300],
     ['cp'],['flat',400],['gapup',80,246,170,60],['flat',450],['stepdown',55,240,560],['flat',400],['finish'] ]},
-  { id:'ghosttown', theme:'ghosttown', name:'Ghost Town', blurb:'Dusty main street: rock gardens, stair steps and a drop off the saloon deck.', seed:334, f:[
+  { id:'ghosttown', theme:'ghosttown', name:'Ghost Town', blurb:'Dusty main street: rock gardens, stair steps and a drop off the saloon deck.', par:18.5, seed:334, f:[
     ['flat',500],['rocks',450,14],['flat',350],['stairs',2,55,230,260],['flat',400],['stepdown',55,220,560],['flat',400],
     ['cp'],['flat',400],['double',80,230,200,77,310],['flat',350],['climb',300,480],['flat',200],['slope',700,-300],['flat',350],
     ['cp'],['flat',400],['gapup',85,252,180,70],['flat',450],['rocks',450,16],['flat',350],['stepdown',50,180,500],['flat',400],['finish'] ]},
-  { id:'island', theme:'tropics', name:'Island Hop', blurb:'Beach doubles and a jump across a turquoise lagoon.', seed:345, f:[
+  { id:'island', theme:'tropics', name:'Island Hop', blurb:'Beach doubles and a jump across a turquoise lagoon.', par:19.5, seed:345, f:[
     ['flat',500],['rollers',4,26,240],['flat',350],['double',70,210,180,68,290],['flat',400],['table',85,230,230,290],['flat',400],
     ['cp'],['flat',400],['slope',850,-280],['flat',250],['canyon',105,280,520,510,55,580],['flat',400],['slope',1100,300],['flat',300],
     ['cp'],['flat',400],['whoops',8,12,100],['flat',450],['stepdown',45,160,460],['flat',400],['double',90,240,220,86,320],['flat',400],['finish'] ]},
-  { id:'redplanet', theme:'mars', name:'Red Planet', blurb:'Red dust, crater gaps and rover-sized step-ups.', seed:356, f:[
+  { id:'redplanet', theme:'mars', name:'Red Planet', blurb:'Red dust, crater gaps and rover-sized step-ups.', par:18.5, seed:356, f:[
     ['flat',500],['hill',90,700],['flat',350],['gap',90,245,180,100,83,326],['flat',450],['stepup',75,270],['flat',400],
     ['cp'],['flat',400],['table',100,255,260,320],['flat',450],['rocks',500,14],['flat',350],['gapup',80,246,170,60],['flat',450],
     ['cp'],['flat',400],['stepdown',60,280,620],['flat',450],['double',95,250,230,91,330],['flat',400],['finish'] ]},
-  { id:'neon', theme:'synthwave', name:'Neon Night', blurb:'Glowing supercross: rhythm doubles, whoops and a huge tabletop.', seed:367, f:[
+  { id:'neon', theme:'synthwave', name:'Neon Night', blurb:'Glowing supercross: rhythm doubles, whoops and a huge tabletop.', par:21, seed:367, f:[
     ['flat',500],['whoops',10,12,98],['flat',450],['double',70,210,180,68,290],['flat',250],['double',72,215,185,70,295],['flat',400],
     ['cp'],['flat',400],['table',120,270,300,340],['flat',450],['stepup',70,260],['flat',400],['stepdown',50,200,520],['flat',400],
     ['cp'],['flat',400],['rollers',5,28,230],['flat',350],['double',95,250,230,91,330],['flat',400],['finish'] ]},
-  { id:'pumpkin', theme:'harvest', name:'Pumpkin Patch', blurb:'An easy autumn farm ride: berms, hay-bale tables and small drops.', seed:378, f:[
+  { id:'pumpkin', theme:'harvest', name:'Pumpkin Patch', blurb:'An easy autumn farm ride: berms, hay-bale tables and small drops.', par:19, seed:378, f:[
     ['flat',700],['table',55,180,170,240],['flat',650],['rollers',4,24,240],['flat',400],['stepdown',35,110,420],['flat',650],
     ['cp'],['flat',700],['double',60,190,160,58,260],['flat',650],['stepup',55,230],['flat',400],['table',70,200,200,270],['flat',400],
     ['cp'],['flat',700],['whoops',6,10,100],['flat',650],['table',80,220,220,280],['flat',700],['finish'] ]},
-  { id:'timber', theme:'oregon', name:'Timber Park', blurb:'A wooden bike park: whale tails, wooden step-ups and a giant wood gap.', seed:389, f:[
+  { id:'timber', theme:'oregon', name:'Timber Park', blurb:'A wooden bike park: whale tails, wooden step-ups and a giant wood gap.', par:19, seed:389, f:[
     ['flat',500],['whaletail',60,212],['flat',450],['stepup',65,250],['flat',350],['whaletail',75,230],['flat',450],['stepdown',50,200,520],['flat',350],
     ['cp'],['flat',400],['slope',820,-250],['flat',250],['woodgap',105,280,500,500,55,575],['flat',400],['slope',1100,300],['flat',300],
     ['cp'],['flat',400],['whaletail',85,242],['flat',900],['gapup',80,246,170,95],['flat',450],['whaletail',70,224],['flat',450],['finish'] ]},
-  { id:'frontrange', theme:'frontrange', name:'Front Range', blurb:'The steepest track: big Colorado foothill climbs below the Flatirons.', par:36, seed:112, f:[
+  { id:'frontrange', theme:'frontrange', name:'Front Range', blurb:'The steepest track: big Colorado foothill climbs below the Flatirons.', par:29.5, seed:112, f:[
     ['flat',500],['rollers',3,26,230],['flat',300],['climb',260,420],['flat',300],['table',70,210,200,270],['flat',260],['slope',600,-260],['flat',300],
     ['cp'],['flat',400],['climb',420,520],['rocks',500,14],['flat',300],['stepup',70,260],['flat',300],['climb',380,460],['flat',260],['double',70,210,170,68,290],['flat',200],['slope',900,-500],['flat',300],
     ['cp'],['flat',400],['climb',520,600],['flat',200],['stairs',2,60,240,260],['flat',400],['climb',300,380],['flat',300],['stepdown',50,300,640],['flat',300],['slope',800,-500],['flat',400],['finish'] ]},
-  { id:'blockrun', theme:'blockworld', name:'Block Builder Run', blurb:'A blocky world that builds itself ahead of you while the blocks behind you crumble. Keep moving, and smash the stone walls with pickaxes.', seed:511, crumble:210, f:[
+  { id:'blockrun', theme:'blockworld', name:'Block Builder Run', blurb:'A blocky world that builds itself ahead of you while the blocks behind you crumble. Keep moving, and smash the stone walls with pickaxes.', par:23, seed:511, crumble:210, f:[
     ['flat',700],['table',60,200,160,220],['flat',500],['pickwall',520,72],['flat',450],['double',65,200,170,62,280],['flat',450],
     ['cp'],['flat',400],['pickwall',480,76],['flat',400],['stairs',2,50,220,240],['flat',450],['pickwall',520,80],['flat',400],['table',80,220,200,270],['flat',450],
     ['cp'],['flat',400],['whoops',5,10,100],['flat',400],['pickwall',480,80],['flat',450],['stepdown',50,200,520],['flat',450],['pickwall',520,84],['flat',700],['flagpole',120,260] ]},
-  { id:'deepdig', theme:'deepdig', name:'Deep Dig', blurb:'Ride down into the earth past ore and torches, grab the diamond, then race the rising lava back up to the surface.', seed:521, lavaRate:112, f:[
+  { id:'deepdig', theme:'deepdig', name:'Deep Dig', blurb:'Ride down into the earth past ore and torches, grab the diamond, then race the rising lava back up to the surface.', par:24.5, seed:521, lavaRate:112, f:[
     ['flat',600],['rollers',3,22,240],['flat',500],['dropsteps',4,70,400],['flat',350],['ore',9,150],['slope',700,-240],['flat',350],
     ['cp'],['flat',300],['dropsteps',4,80,380],['flat',350],['ore',9,150],['slope',700,-240],['flat',400],
     ['canyon',65,240,330,280,45,420],['flat',500],['gem'],['cp'],['flat',300],
     ['ore',8,150],['climb',320,640],['flat',250],['ore',8,150],['climb',320,640],['flat',250],['blocks',90,240,[[170,95,650],[80,85,300]],0,0,420],['flat',300],['ore',8,150],['climb',320,640],['flat',250],['slope',700,240],['flat',500],['finish'] ]},
-  { id:'saintnick', theme:'xmas', name:'Saint Nick', blurb:'A Christmas night: trails lined with lit trees, fallen-tree ramps over big gaps, and Santa\'s sleigh flying overhead.', seed:531, f:[
+  { id:'saintnick', theme:'xmas', name:'Saint Nick', blurb:'A Christmas night: trails lined with lit trees, fallen-tree ramps over big gaps, and Santa\'s sleigh flying overhead.', par:20.5, seed:531, f:[
     ['flat',500],['rollers',3,22,240],['flat',500],['whaletail',60,212],['flat',800],['treegap',80,250,360,330,50,480],['flat',450],
     ['cp'],['flat',400],['table',70,210,200,270],['flat',450],['stepup',60,240],['flat',800],['treegap',95,270,430,420,50,520],['flat',450],
     ['cp'],['flat',400],['whaletail',75,230],['flat',450],['stepdown',50,200,520],['flat',800],['treegap',105,280,500,500,55,575],['flat',450],['finish'] ]},
-  { id:'bricktown', theme:'lego', name:'Brick Town', blurb:'A toy-brick world: studded baseplate ground, brick walls, brick trees and little minifigures cheering you on.', par:34, seed:541, f:[
+  { id:'bricktown', theme:'lego', name:'Brick Town', blurb:'A toy-brick world: studded baseplate ground, brick walls, brick trees and little minifigures cheering you on.', par:29, seed:541, f:[
     ['flat',600],['rollers',4,24,230],['flat',450],['table',62,203,190,260],['flat',450],['berm'],['flat',350],['whoops',8,11,100],['flat',450],['double',68,210,225,64,285],['flat',450],
     ['cp'],['flat',400],['hill',110,850],['flat',300],['stairs',3,55,230,250],['flat',500],['table',84,225,240,290],['flat',450],['berm'],['flat',350],['double',74,220,240,70,295],['flat',450],
     ['cp'],['flat',400],['slope',700,-220],['flat',250],['canyon',90,260,430,360,50,520],['flat',350],['slope',800,220],['flat',400],['whaletail',80,230],['flat',600],['table',92,230,260,295],['flat',450],['finish'] ]},
-  { id:'brickpov', theme:'lego', fp:true, name:'Brick Road (First Person)', blurb:'See it through the rider\'s eyes: berms, tabletops and doubles on a road built from toy bricks. Look ahead, the horizon tilts when you lean.', par:32, seed:551, f:[
+  { id:'brickpov', theme:'lego', fp:true, name:'Brick Road (First Person)', blurb:'See it through the rider\'s eyes: berms, tabletops and doubles on a road built from toy bricks. Look ahead, the horizon tilts when you lean.', par:26.5, seed:551, f:[
     ['flat',700],['berm'],['flat',350],['rollers',4,24,230],['flat',500],['table',60,200,180,260],['flat',450],['berm'],['flat',300],
     ['whoops',8,11,100],['flat',450],['double',65,205,200,62,280],['flat',400],['berm'],['flat',300],
     ['cp'],['flat',400],['hill',100,850],['flat',300],['berm'],['flat',400],['table',80,220,230,280],['flat',450],['double',70,215,210,66,290],['flat',350],['berm'],['flat',300],
@@ -810,47 +815,47 @@ const TRACKS = [
 const WORLD_NAME = "Plumber's Paradise";
 const WORLD = [
   // Each level has its own terrain mix and one big set piece, so no two ride alike.
-  { id:'plumber', theme:'retro', name:'Brick Meadow', blurb:'Rolling green meadow: hop onto floating bricks, ride across and jump off. The easy one to start. Grab the top of the flagpole for a 1-UP!', seed:401, f:[
+  { id:'plumber', theme:'retro', name:'Brick Meadow', blurb:'Rolling green meadow: hop onto floating bricks, ride across and jump off. The easy one to start. Grab the top of the flagpole for a 1-UP!', par:24, seed:401, f:[
     ['flat',500],['rollers',3,22,240],['flat',700],['blocks',75,220,[[170,90,1500]],0,0,420],['flat',500],['table',70,210,200,270],['flat',450],
     ['cp'],['flat',700],['blocks',85,240,[[170,100,1500],[80,90,320]],0,0,520],['flat',500],['whoops',6,10,100],['flat',450],
     ['cp'],['flat',700],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'cloudhop', theme:'retrosky', name:'Cloud Hop', blurb:'High in the sky, all air: a run of doubles, long cloud-to-cloud hops and a huge gap over the cloud sea. Miss and you drop.', seed:411, f:[
+  { id:'cloudhop', theme:'retrosky', name:'Cloud Hop', blurb:'High in the sky, all air: a run of doubles, long cloud-to-cloud hops and a huge gap over the cloud sea. Miss and you drop.', par:37, seed:411, f:[
     ['flat',600],['double',65,200,170,62,280],['flat',250],['double',70,205,185,66,280],['flat',250],['double',75,210,200,70,300],['flat',500],['blocks',70,220,[[150,85,1500],[80,75,300]],0,0,420],['flat',500],
     ['cp'],['flat',700],['canyon',130,360,390,520,50,540],['flat',500],['blocks',80,240,[[160,95,1500],[80,85,300],[80,75,320]],0,0,480],['flat',450],
     ['cp'],['flat',700],['gapup',90,230,230,120,110],['flat',500],['blocks',85,250,[[160,100,1500],[80,90,260],[80,80,280],[80,70,320]],0,0,480],['flat',600],['canyon',140,380,410,560,50,560],['flat',600],['flagpole',120,260] ]},
-  { id:'underbricks', theme:'retrocave', name:'Under the Bricks', blurb:'Down underground: a steep staircase of rock, a long whoop tunnel and a rock garden. Mostly ground, very little air.', seed:421, f:[
+  { id:'underbricks', theme:'retrocave', name:'Under the Bricks', blurb:'Down underground: a steep staircase of rock, a long whoop tunnel and a rock garden. Mostly ground, very little air.', par:38.5, seed:421, f:[
     ['flat',500],['whoops',12,11,95],['flat',500],['stairs',4,40,200,230],['flat',500],['climb',380,700],['flat',350],['slope',700,-260],['flat',400],
     ['cp'],['flat',400],['rocks',700,16],['flat',350],['stepup',70,260],['flat',450],['blocks',70,230,[[150,85,1500]],0,0,420],['flat',350],['rocks',500,14],['flat',350],
     ['cp'],['flat',450],['stepdown',60,300,640],['flat',500],['whoops',10,12,95],['flat',500],['blocks',85,250,[[160,100,1500],[80,90,300],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'sandysteps', theme:'retrodesert', name:'Sandy Steps', blurb:'Sandstone terraces: a tall staircase up, then a big whale tail out over the dunes.', seed:431, f:[
+  { id:'sandysteps', theme:'retrodesert', name:'Sandy Steps', blurb:'Sandstone terraces: a tall staircase up, then a big whale tail out over the dunes.', par:40, seed:431, f:[
     ['flat',500],['stairs',3,55,220,240],['flat',350],['stairs',3,60,220,240],['flat',500],['whaletail',100,240],['flat',500],['hill',140,900],['flat',350],
     ['cp'],['flat',500],['table',100,240,300,330],['flat',450],['gapup',85,220,200,115,120],['flat',500],['blocks',90,250,[[170,105,1500],[80,95,300]],0,0,520],['flat',450],
     ['cp'],['flat',450],['stairs',4,55,220,240],['flat',500],['whaletail',110,250],['flat',600],['blocks',85,250,[[160,100,1500],[80,90,280],[80,80,320]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'frosty', theme:'retroice', name:'Frosty Blocks', blurb:'A long frozen slope: big rolling hills, a fast downhill and a crevasse jump. Ice blocks to finish.', seed:441, f:[
+  { id:'frosty', theme:'retroice', name:'Frosty Blocks', blurb:'A long frozen slope: big rolling hills, a fast downhill and a crevasse jump. Ice blocks to finish.', par:33.5, seed:441, f:[
     ['flat',450],['hill',120,800],['flat',150],['hill',150,900],['flat',150],['hill',170,1000],['flat',400],['slope',900,-300],['flat',500],['double',90,240,220,86,300],['flat',450],
     ['cp'],['flat',500],['rollers',6,26,230],['flat',600],['canyon',120,340,420,480,50,520],['flat',450],['blocks',80,230,[[160,95,1500],[80,85,320]],0,0,460],['flat',400],
     ['cp'],['flat',450],['berm'],['flat',300],['whaletail',80,230],['flat',600],['blocks',95,260,[[170,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'reef', theme:'retroreef', name:'Coral Reef Run', blurb:'Underwater on the Great Barrier Reef: floaty low gravity, huge swells and long glides across wide gaps.', seed:461, f:[
+  { id:'reef', theme:'retroreef', name:'Coral Reef Run', blurb:'Underwater on the Great Barrier Reef: floaty low gravity, huge swells and long glides across wide gaps.', par:37.5, seed:461, f:[
     ['flat',500],['hill',100,1000],['flat',250],['hill',130,1100],['flat',250],['hill',100,1000],['flat',600],['gap',90,230,400,200,80,320],['flat',500],
     ['cp'],['flat',600],['table',80,230,300,300],['flat',450],['table',110,260,420,340],['flat',500],['blocks',85,240,[[170,100,1500],[80,90,300],[80,80,300],[80,70,320]],0,0,480],['flat',450],
     ['cp'],['flat',600],['double',80,230,300,76,330],['flat',300],['double',85,235,320,80,330],['flat',500],['blocks',90,250,[[180,105,1500],[80,95,300],[80,85,300]],0,0,480],['flat',700],['flagpole',120,260] ]},
-  { id:'polar', theme:'retropolar', name:'Polar Plunge', blurb:'Antarctica: a huge whale-tail ramp, a steep ice climb and a giant crevasse over freezing water.', seed:471, f:[
+  { id:'polar', theme:'retropolar', name:'Polar Plunge', blurb:'Antarctica: a huge whale-tail ramp, a steep ice climb and a giant crevasse over freezing water.', par:35.5, seed:471, f:[
     ['flat',500],['whaletail',90,235],['flat',500],['climb',320,640],['flat',350],['slope',800,-320],['flat',450],['canyon',135,370,410,540,50,560],['flat',500],
     ['cp'],['flat',500],['rollers',5,24,240],['flat',500],['stepup',75,280],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300]],0,0,500],['flat',450],
     ['cp'],['flat',500],['whaletail',105,245],['flat',600],['gap',85,220,330,200,75,300],['flat',500],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'blossom', theme:'retrojapan', name:'Blossom Steps', blurb:'Kyoto in spring: temple stairs up and down, step-up gaps and a lacquer bridge over the garden stream.', seed:481, f:[
+  { id:'blossom', theme:'retrojapan', name:'Blossom Steps', blurb:'Kyoto in spring: temple stairs up and down, step-up gaps and a lacquer bridge over the garden stream.', par:42, seed:481, f:[
     ['flat',500],['stairs',4,45,200,230],['flat',450],['stepdown',60,260,600],['flat',500],['gapup',90,230,230,130,120],['flat',450],
     ['cp'],['flat',500],['stairs',3,50,210,240],['flat',400],['berm'],['flat',300],['woodgap',125,350,400,500,50,560],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,320]],0,0,500],['flat',400],
     ['cp'],['flat',500],['stepup',80,280],['flat',450],['stairs',4,50,210,240],['flat',500],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'jungletemple', theme:'retrojungle', name:'Jungle Temple', blurb:'Mossy Maya pyramids: a big stone staircase up, a root-tangled rock garden and a giant wooden bridge gap.', seed:491, f:[
+  { id:'jungletemple', theme:'retrojungle', name:'Jungle Temple', blurb:'Mossy Maya pyramids: a big stone staircase up, a root-tangled rock garden and a giant wooden bridge gap.', par:45, seed:491, f:[
     ['flat',500],['rocks',500,14],['flat',400],['climb',260,520],['flat',250],['stairs',5,50,210,230],['flat',400],['slope',700,-300],['flat',450],
     ['cp'],['flat',500],['woodgap',130,360,420,520,50,560],['flat',450],['rocks',450,12],['flat',350],['whoops',8,12,95],['flat',600],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300]],0,0,500],['flat',450],
     ['cp'],['flat',500],['stepup',75,270],['flat',400],['stairs',4,55,210,230],['flat',350],['stepdown',60,300,640],['flat',600],['blocks',95,260,[[180,110,1500],[80,100,280],[80,90,280],[80,80,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'rooftops', theme:'retrocity', name:'Rooftop Rush', blurb:'New York at night: a skyline of rooftop gaps, one after another. Short runs, deep drops, no mercy.', seed:501, f:[
+  { id:'rooftops', theme:'retrocity', name:'Rooftop Rush', blurb:'New York at night: a skyline of rooftop gaps, one after another. Short runs, deep drops, no mercy.', par:45, seed:501, f:[
     ['flat',500],['gap',80,220,220,200,70,260],['flat',450],['gap',85,225,260,220,75,260],['flat',450],['gap',90,230,300,240,80,280],['flat',500],['blocks',85,240,[[170,100,1500],[80,90,320]],0,0,480],['flat',450],
     ['cp'],['flat',500],['gapup',95,240,240,135,130],['flat',450],['gap',95,235,340,260,85,300],['flat',500],['stepup',80,280],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,300],[80,85,300],[80,75,320]],0,0,500],['flat',450],
     ['cp'],['flat',500],['gap',100,240,340,280,90,320],['flat',600],['canyon',140,380,410,560,50,560],['flat',500],['blocks',100,260,[[180,115,1500],[80,105,280],[80,95,280],[80,85,280],[80,75,320]],0,0,520],['flat',700],['flagpole',120,260] ]},
-  { id:'lavacastle', theme:'retrocastle', name:'Lava Castle', blurb:'The final castle: steep ramparts, a lava bridge and the biggest gap of all. Reach the flag!', seed:451, f:[
+  { id:'lavacastle', theme:'retrocastle', name:'Lava Castle', blurb:'The final castle: steep ramparts, a lava bridge and the biggest gap of all. Reach the flag!', par:44.5, seed:451, f:[
     ['flat',600],['climb',340,680],['flat',250],['stairs',3,55,210,230],['flat',450],['woodgap',120,350,400,500,50,540],['flat',450],['blocks',85,240,[[170,100,1500],[80,90,300]],0,0,480],['flat',400],
     ['cp'],['flat',600],['whoops',8,12,95],['flat',400],['stepdown',60,300,640],['flat',450],['canyon',140,380,430,560,50,560],['flat',450],['blocks',90,250,[[170,105,1500],[80,95,280],[80,85,300]],0,0,500],['flat',400],
     ['cp'],['flat',600],['rocks',450,14],['flat',400],['gapup',95,240,240,135,130],['flat',500],['canyon',150,400,450,580,55,580],['flat',500],['blocks',95,260,[[170,110,1500],[80,100,260],[80,90,260],[80,80,320]],0,0,520],['flat',800],['flagpole',120,260] ]},
@@ -1702,12 +1707,17 @@ function makeDiff(n, prevDef, seen) {
   seen[style] = (seen[style] || 0) + 1;
   // ids carry a v3: the layouts changed, so best times from the old levels don't count against the new ones (unlocked levels carry over)
   const def = { id: 'd' + n + 'v3', diff: n, lives: n <= 100 ? 5 : n <= 400 ? 4 : 3, style, sub: ST.name, place: PLACE[theme] || '', boss, theme, name: 'Level ' + n, blurb, seed: 500 + n * 13, f };
-  let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / 620)) });   // about the time a clean, fast run takes (worked out when first needed)
+  let par = 0; Object.defineProperty(def, 'par', { enumerable: true, get: () => par || (par = Math.ceil(new Track(def).finish / PAR_SPEED)) });   // worked out when first needed
   return def;
 }
 const DIFF = [], NDIFF = 2000, DIFF_PAGE = 50, diffSeen = {};
 for (let n = 1; n <= NDIFF; n++) DIFF.push(makeDiff(n, DIFF[n - 2], diffSeen));
-[...TRACKS, ...WORLD].forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / 620); });
+[...TRACKS, ...WORLD].forEach(d => { if (!d.par) d.par = Math.ceil(new Track(d).finish / PAR_SPEED); });
+/* A best time saved before stars were recorded has no `st` yet: judge it by the par it was ridden against, once, so a tighter par takes nothing away.
+   Every finish since records `st`, so later par changes need nothing here. */
+{ const byId = new Map([...TRACKS, ...WORLD, ...DIFF].map(d => [d.id, d]));
+  for (const [id, b] of Object.entries(BEST)) { const d = byId.get(id);
+    if (d && b && b.time != null && b.st == null) b.st = 1 | (b.time <= (OLD_PAR[id] || Math.ceil(new Track(d).finish / OLD_PAR_SPEED)) ? 2 : 0); } }
 const diffOpen = n => n <= (G.diffDone || 0) + 1;
 let wakeLock = null;
 function keepAwake(on) {
@@ -3666,7 +3676,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-23';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-23b';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {
