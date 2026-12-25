@@ -342,6 +342,10 @@
          1. Create the Payment Link in Stripe.
          2. Drop the artwork in this folder as sticker-N.png.
          3. Add one entry below, in the order you want it displayed.
+         4. OPTIONAL but kind to phones: save a copy no wider than 800 px as
+            thumbs/sticker-N.webp. The page shows that small copy in the grid
+            and loads the full-size file only when a plate is enlarged. With
+            no thumbnail the page simply uses the full-size file.
 
        ─── TO RETIRE ONE ───  delete its entry. Plate numbers renumber
        themselves, so removing Plate III leaves I, II, III, IV rather
@@ -561,6 +565,13 @@
     // numeral and the sequence stays unbroken if it moves or goes away.
     var plateNo = 0;
 
+    // The grid shows a small WebP copy (thumbs/<same name>.webp, 800 px at most), and the enlarged
+    // view loads the full-size file. If a sticker has no thumbnail yet, the img falls back to the
+    // full-size file, so a new sticker works the day it is added.
+    function thumbOf(src) {
+      return src.replace(/^(.*?)([^\/]+)\.(png|jpe?g)$/i, '$1thumbs/$2.webp');
+    }
+
     function plateHTML(item) {
       var heading = item.folio ? 'Future Plate' : 'Plate ' + roman(++plateNo);
 
@@ -578,8 +589,9 @@
         // The first view carries .on; the rest wait at opacity 0.
         art = views.map(function (src, n) {
           var label = esc(item.alt || item.name) + (n ? ' — alternate view' : '');
-          return '<img src="' + esc(src) + '" alt="' + label + '"' +
-                 (n ? '' : ' class="on"') + ' loading="lazy">';
+          return '<img src="' + esc(thumbOf(src)) + '" alt="' + label + '"' +
+                 (n ? '' : ' class="on"') + ' loading="lazy"' +
+                 ' onerror="this.onerror=null;this.src=\'' + esc(src) + '\'">';
         }).join('');
 
         if (views.length > 1) {
