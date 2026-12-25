@@ -73,6 +73,19 @@
     document.querySelectorAll('iframe[src*="postmillennium-mtb.github.io"]').forEach(f => {
       if (window.location.hash) f.src += window.location.hash;
     });
+    // The calculator asks this page to show its view (the Partnerships comparison) in the address
+    // bar, because a framed page cannot change the outer address itself. It sends
+    // {type:'pmr-hash-set', hash:'#partnerships'}, or '' when the view is left. Only the tool's
+    // own origin and its own frame are heard, only a short plain hash is accepted, and the page
+    // is never reloaded.
+    window.addEventListener('message', e => {
+      const frame = document.querySelector('iframe');
+      if (e.origin !== 'https://postmillennium-mtb.github.io' || !frame || e.source !== frame.contentWindow) return;
+      const d = e.data;
+      if (!d || d.type !== 'pmr-hash-set' || typeof d.hash !== 'string') return;
+      if (!/^(#[\w-]{1,40})?$/.test(d.hash)) return;
+      try { history.replaceState(null, '', d.hash || window.location.pathname + window.location.search); } catch (err) {}
+    });
   </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>

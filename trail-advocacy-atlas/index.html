@@ -72,6 +72,19 @@
     document.querySelectorAll('iframe[src*="postmillennium-mtb.github.io"]').forEach(f => {
       if (window.location.hash) f.src += window.location.hash;
     });
+    // The atlas reports each view it shows (tab, filters, an organization) as a hash in
+    // {type:'pmr-atlas-view', hash:'#...'}, so this page's address bar is always a link to what is
+    // on screen. An empty hash means the start screen. Only the atlas's own origin and frame are
+    // heard, only a plain hash string of sane length and characters is accepted, and the page is
+    // never reloaded.
+    window.addEventListener('message', e => {
+      const frame = document.querySelector('iframe');
+      if (e.origin !== 'https://postmillennium-mtb.github.io' || !frame || e.source !== frame.contentWindow) return;
+      const d = e.data;
+      if (!d || d.type !== 'pmr-atlas-view' || typeof d.hash !== 'string') return;
+      if (!/^(#[\w./?=&%,+~-]{1,600})?$/.test(d.hash)) return;
+      try { history.replaceState(null, '', d.hash || window.location.pathname + window.location.search); } catch (err) {}
+    });
   </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
