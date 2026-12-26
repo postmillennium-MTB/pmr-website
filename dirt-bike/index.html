@@ -3668,7 +3668,7 @@ function frame(t) {
 }
 const menuTrack = new Track(TRACKS[1]);
 window.addEventListener('resize', () => { resize(); updateTouchVisibility(); rotateHint(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pauseGame(); if (document.hidden && SND.ctx) SND.ctx.suspend(); else if (SND.ctx && state !== 'menu') SND.ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pauseGame(); if (document.hidden && SND.ctx) SND.ctx.suspend(); else if (SND.ctx && (state !== 'menu' || SND.musicOn)) SND.ctx.resume(); });
 resize(); if (S.fps) $('fps').style.display = 'block';
 renderLevels(); padConnected = getPad(); updatePadStatus(); stack.push('scrMenu');
 requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
@@ -3676,7 +3676,7 @@ requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
 /* Self-update. A home-screen app on iPhone can keep showing an old copy of this page, so the game asks the
    server for the current page (skipping every cache) when it opens or comes back to the front. If the
    build stamp there is newer, it reloads itself, but only from the main menu, never mid-ride. Saves are untouched. */
-const BUILD = '2026-12-23b';   // bump this on every change, or phones on the old copy won't update
+const BUILD = '2026-12-25a';   // bump this on every change, or phones on the old copy won't update
 let newBuild = null;
 async function checkUpdate() {
   try {

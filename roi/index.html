@@ -61,7 +61,7 @@
   </script>
 </head>
 <body>
-  <iframe src="https://postmillennium-mtb.github.io/mtb-economic-studies/" title="Trail Investment ROI Calculator" allowfullscreen></iframe>
+  <iframe src="https://postmillennium-mtb.github.io/mtb-economic-studies/" title="Trail Investment ROI Calculator" allow="web-share; clipboard-write" allowfullscreen></iframe>
   <details class="about">
     <summary>About this tool</summary>
     <div class="about-body">
@@ -72,6 +72,12 @@
   <script>
     document.querySelectorAll('iframe[src*="postmillennium-mtb.github.io"]').forEach(f => {
       if (window.location.hash) f.src += window.location.hash;
+    });
+    // Later hash changes on this page are forwarded by postMessage; the tool checks
+    // this page's origin against its allow-list before acting on it.
+    window.addEventListener('hashchange', () => {
+      const f = document.querySelector('iframe');
+      if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'pmr-hash', hash: window.location.hash }, 'https://postmillennium-mtb.github.io');
     });
     // The calculator asks this page to show its view (the Partnerships comparison) in the address
     // bar, because a framed page cannot change the outer address itself. It sends
