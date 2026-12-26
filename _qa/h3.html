@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf-8><title>QA harness (temporary)</title>
+<style>body{margin:0;font:13px monospace;background:#fff;color:#000}pre{white-space:pre-wrap;margin:4px}#f{display:flex;gap:8px}iframe{border:1px solid red;flex:none;background:#fff}</style>
+<div id=s>starting</div><div id=f></div><pre id=o></pre>
+<script>
+/* ?r=repo@ref:path,repo... &w=390 &h=844 &run=1 (autopilot) &live=1 (plain iframes, no instrumentation) &max=120 &click=text|text */
+const q=new URLSearchParams(location.search),W=+(q.get('w')||390),H=+(q.get('h')||844),RUN=q.get('run')==='1',MAX=+(q.get('max')||120);
+const out=t=>{o.textContent+=t+'\n'};const sleep=m=>new Promise(r=>setTimeout(r,m));
+const INJF=()=>{const E=window.__E=[];const p=(k,m)=>{if(E.length<200)E.push(k+': '+String(m).slice(0,300))};addEventListener("error",e=>{if(e.target&&e.target!==window&&e.target.tagName)p("resource",e.target.tagName+" "+(e.target.src||e.target.href||""));else p("ERROR",(e.message||"")+" @"+e.lineno+":"+e.colno)},true);addEventListener("unhandledrejection",e=>p("REJECT",e.reason&&(e.reason.stack||e.reason.message)||e.reason));const ce=console.error;console.error=function(){p("console.error",[].join.call(arguments," "));ce.apply(console,arguments)};window.alert=m=>p("alert",m);window.confirm=m=>{p("confirm",m);return true};window.prompt=()=>null;window.print=()=>p("print","");window.open=u=>{p("open",u);return null};window.__L=[];document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(a&&!/^#/.test(a.getAttribute("href"))){e.preventDefault()}},true);try{localStorage.clear()}catch(e){}};
+const INJ='<scr'+'ipt>('+INJF.toString()+')();</scr'+'ipt>';
+function over(w){const d=w.document,de=d.documentElement,cw=de.clientWidth,x=Math.max(de.scrollWidth,d.body?d.body.scrollWidth:0)-cw;if(x<=1)return null;const bad=[];for(const el of d.querySelectorAll('body *')){const r=el.getBoundingClientRect();if(r.width&&r.right+w.scrollX>cw+1){let a=el.parentElement,c=false;while(a&&a!==d.body){const s=w.getComputedStyle(a);if(/auto|scroll|hidden|clip/.test(s.overflowX)){c=true;break}a=a.parentElement}if(!c&&w.getComputedStyle(el).position!=='fixed')bad.push(el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(typeof el.className==='string'&&el.className?'.'+el.className.trim().split(/\s+/).join('.'):'')+'→'+Math.round(r.right))}if(bad.length>=6)break}
+ return {x,bad,hid:w.getComputedStyle(de).overflowX+'/'+w.getComputedStyle(d.body).overflowX}}
+const name=e=>(e.getAttribute('aria-label')||e.textContent||e.value||e.id||e.className||e.tagName).toString().trim().replace(/\s+/g,' ').slice(0,50);
+async function one(spec,vis){let [rr,path]=spec.split(':');let [repo,ref]=rr.split('@');ref=ref||'main';path=path||'index.html';const base='https://raw.githack.com/postmillennium-MTB/'+repo+'/'+ref+'/';
+ const fr=document.createElement('iframe');fr.width=W;fr.height=H;f.append(fr);
+ if(q.get('live')){fr.src=base+path;return}
+ const dir=path.includes('/')?path.slice(0,path.lastIndexOf('/')+1):'';
+ const res=await fetch(base+path);if(!res.ok){out('## '+spec+' FETCH '+res.status);return}
+ let html=await res.text();html=/<!doctype[^>]*>/i.test(html)?html.replace(/<!doctype[^>]*>/i,m=>m+INJ):INJ+html;
+ fr.src=location.pathname.replace(/[^/]*$/,'blank.html');await new Promise(r=>fr.onload=r);
+ const w=fr.contentWindow;try{w.history.replaceState(null,'',base+(path.replace(/index\.html$/,''))+(q.get('hash')?'#'+q.get('hash'):''))}catch(e){out('hist '+e)}
+ const t0=performance.now();w.document.open();w.document.write(html);w.document.close();await sleep(+(q.get('wait')||2500));
+ const log=['## '+spec+' w='+W+' h='+w.document.documentElement.scrollHeight+' loaded '+Math.round(performance.now()-t0)+'ms'];
+ for(const e of w.__E)log.push('  load '+e);let n=w.__E.length;
+ let ov=over(w);if(ov)log.push('  OVERFLOW load +'+ov.x+' ('+ov.hid+') '+ov.bad.join(' | '));
+ for(const im of w.document.images)if(im.complete&&!im.naturalWidth&&im.getAttribute('src'))log.push('  brokenimg '+im.src.slice(0,150));
+ const ids={};for(const e of w.document.querySelectorAll('[id]'))ids[e.id]=(ids[e.id]||0)+1;const dup=Object.keys(ids).filter(k=>ids[k]>1);if(dup.length)log.push('  dupids '+dup.slice(0,10));
+ for(const c of (q.get('click')||'').split('|').filter(Boolean)){const el=[...w.document.querySelectorAll('button,[role=button],[role=tab],summary,label,a,option')].find(e=>name(e).includes(c)||e.id===c);if(el){el.click();await sleep(700)}else log.push('  noclick '+c)}
+ if(q.get('sy')){w.scrollTo(0,+q.get('sy'));await sleep(500)}
+ if(RUN){const seen=new Set();let cnt=0;const seenOv=new Set(ov?[ov.bad[0]]:[]);for(let round=0;round<3;round++){
+  const els=[...w.document.querySelectorAll('button,[role=button],[role=tab],summary,select,input')];
+  for(const e of els){if(cnt>=MAX)break;if(!e.isConnected||e.disabled)continue;const r=e.getBoundingClientRect();if(!r.width||!r.height)continue;const cls=typeof e.className==='string'?e.className.split(' ')[0]:'';const key=e.tagName+(e.id||cls+'|'+name(e));if(seen.has(key))continue;
+   const g=e.tagName+cls+(e.type||'');let gc=0;for(const k of seen)if(k.startsWith('G'+g+'#'))gc++;if(!e.id&&gc>=12)continue;seen.add(key);seen.add('G'+g+'#'+gc);cnt++;
+   try{if(e.tagName==='SELECT'){for(const op of [...e.options].slice(0,8)){e.value=op.value;e.dispatchEvent(new w.Event('input',{bubbles:true}));e.dispatchEvent(new w.Event('change',{bubbles:true}));await sleep(15)}}
+    else if(e.tagName==='INPUT'&&/range|number/.test(e.type)){const old=e.value;for(const v of [e.min||'0',e.max||'100',old]){e.value=v;e.dispatchEvent(new w.Event('input',{bubbles:true}));e.dispatchEvent(new w.Event('change',{bubbles:true}));await sleep(10);if(/\bNaN\b|Infinity|undefined/.test(w.document.body.innerText)&&!seen.has('NaN')){seen.add('NaN');log.push('  NaN/undefined text after '+name(e)+'='+v+' : '+(w.document.body.innerText.match(/.{0,40}(\bNaN\b|Infinity|undefined).{0,20}/)||[''])[0])}}}
+    else if(e.tagName==='INPUT'&&/text|search/.test(e.type)){for(const v of ['zz(','a','']){e.value=v;e.dispatchEvent(new w.Event('input',{bubbles:true}));e.dispatchEvent(new w.Event('change',{bubbles:true}));await sleep(150)}}
+    else if(e.tagName==='INPUT'&&/file|color|date/.test(e.type)){}
+    else e.click()}catch(x){log.push('  THROW '+name(e)+' '+x)}
+   await sleep(25);
+   if(w.__E.length>n){for(const z of w.__E.slice(n,n+3))log.push('  after ['+key.slice(0,70)+'] '+z);n=w.__E.length}
+   const o2=over(w);if(o2&&!seenOv.has(o2.bad[0])){seenOv.add(o2.bad[0]);log.push('  OVERFLOW after ['+key.slice(0,70)+'] +'+o2.x+' ('+o2.hid+') '+o2.bad.join(' | '))}
+  }
+  w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await sleep(150)}
+  log.push('  controls exercised: '+cnt)}
+ out(log.join('\n'));if(RUN&&!q.get('keep'))fr.remove()}
+(async()=>{const L=(q.get('r')||'').split(',').filter(Boolean);if(RUN){await Promise.all(L.map(x=>one(x).catch(e=>out('## '+x+' HARNESS '+e))));f.innerHTML=''}else for(const x of L)await one(x).catch(e=>out('## '+x+' HARNESS '+e));s.textContent='DONE'})();
+</script>
