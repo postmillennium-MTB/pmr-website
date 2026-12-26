@@ -1613,7 +1613,7 @@
         { path: "/euro/",
           tag:  "Bike Parks",
           name: "Europe Bike Parks",
-          desc: "200+ lift-served parks in 12 countries: stats & maps." } ] },
+          desc: "200+ lift-served parks in 18 countries: stats & maps." } ] },
     { path: "/geometry/",
       tag:  "Geometry",
       name: "MTB Steering Geometry",
@@ -2524,7 +2524,7 @@
         ' &middot; <span class="num">US ' + d.n + '</span> &middot; ' + d.c + ' &middot; ' + d.s;
       els.forEach(function (e) { e.classList.remove('hit'); });
       el.classList.add('hit');
-      cta.setAttribute('href', '/atlas/?q=' + encodeURIComponent(d.n));
+      cta.setAttribute('href', '/atlas/#q=' + encodeURIComponent(d.n));
     });
     stage.appendChild(el);
     els.push(el);

@@ -26,7 +26,7 @@
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; overflow: hidden; background: #1C1A14; }
-    iframe { display: block; width: 100%; height: 100vh; border: none; }
+    iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: none; }
   </style>
 </head>
 <body>
@@ -34,6 +34,12 @@
   <script>
     document.querySelectorAll('iframe[src*="postmillennium-mtb.github.io"]').forEach(f => {
       if (window.location.hash) f.src += window.location.hash;
+    });
+    // Later hash changes on this page are forwarded by postMessage; the tool checks
+    // this page's origin against its allow-list before acting on it.
+    window.addEventListener('hashchange', () => {
+      const f = document.querySelector('iframe');
+      if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'pmr-hash', hash: window.location.hash }, 'https://postmillennium-mtb.github.io');
     });
   </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
