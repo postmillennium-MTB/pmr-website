@@ -120,6 +120,7 @@ TOOLS = [
     ('geometry', 'ENGINEERING', 'MTB Steering Geometry', 'A six-axis radar chart of steering geometry, with bike presets and a bar sweep correction.'),
     ('tire-sim', 'ENGINEERING', 'MTB Tire Tread Simulator', 'Cornering, camber and twisting stiffness from measured data on five mountain bike tire sizes.'),
     ('wheel-compare', 'ENGINEERING', 'Wheel Strength Comparison Tool', "148×12 versus 157×12 hubs, compared using Matt Ford's academic research."),
+    ('atlas', 'PATENTS', 'MTB Patent Atlas', 'Mountain bike patents from 1869 to today: who filed them, how the ideas work and when they expire.'),
     ('weagle', 'PATENTS', 'Dave Weagle Patent Widget', '35 suspension patent filings, each with a live countdown to its expiration.'),
     ('MTB-inflation', 'ECONOMICS', 'MTB Inflation Dashboard', 'Mountain bike prices tracked against CPI with FRED data, by component and complete-bike category.'),
     ('maintenance', 'RIDER COSTS', 'MTB Annual Maintenance Cost Calculator', 'Yearly costs for suspension, drivetrain and consumables, based on how you actually ride.'),
