@@ -17,7 +17,8 @@ accessible navigation. The root `README.md` describes the site; this file says h
   installed) covers the structure, the registry pattern, confidence-tiering for anything factual,
   and the audit.
 * A new public tool also needs a card on the homepage (`index.html`) and an entry in
-  `sitemap.xml`. An unlisted page (for example `dirt-bike/`, `JBike6/`) gets neither, and neither does an old-address
+  `sitemap.xml`. `weagle/` (Dave Weagle Patent Widget) is out of date and no longer maintained: never link to it
+  from any page or tool; it stays up only so old links open. An unlisted page (for example `dirt-bike/`, `JBike6/`) gets neither, and neither does an old-address
   redirect (the root `autonomy-paradox.html` forwards to `autonomy-paradox/`): keep it so the old link opens. One
   deliberate exception to the card rule: `random/` (STOCHASTIC_OS V7) has no card; it is reached by the small dice
   icon link in the homepage header (`.random-link`) and is listed in `sitemap.xml`.
