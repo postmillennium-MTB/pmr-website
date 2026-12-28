@@ -86,7 +86,7 @@ what ships.
 
 Copyright (c) 2026 Post Millennium Renaissance (https://www.postmillenniumrenaissance.com).
 
-The site's own code and original text are released under the [PolyForm Noncommercial License 1.0.0](LICENSE): free to use, copy, modify and share for any noncommercial purpose, including personal use, research, education, and use by charities, environmental-protection organizations and government institutions. Commercial use needs a separate license; ask through postmillenniumrenaissance.com. Copies must keep the `Required Notice:` line in `LICENSE`. The license text controls over this summary.
+The site's own code, text, data compilations, graphics and original analysis are copyrighted by Post Millennium Renaissance, all rights reserved (see [LICENSE](LICENSE)). You may view the site and use the tools personally, quote short excerpts with credit, and link to it. Anything else, including commercial use, republishing and embedding, needs written permission; ask through postmillenniumrenaissance.com. Third-party material keeps its own license (see `THIRD-PARTY-NOTICES.md`). The license text controls over this summary.
 
 Exceptions and limits:
 
