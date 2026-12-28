@@ -62,4 +62,4 @@ This is an independent personal project, provided for education and curiosity on
 
 ## License
 
-Documentation in this folder: [PolyForm Noncommercial License 1.0.0](../LICENSE), Copyright (c) 2026 Post Millennium Renaissance. The clock itself lives in its own repository and carries its own notice.
+Documentation in this folder: Copyright (c) 2026 Post Millennium Renaissance, all rights reserved ([LICENSE](../LICENSE)). The clock itself lives in its own repository and carries its own notice.
