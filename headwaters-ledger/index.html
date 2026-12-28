@@ -32,6 +32,12 @@
     .about summary:focus-visible, .about a:focus-visible { outline: 2px solid #f0c040; outline-offset: -2px; }
     .about-body { position: absolute; left: 0; right: 0; bottom: 100%; max-height: 50vh; overflow-y: auto; padding: 12px 14px; background: #1C1A14; border-top: 1px solid #3a3528; }
     .about a { color: #f0c040; }
+    .about p + p { margin-top: 8px; }
+    /* Read by search engines and screen readers, takes no room above the tool. */
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    body > noscript { flex: 1 1 auto; min-height: 0; overflow-y: auto; }  /* hidden by default when JS runs */
+    .noscript { padding: 24px 18px; font: 16px/1.55 system-ui, sans-serif; color: #e8e0cc; }
+    .noscript p { max-width: 62ch; margin-bottom: 12px; }
   </style>
   <!-- Structured data for search engines (not shown on the page) -->
   <script type="application/ld+json">
@@ -58,11 +64,20 @@
   </script>
 </head>
 <body>
+  <h1 class="sr-only">The Headwaters Ledger: where the Rocky Mountains&rsquo; water goes</h1>
+  <noscript>
+    <style>iframe { display: none; }</style>
+    <div class="noscript">
+      <p>The Headwaters Ledger is an interactive map and needs JavaScript.</p>
+      <p>It follows six headwaters regions (Colorado, Wyoming, Montana, Idaho, British Columbia and Alberta): where each one&rsquo;s water goes, the compacts, treaties and court decrees that govern it, and the major reservoirs of the four U.S. states.</p>
+    </div>
+  </noscript>
   <iframe src="https://postmillennium-mtb.github.io/headwaters-ledger/" title="The Headwaters Ledger" allowfullscreen></iframe>
   <details class="about">
     <summary>About this tool</summary>
     <div class="about-body">
       <p><strong>The Headwaters Ledger.</strong> An interactive map of Rocky Mountain water rights — tracing where the water goes, which states claim it, and the century-old interstate compacts that decide who gets what.</p>
+      <p>Open one of six headwaters regions (Colorado, Wyoming, Montana, Idaho, British Columbia or Alberta) for its rivers, agreements and a short quiz, with reservoirs for the four U.S. states. You can also compare all six side by side, put your household&rsquo;s water use on the same scale, look up the terms, and read why America pipes oil but not water.</p>
       <p><a href="/">More tools at Post Millennium Renaissance</a></p>
     </div>
   </details>
@@ -75,6 +90,18 @@
     window.addEventListener('hashchange', () => {
       const f = document.querySelector('iframe');
       if (f && f.contentWindow) f.contentWindow.postMessage({ type: 'pmr-hash', hash: window.location.hash }, 'https://postmillennium-mtb.github.io');
+    });
+    // The tool says which view is showing ({type:'pmr-hash-set', hash:'#co'}, or '' for its home
+    // view); put that in this page's address bar so a copied link reopens it. Same guard as /roi/:
+    // only the tool's own origin and frame are heard, only a short plain hash is accepted, and the
+    // page is never reloaded. replaceState fires no hashchange, so this cannot loop with the above.
+    window.addEventListener('message', e => {
+      const frame = document.querySelector('iframe');
+      if (e.origin !== 'https://postmillennium-mtb.github.io' || !frame || e.source !== frame.contentWindow) return;
+      const d = e.data;
+      if (!d || d.type !== 'pmr-hash-set' || typeof d.hash !== 'string') return;
+      if (!/^(#[\w-]{1,20}(\/[\w-]{1,20})?)?$/.test(d.hash)) return;
+      try { history.replaceState(null, '', d.hash || window.location.pathname + window.location.search); } catch (err) {}
     });
   </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "4231dab2155d4c02943ac885bb4f486c"}'></script><!-- End Cloudflare Web Analytics -->
