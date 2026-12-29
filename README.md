@@ -84,7 +84,7 @@ what ships.
 
 ## License
 
-Copyright (c) 2026 Post Millennium Renaissance (https://www.postmillenniumrenaissance.com).
+© 2026 Post Millennium Renaissance. All rights reserved. Patent documents and third-party images are not covered.
 
 The site's own code, text, data compilations, graphics and original analysis are copyrighted by Post Millennium Renaissance, all rights reserved (see [LICENSE](LICENSE)). You may view the site and use the tools personally, quote short excerpts with credit, and link to it. Anything else, including commercial use, republishing and embedding, needs written permission; ask through postmillenniumrenaissance.com. Third-party material keeps its own license (see `THIRD-PARTY-NOTICES.md`). The license text controls over this summary.
 
@@ -94,4 +94,4 @@ Exceptions and limits:
 - `wheel-lab/` builds on Matt Ford's MIT-licensed `bike-wheel-calc`; see `THIRD-PARTY-NOTICES.md`. Bundled libraries (React and others) keep their own notices inside the page.
 - Images, artwork, stickers and photographs (`images/`, `stickers/`, `textures/`, the hero art and Open Graph images) are **not** licensed by this file. They are reserved unless a file says otherwise. Textures adapted from expired design patents are public-domain source material.
 - Facts, figures and quotations taken from third-party studies and sources remain the property of their authors.
-- The tool pages in the site's folders are thin wrappers around separately licensed tool repositories (see each tool's own `LICENSE`).
+- The tool pages in the site's folders are thin wrappers around the tool repositories, which carry the same notice in their own `LICENSE`.

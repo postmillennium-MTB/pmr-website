@@ -62,4 +62,4 @@ This is an independent personal project, provided for education and curiosity on
 
 ## License
 
-Documentation in this folder: Copyright (c) 2026 Post Millennium Renaissance, all rights reserved ([LICENSE](../LICENSE)). The clock itself lives in its own repository and carries its own notice.
+Documentation in this folder: © 2026 Post Millennium Renaissance. All rights reserved. Patent documents and third-party images are not covered. See [LICENSE](../LICENSE). The clock itself lives in its own repository and carries its own notice.
