@@ -2,7 +2,7 @@
 //
 // This page is not an iframe wrapper: it is a copy of the Lab's built
 // index.html with this site's head (favicons, link-preview tags, license
-// notice styles, the (c)/SPDX comment) and the .pmr-license footer added.
+// notice styles, the © comment) and the .pmr-license footer added.
 // The copy only changes when someone re-copies it, which is how the page fell
 // seven weeks behind the Lab in autumn 2026. This script does the copy the
 // same way every time.
@@ -41,7 +41,7 @@ function appScript(html, label) {
 const s = appScript(site, page);
 const l = appScript(lab, src);
 const out = site.slice(0, s.start) + lab.slice(l.start, l.end) + site.slice(s.end);
-if (!out.includes('class="pmr-license"') || !out.includes('SPDX-License-Identifier')) {
+if (!out.includes('class="pmr-license"') || !out.includes('All rights reserved')) {
   throw new Error('license notice missing after sync; not writing');
 }
 writeFileSync(page, out);
