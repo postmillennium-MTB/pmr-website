@@ -4,7 +4,7 @@ Texture studio can be found here:
 
 https://www.postmillenniumrenaissance.com/textures/studio/
 
-Recolorable background patterns for Post Millennium Renaissance tools. Twenty-eight in
+Recolorable background patterns for Post Millennium Renaissance tools. Thirty-two in
 all: nine redrawn or cropped from 1880s carpet design patents (six by Eugene A. Crowe,
 two by Edwin Fisher, one by John Fisher), one from a 1927 textile design patent
 (D 74,141, Harry S. Day), one cropped from the Tioga Comp III tire tread patent (US
@@ -15,7 +15,8 @@ isometric cubes, 8-bit dither bands, argyle) and three bike parts (spoked wheels
 three-cross, a knobby tire tread, chainrings and cogs), plus two pieces of the site's own artwork,
 converted to continuous-tone masks: `moose-skulls` (the header tile of the bike-park guides,
 with its pink accents as a setting in the studio) and `moose-train-glove-tree` (a cream-ground
-pattern of moose skulls, trains, baseball gloves and Christmas trees). Each pattern is one alpha
+pattern of moose skulls, trains, baseball gloves and Christmas trees), and the PMR logos: the
+rounded script and the rounded block letters, each solid and with three stripes. Each pattern is one alpha
 mask (ink opaque, paper transparent), so a single file serves every color scheme: CSS
 paints the ink in whatever color you choose.
 
@@ -30,7 +31,7 @@ design (not a carpet) by **Harry S. Day** of Hawthorne, New Jersey, assigned to
 **Pennsylvania Textile Mills, Inc.** of Clifton, New Jersey, granted Dec 27, 1927. **Comp III** is US D 268,339, the Tioga Comp III tire tread: inventors
 **Syoji Inae and Eiji Fukuchi**, assigned to **Mitsuboshi Belting Ltd.**, granted
 Mar 22, 1983, expired Mar 22, 1997. The pile, grain, graph-paper, topographic-contour, guilloché, carbon-twill, switchback-trail, retro and geometric, and bike-part tiles are generated and need
-no credit. The two artwork tiles (moose-skulls, moose-train-glove-tree) are the site's own artwork, not patents, so they need no patent credit. The patents have expired, and the drawing scans come from the US Patent
+no credit. The artwork tiles (moose-skulls, moose-train-glove-tree, the PMR logos) are the site's own artwork, not patents, so they need no patent credit. The patents have expired, and the drawing scans come from the US Patent
 Office via Google Patents. Permission is not required, but the designs should carry
 their names when they are used.
 
@@ -58,6 +59,7 @@ their names when they are used.
 | `chainrings-cogs` | none (procedural) | n/a | n/a | Generated chainrings and cassette cogs with real sprocket tooth geometry, no credit needed |
 | `moose-skulls` | none (site artwork) | n/a | n/a | Artwork: the US guide's header tile (moose skulls, sloths, ferns), converted to a continuous-tone mask; no patent credit. Made by the site owner with Google Gemini's Nano Banana image model (see `PROVENANCE.md`) |
 | `moose-train-glove-tree` | none (site artwork) | n/a | n/a | Artwork: a pattern made by the site owner (moose skulls, trains, gloves, Christmas trees on cream), cropped to one repeat that wraps both ways and converted to a continuous-tone mask; no patent credit. Made by the site owner with Google Gemini's Nano Banana image model (see `PROVENANCE.md`) |
+| `pmr-logo-script`, `pmr-logo-script-stripes`, `pmr-logo-block`, `pmr-logo-block-stripes` | none (site artwork) | n/a | n/a | Artwork: the PMR logos from the site owner's brand kit, redrawn as vector shapes (`masks/pmr-logos.css`); no patent credit |
 
 "Adapted" patterns were redrawn from the patent drawing with an AI image model
 (Google Gemini) and had their edges repaired so they tile; they are not the
@@ -107,7 +109,7 @@ text in each entry's `credit` field.
    strength, size, and optionally its own ink color. **Shift across** and **Shift down** move a
    layer's pattern by a share of one tile (0-100%), to move a motif off a headline or set two
    layers against each other; it is written as `mask-position`, only when a layer is shifted. A
-   pattern that has an accent ink (the moose's pink) shows a tick box for it on its layer.
+   pattern that has an accent ink (the moose's pink, the second stripes of a striped PMR logo) shows a tick box for it on its layer.
 4. Optional **fade** per layer: top to bottom, bottom to top, left to right or
    right to left, with a "full strength until" point and a "strength left at the
    far edge" floor. Fade one layer out while another fades in to blend patterns.
@@ -208,7 +210,7 @@ a double-clicked file too.
   or 5K PNG with several layers can be 10-20 MB; JPEG is much smaller and fine for social posts.
 - **Rights:** the patent patterns are public-domain source material, but the credit line the
   studio generates is still recommended if you publish a picture made from one. The site's own
-  artwork (`moose-skulls`, `moose-train-glove-tree`) is not licensed by `LICENSE` (see the root
+  artwork (`moose-skulls`, `moose-train-glove-tree`, the PMR logos) is not licensed by `LICENSE` (see the root
   README), so what you do with a picture made from it is the owner's call.
 - **How it was checked:** in Chromium only. The picture was compared with the studio's own CSS
   on a bare page at a whole-pixel position: the mean difference is 0.07-0.35 levels out of 255
@@ -263,6 +265,7 @@ self-contained form. That adds roughly 40-100 KB to `index.html` per pattern.
 - **Switchback trail:** three dashed trail loops routed over the same terrain as the topographic contours, so the pair must be used together: pick the contours for layer 1, **Add a layer**, pick the trail for layer 2, and keep both at 520 px so each loop lies on the hills it was routed over (the studio sets the trail to 520 px when you pick it). Each loop climbs a steep face in switchbacks that run along the contours and returns by an efficient line, the way a game trail or a trail builder's line goes. It is dashed line art with under 1% ink, so give it about 3-4x the contours' strength: 30-40% against 8-12%. It stands out from a contour by its dashes, not by color. Alone it is only three dashed loops with nothing under them; use it at 400 px or larger.
 - **Moose skulls (site artwork):** a continuous-tone mask (the antlers are full ink, the mid-grey ferns, mountains and sloths about 60%), so one ink color keeps the depth of the picture. Mean ink is 21% but the antlers reach 100%, so 6-10% strength (the studio's default is 8%). It is figurative: 400 px or larger (default 520). The original is light motifs on a dark ground, so a pale ink on a dark paper looks like it; on a light theme the antlers print darkest. The `postmillenniumrenaissance.com` mark is part of the picture and repeats with the tile. **Pink accents:** tick "Add the pink accents as their own ink" on its layer. They are a second mask (1% mean ink), written as a layer of their own just above it at the same size and fade, with their own ink color and strength (default `#FA6DAF` at 45%; the accents are thin, so they take far more strength than the pattern). It counts as one of the three layers.
 - **Moose, trains, gloves and trees (site artwork):** a continuous-tone mask of a color illustration, so its colors become tones of one ink (linework full ink, green and brown about 80%, grey skulls and antlers about 60%, gold petals about 35%), 38% mean ink. Dark ink on a light paper reads like the original (the Day preset is close to its own cream and brown). 6-10% strength (the studio's default is 8%), 400 px or larger (default 520). No accent ink: it has four colors, not one.
+- **PMR logos (site artwork):** the rounded script and rounded block letters as vector tiles (380 units wide, two rows, the second moved half a tile), sharp at any size; 200-400 px (the studio jumps to 280 when you pick one). Solid: about 21% ink, 7-10% strength. **Three stripes:** the outer stripes are two inks (the second is an accent that switches on by itself, `"accent": {"on": true}`), and the middle stripe is clear, so it takes the paper color. All three logo colors therefore show only on cream paper: press **Logo green** (green ink on cream; the second stripes start orange). A striped logo uses two of the three layers. 10-14% strength for both inks. **Logo green**, **Logo orange** and **Logo cream** are the color presets for them.
 - **Retro and geometric tiles** (vector, sharp at any size): halftone dots (28% ink, 6-8%, 160-240 px), Truchet arcs (21%, 7-9%), isometric cubes (55%, filled like a carpet: 4.5-6%, 60-120 px), argyle (37%, 5-7%, 120-200 px). **8-bit dither bands** stay pixel-sharp only at whole multiples of 16 px wide; the studio jumps to 64 px (32, 48 and 96 also work).
 - **Bike parts:** the spoked wheels need 260 px or more for the spokes to show (23% ink, 6-8%); the knobby tread reads at 120-200 px (29%, 5-7%); the chainrings and cogs are a raster mask (6% ink, so 10-14%, at 400-600 px).
 - **Regenerating:** `python3 tools/make_procedural.py` rebuilds the contours, the guilloché, the twill tile, the trail, the retro and geometric tiles, the bike-part tiles and the chainrings; edit the numbers in each function to change the design.
@@ -289,6 +292,8 @@ adapted pattern as the patent's drawing.** See `PROVENANCE.md`.
 | `masks/carbon-twill.css` | The carbon twill's 64 px SVG mask tile (written by `tools/make_procedural.py twill`) |
 | `masks/topo-contours.webp`, `masks/guilloche-rosettes.webp`, `masks/switchback-trail.webp`, `masks/chainrings-cogs.webp` | Generated masks (800 px) written by `tools/make_procedural.py`; no patent, no credit |
 | `masks/retro-geometric.css`, `masks/bike-parts.css` | Generated vector tiles (halftone, Truchet, isometric cubes, dither, argyle; wheels, tread), each file written whole by `tools/make_procedural.py retro-geometric` / `bike-parts` |
+| `masks/pmr-logos.css` | The PMR logos as vector tiles (site artwork), written whole by `tools/make_logo_tiles.py` |
+| `tools/make_logo_tiles.py` + `tools/pmr-logos.json` | The logo tiles' generator (spacing and brick layout) and the logo outlines it repeats |
 | `tools/make_procedural.py` | Regenerates every generated pattern except the pile, grain and graph paper (all exactly periodic, so no edge repair) |
 | `masks/moose-skulls-accent.webp` | The pink accent mask of `moose-skulls` (a registry `accent`, not a pattern of its own; the studio offers it as a setting on that layer) |
 | `moose-train-glove-tree.jpg` (in `textures/`, not `masks/`) | Source picture for `moose-train-glove-tree`, 2816 x 1536 px as uploaded by the site owner (not served by the studio; kept to regenerate the mask) |

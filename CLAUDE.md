@@ -73,7 +73,7 @@ Read `textures/README.md` first; `textures/ADD-A-PATTERN.md` is the step-by-step
 * **Provenance.** `kind` is `patent-drawing` only for a patent's own drawing (2 of 11 patent
   patterns). A drawing redrawn with an AI model is `adapted`: never describe it as the patent's
   drawing. Procedural patterns have no patent and need no credit. The site's own artwork (the moose
-  tiles) is `artwork` and is not licensed by the repo `LICENSE`.
+  tiles, the PMR logos) is `artwork` and is not licensed by the repo `LICENSE`.
 * The studio's image export (Download as an image) and its copied CSS read the same layers; a layer's
   ink goes through `inkOf()` in the template so the preview, the image and the CSS cannot disagree.
 * **Design links are a public format.** The studio keeps the design in the page address after `#`
