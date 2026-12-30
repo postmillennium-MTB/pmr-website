@@ -226,6 +226,12 @@ Only worth doing when the picture has one accent color on neutral greys:
 4. In the studio the accent is written as its own layer directly above the pattern, at the same size
    and fade, and counts as one of the three layers.
 
+**A logo or flat shape** is better redrawn as a vector tile than masked from a picture: put its outline in
+`tools/pmr-logos.json`, let `tools/make_logo_tiles.py` repeat it, and register it as artwork with a `cssVar`
+(and an accent with its own `cssVar` for a second color). Set `"on": true` on an accent that is part of the design
+rather than an extra, so it switches on when the pattern is picked. A pattern has at most two inks of its own; a third
+color has to be the paper showing through, as in the three-stripe PMR logos.
+
 ## Doing it without Claude
 
 Needs Python 3 with Pillow and numpy. From the `textures/` folder, run steps 4 and 6

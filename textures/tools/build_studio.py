@@ -4,9 +4,10 @@
     python3 tools/build_studio.py
 
 Reads patterns.json, writes studio/index.html. A pattern's mask comes from its
-'mask' file (embedded as a WebP data URI; so is its optional 'accent' mask) or, for procedural patterns, from the
-CSS variable named in 'cssVar' inside one of the masks/*.css files (an SVG data URI:
-low-pile-carpet.css holds the pile and grain, graph-paper.css the graph paper).
+'mask' file (embedded as a WebP data URI) or, for vector patterns, from the CSS variable named in
+'cssVar' inside one of the masks/*.css files (an SVG data URI: low-pile-carpet.css holds the pile
+and grain, graph-paper.css the graph paper, pmr-logos.css the logos). Its optional 'accent' names
+its mask the same two ways.
 Re-run after adding or changing a pattern.
 """
 import base64, json, pathlib, re, urllib.parse
@@ -29,21 +30,27 @@ def svg_aspect(data_uri):
     return float(vb.group(2)) / float(vb.group(1))
 
 
+def css_tile(var, pid):
+    m = re.search(re.escape(var) + r'\s*:\s*url\("([^"]+)"\)', proc_css)
+    if not m:
+        raise SystemExit(f"{pid}: {var} not found in masks/*.css")
+    return m.group(1)
+
+
 for p in reg["patterns"]:
     if p.get("mask"):
         raw = (root / p["mask"]).read_bytes()
         p["data"] = "data:image/webp;base64," + base64.b64encode(raw).decode()
         w, h = Image.open(root / p["mask"]).size
         p["aspect"] = h / w  # tile height / width: the studio needs it to shift a pattern down by a share of a tile
-        if p.get("accent"):          # a second mask of the picture's accent color, offered as a setting on the layer
-            raw = (root / p["accent"]["mask"]).read_bytes()
-            p["accent"]["data"] = "data:image/webp;base64," + base64.b64encode(raw).decode()
     else:
-        m = re.search(re.escape(p["cssVar"]) + r'\s*:\s*url\("([^"]+)"\)', proc_css)
-        if not m:
-            raise SystemExit(f"{p['id']}: {p['cssVar']} not found in masks/*.css")
-        p["data"] = m.group(1)
+        p["data"] = css_tile(p["cssVar"], p["id"])
         p["aspect"] = svg_aspect(p["data"])
+    a = p.get("accent")              # a second mask of the pattern's accent color, offered as a setting on the layer
+    if a and a.get("mask"):
+        a["data"] = "data:image/webp;base64," + base64.b64encode((root / a["mask"]).read_bytes()).decode()
+    elif a:
+        a["data"] = css_tile(a["cssVar"], p["id"])
 tpl = (root / "tools" / "studio_template.html").read_text()
 out = tpl.replace("/*__PATTERNS__*/[]", json.dumps(reg["patterns"], ensure_ascii=False))
 (root / "studio" / "index.html").write_text(out)
