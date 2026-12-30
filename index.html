@@ -266,7 +266,7 @@
   .nav-mark .mark-accent { fill: var(--accent); transition: fill 0.5s ease; }
   .nav-mark-script { height: 34px; }
   .nav-mark-castle, .nav-mark-castle-star { height: 30px; }
-  .nav-mark-tree   { height: 36px; } /* 18 pixels tall, drawn at exactly 2x */
+  .nav-mark-tree, .nav-mark-garland { height: 36px; } /* 18 pixels tall, drawn at exactly 2x */
   .nav-mark-oak    { height: 32px; } /* 16 pixels tall, drawn at exactly 2x */
   /* The rider is 24 pixels tall. Each height below lands every drawn pixel on
      whole screen pixels for that kind of screen, which keeps the wheels crisp. */
@@ -279,7 +279,8 @@
   [data-mark="rider"] .nav-mark-rider,
   [data-mark="castle"] .nav-mark-castle,
   [data-mark="castle-star"] .nav-mark-castle-star,
-  [data-mark="tree"] .nav-mark-tree { display: block; }
+  [data-mark="tree"] .nav-mark-tree,
+  [data-mark="garland"] .nav-mark-garland { display: block; }
   /* The script logo already says PMR, so the text beside it is dropped. */
   [data-mark="script"] .nav-wordmark { display: none; }
 
@@ -1314,14 +1315,16 @@
          'rider'   the 8-bit rider
          'castle'  Castle Rock in a half circle. In the months listed in
                    STAR_MONTHS (December and January) it has the star.
-         'tree'    the Christmas tree. It joins the end of the list only in
-                   TREE_MONTHS (November and December).
+         'tree'    the Christmas tree with ornaments. It joins the end of
+                   the list only in TREE_MONTHS (November and December).
+         'garland' the Christmas tree with a garland. It joins after that
+                   one only in GARLAND_MONTHS (December).
 
        TO KEEP ONE MARK ALL THE TIME: change 'rotate' in SHOW to its
        name, for example  var SHOW = 'oak';
        TO DROP OR REORDER MARKS: edit the MARKS list.
-       TO CHANGE WHEN THE STAR OR THE TREE SHOWS: edit STAR_MONTHS or
-       TREE_MONTHS, where 1 is January
+       TO CHANGE WHEN THE STAR OR A TREE SHOWS: edit STAR_MONTHS,
+       TREE_MONTHS or GARLAND_MONTHS, where 1 is January
        and 12 is December. An empty list, [], means never.
        TO PREVIEW ONE without changing anything: add ?mark=oak (or
        any name above) to the end of the page's address. ?mark=castle is
@@ -1342,6 +1345,7 @@
     var MARKS = ['script', 'oak', 'rider', 'castle'];
     var STAR_MONTHS = [12, 1];
     var TREE_MONTHS = [11, 12];
+    var GARLAND_MONTHS = [12];
     var OPENING = 'on';
     var START_AFTER = 2;
 
@@ -1350,6 +1354,7 @@
     var now = new Date();
     var day = now.getDate(), month = now.getMonth() + 1;
     if (TREE_MONTHS.indexOf(month) !== -1) MARKS.push('tree');
+    if (GARLAND_MONTHS.indexOf(month) !== -1) MARKS.push('garland');
     var mark = SHOW === 'rotate' ? MARKS[(day - 1) % MARKS.length] : SHOW;
     if (mark === 'castle' && STAR_MONTHS.indexOf(month) !== -1) mark = 'castle-star';
 
@@ -1357,7 +1362,7 @@
     if (preview) mark = preview[1];
 
     // A name the page has no drawing for shows the script logo.
-    if (!/^(script|oak|rider|castle|castle-star|tree)$/.test(mark)) mark = 'script';
+    if (!/^(script|oak|rider|castle|castle-star|tree|garland)$/.test(mark)) mark = 'script';
     var root = document.documentElement;
     root.setAttribute('data-mark', mark);
 
@@ -1517,6 +1522,10 @@
     </svg>
     <svg class="nav-mark nav-mark-tree" viewBox="0 0 17 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
       <path class="mark-ink" d="M7 4h3v1h-3zM6 5h5v1h-5zM5 6h3v1h-3zM9 6h3v1h-3zM6 7h5v1h-5zM5 8h1v1h-1zM7 8h5v1h-5zM4 9h7v1h-7zM12 9h1v1h-1zM3 10h11v1h-11zM5 11h4v1h-4zM10 11h3v1h-3zM4 12h2v1h-2zM7 12h6v1h-6zM3 13h6v1h-6zM10 13h4v1h-4zM2 14h3v1h-3zM6 14h5v1h-5zM12 14h3v1h-3zM1 15h15v1h-15z"/>
+      <path class="mark-accent" d="M8 0h1v1h-1zM6 1h5v1h-5zM7 2h3v1h-3zM6 3h2v1h-2zM9 3h2v1h-2zM7 16h3v2h-3z"/>
+    </svg>
+    <svg class="nav-mark nav-mark-garland" viewBox="0 0 17 18" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+      <path class="mark-ink" d="M7 4h3v1h-3zM6 5h5v1h-5zM5 6h4v1h-4zM11 6h1v1h-1zM6 7h1v1h-1zM9 7h2v1h-2zM5 8h1v1h-1zM7 8h5v1h-5zM4 9h8v1h-8zM3 10h5v1h-5zM11 10h3v1h-3zM5 11h1v1h-1zM8 11h5v1h-5zM4 12h1v1h-1zM6 12h7v1h-7zM3 13h10v1h-10zM14 13h1v1h-1zM2 14h7v1h-7zM12 14h3v1h-3zM1 15h3v1h-3zM7 15h9v1h-9z"/>
       <path class="mark-accent" d="M8 0h1v1h-1zM6 1h5v1h-5zM7 2h3v1h-3zM6 3h2v1h-2zM9 3h2v1h-2zM7 16h3v2h-3z"/>
     </svg>
     <span class="nav-wordmark">PMR<em>.</em></span>
