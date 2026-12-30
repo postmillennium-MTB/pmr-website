@@ -33,6 +33,7 @@ confidence-tiered sourcing for anything factual.
   `wheel-comparison-widget2/` are redirects to `usa/`, `canada/`, `kiwi/` and `wheel-compare/` for the same reason),
   each with its own `index.html`.
 - `images/` — shared site assets, including the carpet texture (below).
+- `brand/` — finished PMR logo artwork and four repeating logo tiles. See `brand/README.md`.
 - `textures/` — twenty-eight recolorable background patterns (carpets and a tire tread from
   expired design patents, generated patterns, and the site's own artwork) plus the
   Texture Studio (`textures/studio/`), which recolors them, copies the CSS and downloads
@@ -97,6 +98,6 @@ Exceptions and limits:
 
 - `random/` is covered by the same license and keeps its own copy of `LICENSE` so the folder is self-contained. It was previously MIT (code) and CC BY 4.0 (docs); copies already obtained under those terms keep them.
 - `wheel-lab/` builds on Matt Ford's MIT-licensed `bike-wheel-calc`; see `THIRD-PARTY-NOTICES.md`. Bundled libraries (React and others) keep their own notices inside the page.
-- Images, artwork, stickers and photographs (`images/`, `stickers/`, `textures/`, the hero art and Open Graph images) are **not** licensed by this file. They are reserved unless a file says otherwise. Textures adapted from expired design patents are public-domain source material.
+- Images, artwork, stickers and photographs (`images/`, `brand/`, `stickers/`, `textures/`, the hero art and Open Graph images) are **not** licensed by this file. They are reserved unless a file says otherwise. Textures adapted from expired design patents are public-domain source material.
 - Facts, figures and quotations taken from third-party studies and sources remain the property of their authors.
 - The tool pages in the site's folders are thin wrappers around the tool repositories, which carry the same notice in their own `LICENSE`.
