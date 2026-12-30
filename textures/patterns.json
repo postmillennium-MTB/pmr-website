@@ -501,6 +501,7 @@
       "inkCoverage": 0.22,
       "defaultOpacity": 0.08,
       "defaultSize": 280,
+      "snapSize": true,
       "note": "One of the PMR logos the site owner picked for the brand kit, redrawn as clean vector shapes from the picture (the one-color version). The \"Logo\" presets are its green, orange and cream. Rows are offset by half a tile, like brickwork. A 380 x 460 vector tile, sharp at any size: 200-400 px. About 22% ink: 7-10% strength behind text. Artwork, not a patent: no credit line is needed, and like the site's other images it is not licensed by the repo's LICENSE. Regenerate with tools/make_logo_tiles.py.",
       "url": null,
       "credit": null
@@ -519,6 +520,7 @@
       "inkCoverage": 0.09,
       "defaultOpacity": 0.12,
       "defaultSize": 280,
+      "snapSize": true,
       "accent": {
         "label": "second stripes",
         "cssVar": "--logo-mask-script-stripe-2",
@@ -547,6 +549,7 @@
       "inkCoverage": 0.21,
       "defaultOpacity": 0.08,
       "defaultSize": 280,
+      "snapSize": true,
       "note": "One of the PMR logos the site owner picked for the brand kit, redrawn as clean vector shapes from the picture (the one-color version). The \"Logo\" presets are its green, orange and cream. Rows are offset by half a tile, like brickwork. A 380 x 422 vector tile, sharp at any size: 200-400 px. About 21% ink: 7-10% strength behind text. Artwork, not a patent: no credit line is needed, and like the site's other images it is not licensed by the repo's LICENSE. Regenerate with tools/make_logo_tiles.py.",
       "url": null,
       "credit": null
@@ -565,6 +568,7 @@
       "inkCoverage": 0.08,
       "defaultOpacity": 0.12,
       "defaultSize": 280,
+      "snapSize": true,
       "accent": {
         "label": "second stripes",
         "cssVar": "--logo-mask-block-stripe-2",
