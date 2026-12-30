@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!-- © 2026 Post Millennium Renaissance. All rights reserved. Patent documents and third-party images are not covered. See LICENSE. https://www.postmillenniumrenaissance.com/ -->
-<!-- data-theme is the no-JavaScript fallback only. The bootstrap script
-     at the end of <head> overwrites it before the page paints. -->
-<html lang="en" data-theme="day">
+<!-- data-theme and data-mark are the no-JavaScript fallbacks only. The
+     scripts at the end of <head> overwrite them before the page paints. -->
+<html lang="en" data-theme="day" data-mark="script">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -255,7 +255,7 @@
     display: flex; align-items: center; gap: 0.625rem;
     text-decoration: none; color: var(--text);
   }
-  /* CORNER MARKS: three drawings, one shown per day (see DAILY CORNER MARK
+  /* CORNER MARKS: several drawings, one shown per day (see DAILY CORNER MARK
      in <head>). The script logo is the default, so it also shows when
      scripts are off. The link keeps a fixed height and the marks may stand
      taller than it, so the menu bar is the same height every day. */
@@ -265,6 +265,7 @@
   .nav-mark .mark-ink    { fill: var(--castle-fill); transition: fill 0.5s ease; }
   .nav-mark .mark-accent { fill: var(--accent); transition: fill 0.5s ease; }
   .nav-mark-script { height: 34px; }
+  .nav-mark-castle, .nav-mark-castle-star { height: 30px; }
   .nav-mark-oak    { height: 32px; } /* 16 pixels tall, drawn at exactly 2x */
   /* The rider is 24 pixels tall. Each height below lands every drawn pixel on
      whole screen pixels for that kind of screen, which keeps the wheels crisp. */
@@ -272,11 +273,13 @@
   @media (min-resolution: 1.5dppx) { .nav-mark-rider { height: 36px; } }
   @media (min-resolution: 2.5dppx) { .nav-mark-rider { height: 40px; } }
 
-  html:not([data-mark="oak"]):not([data-mark="rider"]) .nav-mark-script,
-  [data-mark="oak"]   .nav-mark-oak,
-  [data-mark="rider"] .nav-mark-rider { display: block; }
+  [data-mark="script"] .nav-mark-script,
+  [data-mark="oak"] .nav-mark-oak,
+  [data-mark="rider"] .nav-mark-rider,
+  [data-mark="castle"] .nav-mark-castle,
+  [data-mark="castle-star"] .nav-mark-castle-star { display: block; }
   /* The script logo already says PMR, so the text beside it is dropped. */
-  html:not([data-mark="oak"]):not([data-mark="rider"]) .nav-wordmark { display: none; }
+  [data-mark="script"] .nav-wordmark { display: none; }
 
   .nav-wordmark {
     font-family: var(--ff-sans);
@@ -1295,12 +1298,17 @@
          'script'  the script PMR logo
          'oak'     Oak Byte, the pixel oak leaf
          'rider'   the 8-bit rider
+         'castle'  Castle Rock in a half circle. In the months listed in
+                   STAR_MONTHS (December and January) it has the star.
 
        TO KEEP ONE MARK ALL THE TIME: change 'rotate' in SHOW to its
        name, for example  var SHOW = 'oak';
        TO DROP OR REORDER MARKS: edit the MARKS list.
+       TO CHANGE WHEN THE STAR SHOWS: edit STAR_MONTHS, where 1 is January
+       and 12 is December. An empty list, [], means never.
        TO PREVIEW ONE without changing anything: add ?mark=oak (or
-       script, or rider) to the end of the page's address.
+       any name above) to the end of the page's address. ?mark=castle is
+       always without the star and ?mark=castle-star always with it.
 
        Like the theme script above, this must stay in <head>, so the
        right mark is chosen before anything is drawn.
@@ -1308,17 +1316,21 @@
   <script>
   (function () {
     var SHOW  = 'rotate';
-    var MARKS = ['script', 'oak', 'rider'];
+    var MARKS = ['script', 'oak', 'rider', 'castle'];
+    var STAR_MONTHS = [12, 1];
 
     // Day 1 of the month shows the first mark, day 2 the second, and so on,
     // starting over on the 1st of each month.
-    var day = new Date().getDate();
+    var now = new Date();
+    var day = now.getDate();
     var mark = SHOW === 'rotate' ? MARKS[(day - 1) % MARKS.length] : SHOW;
+    if (mark === 'castle' && STAR_MONTHS.indexOf(now.getMonth() + 1) !== -1) mark = 'castle-star';
 
-    var preview = /[?&]mark=(script|oak|rider)(?:&|$)/.exec(location.search);
+    var preview = /[?&]mark=([a-z-]+)/.exec(location.search);
     if (preview) mark = preview[1];
 
-    // A name the page doesn't know simply shows the script logo.
+    // A name the page has no drawing for shows the script logo.
+    if (!/^(script|oak|rider|castle|castle-star)$/.test(mark)) mark = 'script';
     document.documentElement.setAttribute('data-mark', mark);
   })();
   </script>
@@ -1346,7 +1358,7 @@
 ═══════════════════════════════════════════════════════════════ -->
 <nav>
   <a href="#" class="nav-logo" aria-label="Post Millennium Renaissance MTB — home">
-    <!-- Corner marks. All three are here; the daily script in <head> picks
+    <!-- Corner marks. All of them are here; the daily script in <head> picks
          which one shows, and the script logo shows if scripts are off. -->
     <svg class="nav-mark nav-mark-script" viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
       <path class="mark-ink" d="M377 1C315 12 241 65 182 140C179 144 174 150 171 153C133 198 79 293 44 376C37 393 37 392 59 392C78 392 77 392 81 381C122 276 196 164 267 100C341 34 411 14 411 59C411 79 391 110 355 144C346 152 343 155 320 172C281 201 227 228 188 238C178 240 178 240 175 246C173 249 168 258 165 265C155 283 155 283 176 278C342 239 495 86 435 18C423 5 397 -3 377 1ZM263 9C216 12 159 30 115 54C13 111 -32 218 25 269C40 282 45 282 66 262C80 250 80 250 66 248C31 241 27 198 58 152C91 104 144 70 218 52C238 47 238 47 246 38C250 34 258 26 265 20C279 8 279 8 263 9ZM881 9C820 15 772 40 729 88C687 134 677 184 708 196C714 198 715 197 716 188C719 148 768 87 815 63C891 25 957 43 950 99C940 167 867 234 787 248C776 250 776 249 778 267C780 281 779 281 786 285C795 290 801 302 809 327C817 349 822 359 832 369C867 407 927 402 987 356C1000 345 1000 345 1000 335C999 331 999 324 999 320C999 305 997 304 988 312C958 341 916 361 893 359C867 357 854 344 842 308C836 291 833 286 830 281C826 275 827 274 837 270C951 226 1021 100 967 36C952 17 914 5 881 9ZM514 58C487 67 458 94 417 148C401 169 375 207 362 229C346 255 340 266 333 280C328 288 324 295 323 297C321 299 316 310 310 321C279 380 276 388 277 390C277 391 284 391 294 391C315 391 311 394 327 362C334 348 342 333 345 328C347 323 353 313 357 305C365 290 381 264 393 245C396 240 403 229 408 221C413 213 419 203 423 198C426 194 432 186 435 180C460 142 499 100 514 93C532 85 528 113 505 168C502 175 498 184 496 189C490 202 477 230 459 268C441 303 422 344 419 354C416 362 416 362 434 362L449 362L456 350C483 296 495 276 527 224C548 190 578 151 604 125C637 91 655 93 643 128C639 140 618 182 597 222C546 317 537 364 563 389C589 414 645 393 686 342C703 321 721 297 736 275C742 267 750 255 754 249C759 242 768 229 776 218C805 175 838 134 865 106C879 91 877 87 856 89C832 92 788 139 737 216C664 324 615 375 593 363C575 354 585 320 637 216C677 138 684 120 683 97C682 77 669 64 652 64C625 64 596 86 550 140C546 144 545 143 548 137C570 82 554 44 514 58Z"/>
@@ -1358,6 +1370,12 @@
     <svg class="nav-mark nav-mark-rider" viewBox="0 0 25 24" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
       <path class="mark-ink" d="M10 0h3v1h-3zM10 1h4v1h-4zM9 2h1v1h-1zM12 2h3v1h-3zM9 3h3v1h-3zM7 4h6v1h-6zM6 5h5v1h-5zM5 6h7v1h-7zM5 7h9v1h-9zM12 8h4v1h-4zM4 8h5v2h-5zM15 9h1v1h-1zM5 10h6v1h-6zM5 11h7v1h-7zM16 11h1v1h-1zM7 12h1v1h-1zM9 12h3v1h-3zM18 12h4v1h-4zM7 13h5v1h-5zM22 13h1v1h-1zM9 14h3v1h-3zM16 14h1v1h-1zM23 14h1v1h-1zM2 15h1v1h-1zM5 15h2v1h-2zM10 15h2v2h-2zM15 15h1v3h-1zM24 15h1v3h-1zM1 16h1v1h-1zM18 16h1v1h-1zM8 16h1v2h-1zM0 17h1v1h-1zM10 17h3v1h-3zM6 18h1v1h-1zM9 18h4v1h-4zM16 18h1v2h-1zM23 18h1v2h-1zM9 19h2v1h-2zM4 20h1v1h-1zM8 20h1v1h-1zM17 20h2v1h-2zM21 20h2v1h-2zM0 20h1v2h-1zM1 22h1v1h-1zM3 23h3v1h-3z"/>
       <path class="mark-accent" d="M9 1h1v1h-1zM10 2h2v1h-2zM12 3h1v1h-1zM14 10h2v1h-2zM13 11h3v1h-3zM12 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM17 13h2v1h-2zM21 13h1v1h-1zM13 13h1v2h-1zM8 14h1v1h-1zM17 14h1v1h-1zM3 15h2v1h-2zM7 15h3v1h-3zM16 15h1v1h-1zM18 15h2v1h-2zM23 15h1v1h-1zM12 15h1v2h-1zM2 16h1v1h-1zM6 16h2v1h-2zM9 16h1v1h-1zM19 16h1v1h-1zM1 17h1v1h-1zM5 17h3v1h-3zM0 18h1v2h-1zM4 18h2v2h-2zM7 18h2v2h-2zM17 19h1v1h-1zM22 19h1v1h-1zM19 20h2v1h-2zM7 20h1v2h-1zM1 21h1v1h-1zM2 22h1v1h-1zM5 22h2v1h-2z"/>
+    </svg>
+    <svg class="nav-mark nav-mark-castle" viewBox="6 36 388 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <path class="mark-ink" fill-rule="evenodd" d="M10 230 A190 190 0 0 1 390 230 L390.1 226.3 L361.6 212.3 L332.1 198.9 L305.2 187.6 L281.1 176.1 L278.4 159.2 L269.3 147.9 L269.3 118.4 L263.6 111.4 L251.6 108.7 L208.6 109.2 L171 114.9 L143.4 125.1 L141.5 132.3 L125.9 133.4 L114.7 139.8 L113.3 165.3 L98.6 177.4 L82.5 193 L61 209.1 L10 229.8 Z"/>
+    </svg>
+    <svg class="nav-mark nav-mark-castle-star" viewBox="6 36 388 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+      <path class="mark-ink" fill-rule="evenodd" d="M10 230 A190 190 0 0 1 390 230 L390.1 226.3 L361.6 212.3 L332.1 198.9 L305.2 187.6 L281.1 176.1 L278.4 159.2 L269.3 147.9 L269.3 118.4 L263.6 111.4 L251.6 108.7 L208.6 109.2 L171 114.9 L143.4 125.1 L141.5 132.3 L125.9 133.4 L114.7 139.8 L113.3 165.3 L98.6 177.4 L82.5 193 L61 209.1 L10 229.8 Z M236.0 58.0 L241.9 73.8 L258.8 74.6 L245.6 85.1 L250.1 101.4 L236.0 92.1 L221.9 101.4 L226.4 85.1 L213.2 74.6 L230.1 73.8 Z"/>
     </svg>
     <span class="nav-wordmark">PMR<em>.</em></span>
   </a>
