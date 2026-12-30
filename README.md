@@ -1,4 +1,4 @@
-# Postmillennium Renaissance (PMR)
+# Post Millennium Renaissance (PMR)
 
 Source for [postmillenniumrenaissance.com](https://www.postmillenniumrenaissance.com) —
 Jon Lontai's (RedFoxRun) hub of interactive mountain bike engineering and
@@ -7,45 +7,108 @@ trail-economics tools.
 ## Stack
 
 Static HTML/CSS/JS, no build step, no framework, no `package.json`. Served
-by GitHub Pages (see `CNAME`) at the custom domain. Each tool is a
-self-contained `index.html` (styles and script inline or same-folder),
-following the [PMR build standard](https://github.com/postmillennium-MTB) used
-across the org: single file, mobile-first CSS, a contiguous data block, and
-confidence-tiered sourcing for anything factual.
+by GitHub Pages (see `CNAME`) at the custom domain.
+
+**Most tools are not in this repo.** Each has its own repo in the
+[postmillennium-MTB organization](https://github.com/postmillennium-MTB), and its folder here is a
+small page that shows the tool in a frame. To change a tool, edit its own repo (listed below); to
+change its address, tab title or link preview, edit its folder here.
+
+The tools follow the same pattern across the organization: a single file, mobile-first CSS, a
+contiguous data block, and confidence-tiered sourcing for anything factual.
 
 `CLAUDE.md` holds the working instructions for Claude Code sessions in this repo
 (conventions, the texture workflow, color and icon rules, the PR routine).
 
 ## Structure
 
-- `index.html` — homepage: hero, tool directory, about/advocacy sections.
-- One folder per tool/page (`atlas/`, `wheel-lab/`, `suspension-lab/`,
-  `roi/`, `geometry/`, `tire-sim/`, `usa/`, `canada/`,
-  `trail-advocacy-atlas/`, `trail-partnership-atlas/`, `viscosity-ledger/`,
-  `headwaters-ledger/`, `weagle/`, `pump-track/`, `metric-clock/`,
-  `sports-popularity/`, `singletrack-density/`, `mtb-weight-price/`,
-  `MTB-inflation/`, `wheel-compare/`, `maintenance/`, `bmx/`,
-  `dst/`, `1977/`, `autonomy-paradox/`, `studies/`, `stickers/`, `privacy/`,
-  `JBike6/` (bicycle dynamics workbench), `dirt-bike/` (Red Dirt MX, a game; `dirtbike/` is a short-address redirect to it),
-  `quill/` (The Quill and the Compass), `random/` (STOCHASTIC_OS), `changelog/`,
-  `euro/`, `kiwi/`, `methodology/`; the root `autonomy-paradox.html` is only a redirect to
-  `autonomy-paradox/`, kept so the old link still opens, and `parks-us/`, `parks-ca/`, `parks-nz/` and
-  `wheel-comparison-widget2/` are redirects to `usa/`, `canada/`, `kiwi/` and `wheel-compare/` for the same reason),
-  each with its own `index.html`.
+### Homepage
+
+`index.html` — hero, tool directory, about and advocacy sections. Three settings blocks sit in its
+`<head>`, each explained in its own comment:
+
+- **Color themes** (`THEME BOOTSTRAP`): day, spring, autumn and winter follow the day of the week; 2049 is
+  chosen by hand.
+- **Corner mark** (`DAILY CORNER MARK`): the drawing at the top left changes by day of the month, with
+  seasonal extras, and opens with the script logo. Lists, months and the on/off switch for the opening
+  animation are there. Preview any mark with `/?mark=` and its name, for example `/?mark=oak`.
+- **Holiday carpet** (`HOLIDAY CARPET`): swaps the background pattern through January 7, 2027.
+
+### Tools shown from their own repos
+
+| Folder | Tool | Repo |
+| --- | --- | --- |
+| `usa/` | US bike parks | [USA-bike-parks](https://github.com/postmillennium-MTB/USA-bike-parks) |
+| `canada/` | Canadian bike parks | [Canada-mtb-parks](https://github.com/postmillennium-MTB/Canada-mtb-parks) |
+| `euro/` | Europe bike parks | [euro](https://github.com/postmillennium-MTB/euro) |
+| `kiwi/` | New Zealand bike parks | [kiwi](https://github.com/postmillennium-MTB/kiwi) |
+| `atlas/` | MTB Patent Atlas | [MTB-PATENT-ATLAS](https://github.com/postmillennium-MTB/MTB-PATENT-ATLAS) |
+| `atlas/match/` | Patent Match, part of the Patent Atlas | [MTB-PATENT-ATLAS](https://github.com/postmillennium-MTB/MTB-PATENT-ATLAS) |
+| `wheel-compare/` | Wheel Strength Comparison Tool | [wheel-comparison-widget2](https://github.com/postmillennium-MTB/wheel-comparison-widget2) |
+| `suspension-lab/` | Interactive Suspension Dynamics Laboratory | [suspension-lab](https://github.com/postmillennium-MTB/suspension-lab) |
+| `geometry/` | MTB Steering Geometry | [MTB-Geometry](https://github.com/postmillennium-MTB/MTB-Geometry) |
+| `tire-sim/` | MTB Tire Tread Simulator | [MTB-Tire-Tread-Knobs-Air-Pressure](https://github.com/postmillennium-MTB/MTB-Tire-Tread-Knobs-Air-Pressure) |
+| `viscosity-ledger/` | The Viscosity Ledger | [the-viscosity-ledger](https://github.com/postmillennium-MTB/the-viscosity-ledger) |
+| `maintenance/` | MTB Annual Maintenance Cost Calculator | [maintenance-mtb](https://github.com/postmillennium-MTB/maintenance-mtb) |
+| `mtb-weight-price/` | Weight vs. Price MTB Scatterplot | [mtb-weight-price](https://github.com/postmillennium-MTB/mtb-weight-price) |
+| `MTB-inflation/` | MTB Inflation Dashboard | [MTB-inflation](https://github.com/postmillennium-MTB/MTB-inflation) |
+| `roi/` | Trail Investment ROI Calculator | [mtb-economic-studies](https://github.com/postmillennium-MTB/mtb-economic-studies) |
+| `studies/` | Trail Visitor Spending Ledger | [studies](https://github.com/postmillennium-MTB/studies) |
+| `pump-track/` | Skatepark and Pump Track ROI Calculator | [skate-park-calc](https://github.com/postmillennium-MTB/skate-park-calc) |
+| `trail-advocacy-atlas/` | Trail Advocacy Atlas | [Trail-Advocacy-Atlas](https://github.com/postmillennium-MTB/Trail-Advocacy-Atlas) |
+| `trail-partnership-atlas/` | Trail Partnership Atlas | [trail-partnership-atlas](https://github.com/postmillennium-MTB/trail-partnership-atlas) |
+| `headwaters-ledger/` | The Headwaters Ledger | [headwaters-ledger](https://github.com/postmillennium-MTB/headwaters-ledger) |
+| `singletrack-density/` | Singletrack Density | [Singletrack-Density](https://github.com/postmillennium-MTB/Singletrack-Density) |
+| `sports-popularity/` | Sports Popularity Over Time | [Sports-Popularity-Over-Time](https://github.com/postmillennium-MTB/Sports-Popularity-Over-Time) |
+| `autonomy-paradox/` | The Rail Automation Paradox | [ground-transportation-autonomy-paradox](https://github.com/postmillennium-MTB/ground-transportation-autonomy-paradox) |
+| `metric-clock/` | Analogue Metric Clock | [metric-clock](https://github.com/postmillennium-MTB/metric-clock) |
+
+### Pages that live in this repo
+
+| Folder | Page |
+| --- | --- |
+| `wheel-lab/` | Wheel Strength Lab. This is its own copy: a change in the `MTB-wheel-lab` repo has to be made here too |
+| `random/` | STOCHASTIC_OS V7, reached by the small icon in the homepage header. See `random/README.md` |
+| `stickers/` | Sticker catalogue |
+| `methodology/`, `changelog/`, `privacy/` | How the numbers are made, what changed and when, and the privacy policy |
+| `404.html` | Shown when an address doesn't exist |
+
+### Unlisted pages
+
+These open by address but have no homepage card and no sitemap entry. Keep them that way.
+
+| Folder | Page |
+| --- | --- |
+| `JBike6/` | Bicycle dynamics workbench |
+| `dirt-bike/` | Red Dirt MX, a game that lives in this repo. Read its section in `CLAUDE.md` before any change |
+| `quill/` | The Quill and the Compass, an adventure game |
+| `1977/`, `bmx/`, `dst/` | Smaller side pages |
+| `weagle/` | Dave Weagle Patent Widget. Out of date and no longer maintained; never link to it |
+
+### Old addresses that forward
+
+Kept so earlier links still open: `parks-us/` to `usa/`, `parks-ca/` to `canada/`, `parks-nz/` to `kiwi/`,
+`wheel-comparison-widget2/` to `wheel-compare/`, `autonomy-paradox.html` to `autonomy-paradox/`, and
+`dirtbike/`, a short address for `dirt-bike/`.
+
+### Shared files
+
 - `images/` — shared site assets, including the carpet texture (below).
 - `brand/` — finished PMR logo artwork and four repeating logo tiles. See `brand/README.md`.
-- `textures/` — twenty-eight recolorable background patterns (carpets and a tire tread from
-  expired design patents, generated patterns, and the site's own artwork) plus the
+- `textures/` — recolorable background patterns (patterns from expired design patents, most of them
+  redrawn, plus generated patterns and the site's own artwork, PMR logos included) and the
   Texture Studio (`textures/studio/`), which recolors them, copies the CSS and downloads
   a wallpaper or social image. See `textures/README.md`. The studio is not linked from
-  the site or the sitemap, but the homepage loads one mask by URL
-  (`textures/masks/crowe-1882-13106.webp`), so do not rename or move a mask file.
+  the site or the sitemap, but the homepage loads masks from `textures/masks/`
+  (`crowe-1882-13106.webp`, and `moose-train-glove-tree.webp` for the holiday carpet), so do not rename or
+  move a mask file.
 - Browser tab icons (the 8-bit rider), in the root and shared by every page except `1977/`, which has its own:
   `favicon-light-32x32.png` (transparent) for light tabs, `favicon-32x32.png` (cream tile) for dark tabs, picked
   by the `media` attribute on each page's icon tags. The cream tag is there twice, first and last, on purpose:
   browsers that ignore `media` use either the first icon (Safari) or the last one (Firefox), and cream reads on
   any tab. `favicon.ico` (for pages with no icon tags) and `apple-touch-icon.png` are the cream version too.
-- `sitemap.xml` / `robots.txt` — SEO, kept in sync with the tool directory.
+- `sitemap.xml` / `robots.txt` — for search engines. Every public page belongs in the sitemap; unlisted pages
+  and forwarding addresses stay out.
 - `CNAME` — GitHub Pages custom domain pin (`www.postmillenniumrenaissance.com`).
 
 ## The carpet texture
@@ -69,7 +132,7 @@ The page-wide background weave (`.page-carpet` in `index.html`, and
 - **Full derivation notes** (DPI, crop boundaries, thresholding, tiling
   verification): `images/pmr-carpet-1898-SOURCE.md`.
 
-Applied at low opacity (5% in current use — see each theme's `--carpet-ink`
+Applied at low opacity (about 5.5% to 6.5%, set by each theme's `--carpet-ink`
 token) since the source pattern is dense (~45% ink coverage at native res),
 drawn to be walked on, not read as a watermark.
 
