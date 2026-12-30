@@ -281,6 +281,17 @@
   /* The script logo already says PMR, so the text beside it is dropped. */
   [data-mark="script"] .nav-wordmark { display: none; }
 
+  /* OPENING ANIMATION: the script logo sits on top while the day's mark keeps
+     its place underneath, unseen, so the menu never moves. "morph" is the
+     moment when the moving pieces are drawn on a canvas instead. */
+  .nav-logo { position: relative; }
+  [data-intro] .nav-mark, [data-intro] .nav-wordmark { visibility: hidden; }
+  [data-intro="wait"] .nav-mark-script {
+    display: block; visibility: visible;
+    position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  }
+  .nav-morph { position: absolute; pointer-events: none; }
+
   .nav-wordmark {
     font-family: var(--ff-sans);
     font-weight: 700;
@@ -1112,6 +1123,7 @@
     .nav-links li:nth-child(n+3) { display: none; }
     .nav-wordmark { display: none; }
     .nav-mark-script { height: 24px; } /* narrow enough to clear the menu */
+    .nav-logo { min-width: 60px; } /* room for the script logo before it changes */
     /* top padding = the fixed nav's height, so the picture starts under it */
     .hero { padding: 3.6rem 1.25rem 3rem; min-height: auto; }
     .painting-outer {
@@ -1310,6 +1322,12 @@
        any name above) to the end of the page's address. ?mark=castle is
        always without the star and ?mark=castle-star always with it.
 
+       OPENING ANIMATION: each time the page loads, the script logo shows
+       first, and after START_AFTER seconds it morphs into the day's mark.
+       On a script logo day it pulses once instead. A device set to reduce
+       motion goes straight to the day's mark.
+       TO TURN IT OFF: change 'on' in OPENING to 'off'.
+
        Like the theme script above, this must stay in <head>, so the
        right mark is chosen before anything is drawn.
   ═══════════════════════════════════════════════════════════════ -->
@@ -1318,6 +1336,8 @@
     var SHOW  = 'rotate';
     var MARKS = ['script', 'oak', 'rider', 'castle'];
     var STAR_MONTHS = [12, 1];
+    var OPENING = 'on';
+    var START_AFTER = 2;
 
     // Day 1 of the month shows the first mark, day 2 the second, and so on,
     // starting over on the 1st of each month.
@@ -1331,7 +1351,118 @@
 
     // A name the page has no drawing for shows the script logo.
     if (!/^(script|oak|rider|castle|castle-star)$/.test(mark)) mark = 'script';
-    document.documentElement.setAttribute('data-mark', mark);
+    var root = document.documentElement;
+    root.setAttribute('data-mark', mark);
+
+    // ── Opening animation ──────────────────────────────────────
+    if (OPENING !== 'on' || !window.requestAnimationFrame || !window.Path2D) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var morphing = mark !== 'script';
+    if (morphing) root.setAttribute('data-intro', 'wait');
+
+    // Whatever happens, this leaves the page showing the day's mark.
+    function finish(canvas) {
+      root.removeAttribute('data-intro');
+      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
+    }
+
+    // Calls draw(0..1) on every frame for ms milliseconds, then done().
+    function run(ms, draw, done) {
+      var t0 = null;
+      function frame(t) {
+        try {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / ms);
+          draw(k);
+          if (k < 1) requestAnimationFrame(frame); else done();
+        } catch (e) { done(); }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function rgb(c) { return c.match(/[\d.]+/g).slice(0, 3).map(Number); }
+
+    // Cuts a mark into small squares: where each one sits inside the link,
+    // its size and its color. A pixel drawing is cut along its own pixels.
+    function cut(svg, origin) {
+      var box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+      var scale = box.height / vb.height;
+      var size = svg.getAttribute('shape-rendering') === 'crispEdges' ? scale : 1;
+      var ctx = document.createElement('canvas').getContext('2d'), out = [];
+      [].forEach.call(svg.querySelectorAll('path'), function (p) {
+        var shape = new Path2D(p.getAttribute('d'));
+        var rule = p.getAttribute('fill-rule') || 'nonzero', color = rgb(getComputedStyle(p).fill);
+        for (var x = 0; x < box.width; x += size) {
+          for (var y = 0; y < box.height; y += size) {
+            if (ctx.isPointInPath(shape, vb.x + (x + size / 2) / scale, vb.y + (y + size / 2) / scale, rule)) {
+              out.push({ x: box.left - origin.left + x, y: box.top - origin.top + y, s: size, c: color });
+            }
+          }
+        }
+      });
+      return out.sort(function (a, b) { return a.x - b.x || a.y - b.y; });
+    }
+
+    function morph(link) {
+      var pad = 16, origin = link.getBoundingClientRect();
+      var from = cut(link.querySelector('.nav-mark-script'), origin);
+      var to = cut(link.querySelector('.nav-mark-' + mark), origin);
+      var n = Math.max(from.length, to.length), pieces = [], i;
+      if (!from.length || !to.length) return finish();
+      for (i = 0; i < n; i++) {
+        pieces.push([from[Math.floor(i * from.length / n)], to[Math.floor(i * to.length / n)]]);
+      }
+
+      var w = 100 + pad * 2, h = origin.height + pad * 2, dpr = window.devicePixelRatio || 1;
+      var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+      canvas.className = 'nav-morph';
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.width = Math.ceil(w * dpr); canvas.height = Math.ceil(h * dpr);
+      canvas.style.cssText = 'left:' + -pad + 'px;top:' + -pad + 'px;width:' + canvas.width / dpr + 'px;height:' + canvas.height / dpr + 'px';
+      link.appendChild(canvas);
+
+      function mix(a, b, k) { return a + (b - a) * k; }
+      function draw(t) {
+        ctx.setTransform(dpr, 0, 0, dpr, pad * dpr, pad * dpr);
+        ctx.clearRect(-pad, -pad, w + 1, h + 1);
+        for (var j = 0; j < n; j++) {
+          // Pieces on the left set off first, so the change sweeps across.
+          var k = Math.max(0, Math.min(1, t * 1.35 - 0.35 * j / n));
+          k = k * k * (3 - 2 * k);
+          var a = pieces[j][0], b = pieces[j][1], s = mix(a.s, b.s, k);
+          ctx.fillStyle = 'rgb(' + Math.round(mix(a.c[0], b.c[0], k)) + ',' + Math.round(mix(a.c[1], b.c[1], k)) + ',' + Math.round(mix(a.c[2], b.c[2], k)) + ')';
+          ctx.fillRect(mix(a.x, b.x, k), mix(a.y, b.y, k), s, s);
+        }
+      }
+      draw(0);
+      root.setAttribute('data-intro', 'morph');
+      run(900, draw, function () {
+        finish(canvas);
+        var word = link.querySelector('.nav-wordmark');
+        run(300, function (t) { word.style.opacity = t; }, function () { word.style.opacity = ''; });
+      });
+    }
+
+    function pulse(link) {
+      var logo = link.querySelector('.nav-mark-script');
+      run(600, function (t) {
+        logo.style.transform = 'scale(' + (1 + 0.14 * Math.sin(Math.PI * t)) + ')';
+      }, function () { logo.style.transform = ''; });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      // The first frame only comes once the page is really on screen, so a
+      // tab opened in the background waits until it is looked at.
+      requestAnimationFrame(function () {
+        setTimeout(function () {
+          try {
+            var link = document.querySelector('.nav-logo');
+            if (morphing) morph(link); else pulse(link);
+          } catch (e) { finish(document.querySelector('.nav-morph')); }
+        }, START_AFTER * 1000);
+      });
+    });
   })();
   </script>
   <!-- Structured data for search engines (not shown on the page) -->
