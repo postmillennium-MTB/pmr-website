@@ -39,6 +39,11 @@ confidence-tiered sourcing for anything factual.
   a wallpaper or social image. See `textures/README.md`. The studio is not linked from
   the site or the sitemap, but the homepage loads one mask by URL
   (`textures/masks/crowe-1882-13106.webp`), so do not rename or move a mask file.
+- Browser tab icons (the 8-bit rider), in the root and shared by every page except `1977/`, which has its own:
+  `favicon-light-*.png` (transparent) for light tabs, `favicon-*.png` (cream tile) for dark tabs, picked by the
+  `media` attribute on each page's icon tags. `favicon.ico` and `apple-touch-icon.png` are the cream version.
+  Pages do not link `favicon.ico`: with no `media` it could win over the light/dark pair. Browsers ask for it
+  on their own when a page has no icon tags. Keep the dark (cream) tags last, for browsers that ignore `media`.
 - `sitemap.xml` / `robots.txt` — SEO, kept in sync with the tool directory.
 - `CNAME` — GitHub Pages custom domain pin (`www.postmillenniumrenaissance.com`).
 
