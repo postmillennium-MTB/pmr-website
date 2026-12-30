@@ -94,7 +94,7 @@ Kept so earlier links still open: `parks-us/` to `usa/`, `parks-ca/` to `canada/
 ### Shared files
 
 - `images/` — shared site assets, including the carpet texture (below).
-- `brand/` — finished PMR logo artwork and four repeating logo tiles. See `brand/README.md`.
+- `brand/` — finished PMR logo artwork, pixel icon sheets and four repeating logo tiles. See `brand/README.md`.
 - `textures/` — recolorable background patterns (patterns from expired design patents, most of them
   redrawn, plus generated patterns and the site's own artwork, PMR logos included) and the
   Texture Studio (`textures/studio/`), which recolors them, copies the CSS and downloads
