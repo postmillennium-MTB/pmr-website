@@ -1904,10 +1904,10 @@
       desc: "What happens when things heat up?" },
   ];
 
-  // Words on the "Show more" card. {n} becomes the number of tools it hides.
+  // Words on the "Show more" card. {n} becomes the number of tools it hides, spelled out up to twenty.
   window.PMR_MORE_CARD = {
     tag:      "All tools",
-    nameShut: "Show {n} more tools",
+    nameShut: "Show {n} more",
     descShut: "Suspension, geometry, tires, trail data, economics and more.",
     nameOpen: "Show fewer tools",
     descOpen: "Back to the featured tools."
@@ -2093,7 +2093,8 @@
     function hideExtra(c) { c.hidden = true; }
     function label(open) {
       var name = (open ? MORE.nameOpen : MORE.nameShut) || '';
-      name = name.replace('{n}', EXTRA_TOP.length);
+      var WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+      name = name.replace('{n}', WORDS[EXTRA_TOP.length] || EXTRA_TOP.length);
       more.querySelector('.tool-name').textContent = name;
       more.querySelector('.tool-desc').textContent = (open ? MORE.descOpen : MORE.descShut) || '';
       moreHit.setAttribute('aria-label', name);
